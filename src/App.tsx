@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import {
   ArrowRight, Bell, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
-  Search, SlidersHorizontal, Sparkles, Users, X, Plus, Clock3,
+  Search, SlidersHorizontal, Sparkles, Users, X, Plus, Clock3, Send,
+  UserRound, LogIn, ShieldCheck, Filter, Mail, LockKeyhole, School,
 } from 'lucide-react'
 
 type Opportunity = {
@@ -19,24 +20,9 @@ type Opportunity = {
 }
 
 const opportunities: Opportunity[] = [
-  {
-    id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel',
-    organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa',
-    description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.',
-    tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender',
-  },
-  {
-    id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027',
-    organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale',
-    description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.',
-    tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint',
-  },
-  {
-    id: 3, type: 'Emploi', title: 'Stage en communication digitale',
-    organization: 'Studio Mosaïque', location: 'Lingwala, Kinshasa',
-    description: 'Participe à des projets créatifs et développe tes compétences en communication.',
-    tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach',
-  },
+  { id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.', tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender' },
+  { id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027', organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale', description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.', tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint' },
+  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Mosaïque', location: 'Lingwala, Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
 ]
 
 const navItems = [
@@ -46,13 +32,24 @@ const navItems = [
   { label: 'Messages', icon: MessageCircle },
 ]
 
+const demoMessages = [
+  { id: 1, name: 'Équipe NEXORA', initials: 'N', preview: 'Bienvenue sur la première version de NEXORA !', time: '09:30', tone: 'lavender' },
+  { id: 2, name: 'Support étudiant', initials: 'S', preview: 'Comment pouvons-nous t’aider ?', time: 'Hier', tone: 'mint' },
+]
+
 function App() {
   const [activeNav, setActiveNav] = useState('Découvrir')
   const [category, setCategory] = useState('Tout')
   const [query, setQuery] = useState('')
   const [saved, setSaved] = useState<number[]>([])
   const [showPublish, setShowPublish] = useState(false)
+  const [showAccount, setShowAccount] = useState(false)
+  const [accountMode, setAccountMode] = useState<'login' | 'register'>('login')
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [selectedMessage, setSelectedMessage] = useState(1)
+  const [messageText, setMessageText] = useState('')
+  const [sentMessages, setSentMessages] = useState<string[]>([])
+  const [universityQuery, setUniversityQuery] = useState('')
 
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
     const matchesCategory = category === 'Tout' || item.type === category
@@ -60,123 +57,121 @@ function App() {
     return matchesCategory && searchText.includes(query.toLowerCase())
   }), [category, query])
 
-  const toggleSaved = (id: number) => {
-    setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
+  const toggleSaved = (id: number) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
+  const goTo = (page: string) => { setActiveNav(page); setMobileMenu(false) }
+  const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setShowAccount(true) }
+
+  const renderOpportunityCards = (items: Opportunity[]) => (
+    <section className="opportunity-list">
+      {items.map((item) => (
+        <article className="opportunity-card" key={item.id}>
+          <div className={`org-avatar ${item.tone}`}>{item.initials}</div>
+          <div className="opportunity-body">
+            <div className="card-meta"><span className={`type-tag ${item.type === 'Emploi' ? 'job-tag' : 'uni-tag'}`}>{item.type}</span><span className="posted"><Clock3 size={12} /> {item.date}</span></div>
+            <h3>{item.title}</h3>
+            <div className="org-name"><Building2 size={14} /> {item.organization}</div>
+            <p>{item.description}</p>
+            <div className="card-footer"><span className="location-text"><MapPin size={13} /> {item.location}</span><span className="opportunity-tag">{item.tag}</span></div>
+          </div>
+          <button className={`save-btn ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-label={saved.includes(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
+        </article>
+      ))}
+      {items.length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun résultat pour le moment</strong><span>Essaie un autre mot-clé ou une autre catégorie.</span></div>}
+    </section>
+  )
+
+  const renderDiscover = () => (
+    <>
+      <section className="welcome-row">
+        <div>
+          <div className="eyebrow"><Sparkles size={14} /> TON AVENIR COMMENCE ICI</div>
+          <h1>Chaque opportunité<br className="desktop-break" /> est un <span>nouveau départ.</span></h1>
+          <p className="welcome-copy">Découvre des offres, des stages et des opportunités universitaires près de toi, partout en RDC.</p>
+        </div>
+        <div className="welcome-art" aria-hidden="true"><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-card"><GraduationCap size={35} /><span>Ton prochain<br />chapitre</span></div><div className="art-star star-one">✦</div><div className="art-star star-two">✧</div></div>
+      </section>
+      <section className="search-panel">
+        <div className="search-field"><Search size={19} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Que recherches-tu aujourd’hui ?" aria-label="Rechercher une opportunité" /></div>
+        <div className="search-divider" />
+        <div className="filter-location"><MapPin size={17} /><span>Partout en RDC</span><ChevronDown size={15} /></div>
+        <button className="search-submit" onClick={() => goTo('Emplois & offres')}>Rechercher <ArrowRight size={16} /></button>
+      </section>
+      <section className="stats-row">
+        <div className="stat-item"><span className="stat-icon purple"><BriefcaseBusiness size={17} /></span><div><strong>Emplois & stages</strong><small>Explore de nouvelles expériences</small></div></div>
+        <div className="stat-item"><span className="stat-icon green"><GraduationCap size={18} /></span><div><strong>Vie universitaire</strong><small>Bourses, formations et campus</small></div></div>
+        <div className="stat-item"><span className="stat-icon orange"><MapPin size={17} /></span><div><strong>Près de chez toi</strong><small>Des offres selon ta ville</small></div></div>
+      </section>
+      <div className="section-heading"><div><div className="eyebrow muted">À NE PAS MANQUER</div><h2>Les opportunités du moment</h2><p>Des pistes pour avancer, apprendre et construire ton parcours.</p></div><button className="text-link" onClick={() => { setCategory('Tout'); goTo('Emplois & offres') }}>Tout explorer <ArrowRight size={16} /></button></div>
+      <div className="filter-row">{['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}<button className="advanced-filter" onClick={() => setCategory(category === 'Tout' ? 'Emploi' : 'Tout')}><SlidersHorizontal size={15} /> Filtres</button></div>
+      {renderOpportunityCards(visibleOpportunities)}
+      <section className="publish-banner"><div className="publish-icon"><Plus size={23} /></div><div><strong>Tu connais une opportunité à partager ?</strong><p>Aide d’autres étudiants à découvrir de nouvelles possibilités.</p></div><button onClick={() => setShowPublish(true)}>Publier une annonce <ArrowRight size={16} /></button></section>
+    </>
+  )
+
+  const renderPage = () => {
+    if (activeNav === 'Découvrir' || activeNav === 'Résultats') return renderDiscover()
+    if (activeNav === 'Emplois & offres') return (
+      <PageIntro eyebrow="TROUVE TA PROCHAINE EXPÉRIENCE" title="Emplois & offres" description="Des stages, missions et opportunités professionnelles à explorer en RDC." icon={<BriefcaseBusiness size={22} />}>
+        <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Métier, compétence ou organisation..." /></div><button className="search-submit" onClick={() => setQuery(query.trim())}>Rechercher <ArrowRight size={16} /></button></section>
+        <div className="filter-row">{['Tout', 'Emploi'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item === 'Tout' ? 'Toutes les offres' : 'Emploi uniquement'}</button>)}</div>
+        {renderOpportunityCards(visibleOpportunities.filter((item) => item.type === 'Emploi'))}
+        <DemoNotice text="Les annonces visibles sont des exemples de présentation. Les offres réelles seront ajoutées après mise en place de la publication et de la vérification." />
+      </PageIntro>
+    )
+    if (activeNav === 'Universités') return (
+      <PageIntro eyebrow="TON PARCOURS ACADÉMIQUE" title="Espace universités" description="Retrouve les informations universitaires et les opportunités liées à tes études." icon={<GraduationCap size={22} />}>
+        <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input value={universityQuery} onChange={(e) => setUniversityQuery(e.target.value)} placeholder="Rechercher une université ou une ville..." /></div><button className="search-submit" onClick={() => setUniversityQuery(universityQuery.trim())}>Rechercher <ArrowRight size={16} /></button></section>
+        <div className="university-empty"><div className="university-illustration"><School size={35} /></div><h3>Ton université, au cœur de ton espace</h3><p>Le répertoire des établissements de RDC sera ajouté et vérifié progressivement. Tu pourras choisir ton université pour recevoir des informations adaptées à ton campus.</p><div className="feature-pills"><span><MapPin size={13} /> Par ville</span><span><Users size={13} /> Par établissement</span><span><GraduationCap size={13} /> Par filière</span></div></div>
+        <DemoNotice text="Le répertoire universitaire et les filtres par établissement ne sont pas encore reliés à une base de données." />
+      </PageIntro>
+    )
+    if (activeNav === 'Messages') return (
+      <PageIntro eyebrow="ÉCHANGE EN TOUTE SIMPLICITÉ" title="Messagerie" description="Discute avec les personnes et les organisations depuis NEXORA, sans afficher ton numéro de téléphone." icon={<MessageCircle size={22} />}>
+        <div className="messaging-layout">
+          <div className="conversation-list"><div className="conversation-search"><Search size={15} /><span>Rechercher une conversation</span></div>{demoMessages.map((item) => <button key={item.id} className={`conversation-item ${selectedMessage === item.id ? 'chosen' : ''}`} onClick={() => setSelectedMessage(item.id)}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div><strong>{item.name}</strong><p>{item.preview}</p></div><small>{item.time}</small></button>)}</div>
+          <div className="chat-panel"><div className="chat-header"><div className="org-avatar lavender">{demoMessages.find((item) => item.id === selectedMessage)?.initials}</div><div><strong>{demoMessages.find((item) => item.id === selectedMessage)?.name}</strong><span>Conversation de démonstration</span></div></div><div className="chat-content"><div className="chat-bubble received">Bienvenue sur NEXORA ! Cet espace te permettra d’échanger sans partager ton numéro personnel.</div>{sentMessages.map((message, index) => <div className="chat-bubble sent" key={index}>{message}</div>)}<span className="chat-disclaimer">Aperçu local : les messages ne sont pas envoyés ni enregistrés sur un serveur.</span></div><form className="chat-compose" onSubmit={(e) => { e.preventDefault(); if (messageText.trim()) { setSentMessages((current) => [...current, messageText.trim()]); setMessageText('') } }}><input value={messageText} onChange={(e) => setMessageText(e.target.value)} placeholder="Écris un message de démonstration..." /><button type="submit" aria-label="Ajouter le message à l’aperçu"><Send size={17} /></button></form></div>
+        </div>
+        <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
+      </PageIntro>
+    )
+    if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description="Retrouve ici les opportunités que tu as mises de côté." icon={<Bookmark size={22} />}>{renderOpportunityCards(opportunities.filter((item) => saved.includes(item.id)))}{saved.length === 0 && <DemoNotice text="Tu n’as pas encore enregistré d’annonce. Utilise le symbole marque-page sur une annonce pour la retrouver ici." />}</PageIntro>
+    if (activeNav === 'Mon profil') return (
+      <PageIntro eyebrow="TON ESPACE PERSONNEL" title="Mon profil étudiant" description="Un profil simple pour présenter ton parcours et recevoir des opportunités pertinentes." icon={<UserRound size={22} />}>
+        <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large">É</div></div><div className="profile-details"><div><h3>Ton profil étudiant</h3><p>Complète ces informations lorsque la création de compte sera activée.</p></div><div className="profile-fields"><div><span>Nom affiché</span><strong>Non renseigné</strong></div><div><span>Ville</span><strong>À définir</strong></div><div><span>Université</span><strong>À sélectionner</strong></div><div><span>Domaine d’études</span><strong>À compléter</strong></div></div><button className="search-submit" onClick={() => openAccount('register')}>Créer mon compte <ArrowRight size={16} /></button></div></div>
+        <DemoNotice text="Aucune donnée personnelle n’est encore demandée ni enregistrée. Le profil sera activé après la mise en place de l’authentification." />
+      </PageIntro>
+    )
+    return <PageIntro eyebrow="CENTRE D’ASSISTANCE" title="Comment pouvons-nous t’aider ?" description="Les réponses et le support NEXORA seront disponibles ici." icon={<CircleHelp size={22} />}><div className="university-empty"><div className="university-illustration"><ShieldCheck size={35} /></div><h3>Un espace d’aide en préparation</h3><p>Tu pourras retrouver les règles de sécurité, les conseils pour repérer les annonces fiables et les moyens de signaler un problème.</p><a className="support-link" href="mailto:contact@nexora.cd"><Mail size={15} /> contact@nexora.cd</a></div></PageIntro>
   }
 
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
-        <a className="brand" href="#" onClick={() => setActiveNav('Découvrir')}>
-          <span className="brand-mark">N</span><span>NEXORA<span className="brand-dot">.</span></span>
-        </a>
+        <button className="brand brand-button" onClick={() => goTo('Découvrir')}><span className="brand-mark">N</span><span>NEXORA<span className="brand-dot">.</span></span></button>
         <div className="side-label">ESPACE PRINCIPAL</div>
-        <nav className="side-nav">
-          {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => { setActiveNav(label); setMobileMenu(false) }}>
-              <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
-              {label === 'Messages' && <span className="nav-count">2</span>}
-            </button>
-          ))}
-        </nav>
+        <nav className="side-nav">{navItems.map(({ label, icon: Icon }) => <button key={label} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span>{label === 'Messages' && <span className="nav-count">2</span>}</button>)}</nav>
         <div className="side-label explore-label">MON ESPACE</div>
-        <button className="nav-link" onClick={() => setActiveNav('Favoris')}><Bookmark size={18} /><span>Mes favoris</span></button>
-        <button className="nav-link" onClick={() => setActiveNav('Mon profil')}><Users size={18} /><span>Mon profil</span></button>
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon"><CircleHelp size={18} /></div>
-            <strong>Besoin d’aide ?</strong>
-            <p>On est là pour t’accompagner dans tes démarches.</p>
-            <button onClick={() => setActiveNav('Centre d’aide')}>Centre d’aide <ArrowRight size={14} /></button>
-          </div>
-          <div className="profile-mini">
-            <div className="avatar">É</div>
-            <div><strong>Ton espace étudiant</strong><span>Compte de démonstration</span></div>
-            <ChevronDown size={16} />
-          </div>
-        </div>
+        <button className={`nav-link ${activeNav === 'Favoris' ? 'active' : ''}`} onClick={() => goTo('Favoris')}><Bookmark size={18} /><span>Mes favoris</span>{saved.length > 0 && <span className="nav-count">{saved.length}</span>}</button>
+        <button className={`nav-link ${activeNav === 'Mon profil' ? 'active' : ''}`} onClick={() => goTo('Mon profil')}><Users size={18} /><span>Mon profil</span></button>
+        <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={18} /></div><strong>Besoin d’aide ?</strong><p>On est là pour t’accompagner dans tes démarches.</p><button onClick={() => goTo('Centre d’aide')}>Centre d’aide <ArrowRight size={14} /></button></div><button className="profile-mini profile-mini-button" onClick={() => openAccount('login')}><div className="avatar">É</div><div><strong>Ton espace étudiant</strong><span>Compte non connecté</span></div><ChevronDown size={16} /></button></div>
       </aside>
-
       {mobileMenu && <button className="mobile-backdrop" aria-label="Fermer le menu" onClick={() => setMobileMenu(false)} />}
-
       <main className="main-area">
-        <header className="topbar">
-          <button className="mobile-menu-btn icon-btn" aria-label="Ouvrir le menu" onClick={() => setMobileMenu(true)}><Menu size={21} /></button>
-          <div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div>
-          <div className="top-actions">
-            <button className="location-pill"><MapPin size={15} /> Kinshasa, RDC <ChevronDown size={14} /></button>
-            <button className="icon-btn notification-btn" aria-label="Notifications"><Bell size={19} /><i /></button>
-            <div className="avatar top-avatar">É</div>
-          </div>
-        </header>
-
-        <div className="page-content">
-          <section className="welcome-row">
-            <div>
-              <div className="eyebrow"><Sparkles size={14} /> TON AVENIR COMMENCE ICI</div>
-              <h1>Chaque opportunité<br className="desktop-break" /> est un <span>nouveau départ.</span></h1>
-              <p className="welcome-copy">Découvre des offres, des stages et des opportunités universitaires près de toi, partout en RDC.</p>
-            </div>
-            <div className="welcome-art" aria-hidden="true">
-              <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-              <div className="art-card"><GraduationCap size={35} /><span>Ton prochain<br />chapitre</span></div>
-              <div className="art-star star-one">✦</div><div className="art-star star-two">✧</div>
-            </div>
-          </section>
-
-          <section className="search-panel">
-            <div className="search-field"><Search size={19} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Que recherches-tu aujourd’hui ?" aria-label="Rechercher une opportunité" /></div>
-            <div className="search-divider" />
-            <button className="filter-location"><MapPin size={17} /><span>Partout en RDC</span><ChevronDown size={15} /></button>
-            <button className="search-submit" onClick={() => setActiveNav('Résultats')}>Rechercher <ArrowRight size={16} /></button>
-          </section>
-
-          <section className="stats-row">
-            <div className="stat-item"><span className="stat-icon purple"><BriefcaseBusiness size={17} /></span><div><strong>Emplois & stages</strong><small>Explore de nouvelles expériences</small></div></div>
-            <div className="stat-item"><span className="stat-icon green"><GraduationCap size={18} /></span><div><strong>Vie universitaire</strong><small>Bourses, formations et campus</small></div></div>
-            <div className="stat-item"><span className="stat-icon orange"><MapPin size={17} /></span><div><strong>Près de chez toi</strong><small>Des offres selon ta ville</small></div></div>
-          </section>
-
-          <div className="section-heading">
-            <div><div className="eyebrow muted">À NE PAS MANQUER</div><h2>Les opportunités du moment</h2><p>Des pistes pour avancer, apprendre et construire ton parcours.</p></div>
-            <button className="text-link" onClick={() => setCategory('Tout')}>Tout explorer <ArrowRight size={16} /></button>
-          </div>
-
-          <div className="filter-row">
-            {['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}
-            <button className="advanced-filter"><SlidersHorizontal size={15} /> Filtres</button>
-          </div>
-
-          <section className="opportunity-list">
-            {visibleOpportunities.map((item) => (
-              <article className="opportunity-card" key={item.id}>
-                <div className={`org-avatar ${item.tone}`}>{item.initials}</div>
-                <div className="opportunity-body">
-                  <div className="card-meta"><span className={`type-tag ${item.type === 'Emploi' ? 'job-tag' : 'uni-tag'}`}>{item.type}</span><span className="posted"><Clock3 size={12} /> {item.date}</span></div>
-                  <h3>{item.title}</h3>
-                  <div className="org-name"><Building2 size={14} /> {item.organization}</div>
-                  <p>{item.description}</p>
-                  <div className="card-footer"><span className="location-text"><MapPin size={13} /> {item.location}</span><span className="opportunity-tag">{item.tag}</span></div>
-                </div>
-                <button className={`save-btn ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-label="Ajouter aux favoris"><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
-              </article>
-            ))}
-            {visibleOpportunities.length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun résultat pour le moment</strong><span>Essaie un autre mot-clé ou une autre catégorie.</span></div>}
-          </section>
-
-          <section className="publish-banner">
-            <div className="publish-icon"><Plus size={23} /></div>
-            <div><strong>Tu connais une opportunité à partager ?</strong><p>Aide d’autres étudiants à découvrir de nouvelles possibilités.</p></div>
-            <button onClick={() => setShowPublish(true)}>Publier une annonce <ArrowRight size={16} /></button>
-          </section>
-
-          <footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><a href="mailto:contact@nexora.cd">Nous contacter</a></footer>
-        </div>
+        <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label="Ouvrir le menu" onClick={() => setMobileMenu(true)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Kinshasa, RDC</div><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => goTo('Centre d’aide')}><Bell size={19} /><i /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
+        <div className="page-content">{renderPage()}<footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><a href="mailto:contact@nexora.cd">Nous contacter</a></footer></div>
       </main>
-
-      {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2>Partager une opportunité</h2><p>La publication d’annonces sera activée avec les comptes et la vérification NEXORA. Cette première version sert à préparer l’interface.</p><button className="search-submit modal-ok" onClick={() => setShowPublish(false)}>J’ai compris</button></div></div>}
+      {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2>Partager une opportunité</h2><p>La publication sera activée après la création des comptes, la vérification des annonces et la mise en place de la modération.</p><button className="search-submit modal-ok" onClick={() => { setShowPublish(false); openAccount('register') }}>Créer un compte <ArrowRight size={16} /></button></div></div>}
+      {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><LockKeyhole size={22} /></div><h2>{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace étudiant.' : 'Prépare ton espace pour découvrir des opportunités en RDC.'}</p><form className="account-form" onSubmit={(e) => { e.preventDefault(); setShowAccount(false) }}><label>Adresse e-mail<input type="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <label>Ville<input required placeholder="Ex. : Kinshasa" /></label>}<button className="search-submit modal-ok" type="submit">{accountMode === 'login' ? 'Continuer' : 'Préparer mon compte'} <ArrowRight size={16} /></button></form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button onClick={() => setAccountMode(accountMode === 'login' ? 'register' : 'login')}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}
     </div>
   )
+}
+
+function PageIntro({ eyebrow, title, description, icon, children }: { eyebrow: string; title: string; description: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return <><section className="page-intro"><div className="page-intro-icon">{icon}</div><div><div className="eyebrow muted">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div></section>{children}</>
+}
+
+function DemoNotice({ text }: { text: string }) {
+  return <div className="demo-notice"><ShieldCheck size={17} /><span>{text}</span></div>
 }
 
 export default App
