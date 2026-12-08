@@ -25,6 +25,25 @@ const opportunities: Opportunity[] = [
   { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Mosaïque', location: 'Lingwala, Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
 ]
 
+
+type DemoUniversity = {
+  id: number
+  name: string
+  city: string
+  domain: string
+  description: string
+  initials: string
+  tone: string
+}
+
+const demoUniversities: DemoUniversity[] = [
+  { id: 1, name: 'Université Démo de Kinshasa', city: 'Kinshasa', domain: 'Sciences & gestion', description: 'Établissement entièrement fictif pour tester la recherche et les fiches universitaires.', initials: 'UDK', tone: 'lavender' },
+  { id: 2, name: 'Institut Démo du Numérique', city: 'Kinshasa', domain: 'Informatique & numérique', description: 'Exemple fictif de campus orienté vers les compétences numériques.', initials: 'IDN', tone: 'mint' },
+  { id: 3, name: 'Académie Démo du Kongo', city: 'Matadi', domain: 'Économie & administration', description: 'Fiche de démonstration pour tester le classement par ville.', initials: 'ADK', tone: 'peach' },
+  { id: 4, name: 'Institut Démo du Lualaba', city: 'Kolwezi', domain: 'Sciences appliquées', description: 'Établissement fictif utilisé pour les essais hors de Kinshasa.', initials: 'IDL', tone: 'lavender' },
+  { id: 5, name: 'Campus Démo du Kivu', city: 'Goma', domain: 'Environnement & développement', description: 'Exemple fictif pour tester les recherches par région.', initials: 'CDK', tone: 'mint' },
+]
+
 const navItems = [
   { label: 'Découvrir', icon: Compass },
   { label: 'Emplois & offres', icon: BriefcaseBusiness },
@@ -96,6 +115,7 @@ function App() {
         <div className="filter-location"><MapPin size={17} /><span>Partout en RDC</span><ChevronDown size={15} /></div>
         <button className="search-submit" onClick={() => goTo('Emplois & offres')}>Rechercher <ArrowRight size={16} /></button>
       </section>
+      <div className="demo-data-heading"><span>APERÇU DE LA PLATEFORME</span><span className="demo-label">CONTENU FICTIF</span></div>
       <section className="stats-row">
         <div className="stat-item"><span className="stat-icon purple"><BriefcaseBusiness size={17} /></span><div><strong>Emplois & stages</strong><small>Explore de nouvelles expériences</small></div></div>
         <div className="stat-item"><span className="stat-icon green"><GraduationCap size={18} /></span><div><strong>Vie universitaire</strong><small>Bourses, formations et campus</small></div></div>
@@ -121,8 +141,10 @@ function App() {
     if (activeNav === 'Universités') return (
       <PageIntro eyebrow="TON PARCOURS ACADÉMIQUE" title="Espace universités" description="Retrouve les informations universitaires et les opportunités liées à tes études." icon={<GraduationCap size={22} />}>
         <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input value={universityQuery} onChange={(e) => setUniversityQuery(e.target.value)} placeholder="Rechercher une université ou une ville..." /></div><button className="search-submit" onClick={() => setUniversityQuery(universityQuery.trim())}>Rechercher <ArrowRight size={16} /></button></section>
-        <div className="university-empty"><div className="university-illustration"><School size={35} /></div><h3>Ton université, au cœur de ton espace</h3><p>Le répertoire des établissements de RDC sera ajouté et vérifié progressivement. Tu pourras choisir ton université pour recevoir des informations adaptées à ton campus.</p><div className="feature-pills"><span><MapPin size={13} /> Par ville</span><span><Users size={13} /> Par établissement</span><span><GraduationCap size={13} /> Par filière</span></div></div>
-        <DemoNotice text="Le répertoire universitaire et les filtres par établissement ne sont pas encore reliés à une base de données." />
+        <div className="demo-data-heading"><span>ÉTABLISSEMENTS EXEMPLES</span><span className="demo-label">DONNÉES FICTIVES</span></div>
+        <section className="university-grid">{demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.toLowerCase())).map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><MapPin size={13} /> {item.city}, RDC</span><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</section>
+        {demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.toLowerCase())).length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun établissement fictif trouvé</strong><span>Essaie une autre ville ou un autre mot-clé.</span></div>}
+        <DemoNotice text="Tous les établissements affichés ici sont inventés. Ils servent uniquement à tester l’interface : aucun partenariat ni accréditation n’est affirmé." />
       </PageIntro>
     )
     if (activeNav === 'Messages') return (
