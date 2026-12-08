@@ -22,7 +22,11 @@ type Opportunity = {
 const opportunities: Opportunity[] = [
   { id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.', tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender' },
   { id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027', organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale', description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.', tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint' },
-  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Mosaïque', location: 'Lingwala, Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
+  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
+  { id: 4, type: 'Emploi', title: 'Assistant(e) en saisie et classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', description: 'Exemple de mission à temps partiel pour découvrir les tâches administratives.', tag: 'Temps partiel', date: 'Exemple', initials: 'BH', tone: 'mint' },
+  { id: 5, type: 'Emploi', title: 'Initiation au support informatique', organization: 'Tech Démo RDC', location: 'Goma, Nord-Kivu', description: 'Exemple de stage d’initiation pour apprendre les bases de l’assistance informatique.', tag: 'Stage', date: 'Exemple', initials: 'TD', tone: 'lavender' },
+  { id: 6, type: 'Université', title: 'Bourse fictive — parcours sciences appliquées', organization: 'Fondation Démo Avenir', location: 'Kolwezi, Lualaba · Exemple national', description: 'Annonce inventée pour tester les filtres et les favoris de la plateforme.', tag: 'Bourse', date: 'Exemple', initials: 'FA', tone: 'peach' },
+  { id: 7, type: 'Emploi', title: 'Aide à la gestion de contenus', organization: 'Atelier Démo Créatif', location: 'Kinshasa, RDC', description: 'Exemple de mission courte pour découvrir la rédaction et la publication numérique.', tag: 'Mission courte', date: 'Exemple', initials: 'AC', tone: 'mint' },
 ]
 
 
@@ -44,6 +48,14 @@ const demoUniversities: DemoUniversity[] = [
   { id: 5, name: 'Campus Démo du Kivu', city: 'Goma', domain: 'Environnement & développement', description: 'Exemple fictif pour tester les recherches par région.', initials: 'CDK', tone: 'mint' },
 ]
 
+ type DemoStudent = { id: number; name: string; city: string; study: string; goal: string; initials: string; tone: string }
+
+const demoStudents: DemoStudent[] = [
+  { id: 1, name: 'Amina — profil exemple', city: 'Kinshasa', study: 'Gestion', goal: 'Recherche un stage administratif.', initials: 'A', tone: 'lavender' },
+  { id: 2, name: 'David — profil exemple', city: 'Goma', study: 'Informatique', goal: 'Souhaite découvrir le support informatique.', initials: 'D', tone: 'mint' },
+  { id: 3, name: 'Grâce — profil exemple', city: 'Matadi', study: 'Communication', goal: 'Intéressée par les missions créatives.', initials: 'G', tone: 'peach' },
+]
+
 const navItems = [
   { label: 'Découvrir', icon: Compass },
   { label: 'Emplois & offres', icon: BriefcaseBusiness },
@@ -52,8 +64,9 @@ const navItems = [
 ]
 
 const demoMessages = [
-  { id: 1, name: 'Équipe NEXORA', initials: 'N', preview: 'Bienvenue sur la première version de NEXORA !', time: '09:30', tone: 'lavender' },
-  { id: 2, name: 'Support étudiant', initials: 'S', preview: 'Comment pouvons-nous t’aider ?', time: 'Hier', tone: 'mint' },
+  { id: 1, name: 'Équipe NEXORA (démo)', initials: 'N', preview: 'Bienvenue sur la première version de NEXORA !', time: '09:30', tone: 'lavender', messages: ['Bienvenue sur NEXORA ! Cet espace te permettra d’échanger sans partager ton numéro personnel.', 'Tu peux explorer les offres et les universités de démonstration.'] },
+  { id: 2, name: 'Support étudiant (démo)', initials: 'S', preview: 'Comment pouvons-nous t’aider ?', time: 'Hier', tone: 'mint', messages: ['Bonjour ! Ceci est une conversation fictive.', 'Tu peux tester la messagerie : tes messages restent uniquement dans cet aperçu local.'] },
+  { id: 3, name: 'Campus Démo (fictif)', initials: 'C', preview: 'Voici un exemple de réponse à une question.', time: 'Lun.', tone: 'peach', messages: ['Bonjour, merci pour ton intérêt.', 'Cette réponse est inventée pour tester les échanges entre étudiants et établissements.'] },
 ]
 
 function App() {
@@ -67,7 +80,7 @@ function App() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState(1)
   const [messageText, setMessageText] = useState('')
-  const [sentMessages, setSentMessages] = useState<string[]>([])
+  const [sentMessages, setSentMessages] = useState<Record<number, string[]>>({})
   const [universityQuery, setUniversityQuery] = useState('')
 
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
@@ -86,7 +99,7 @@ function App() {
         <article className="opportunity-card" key={item.id}>
           <div className={`org-avatar ${item.tone}`}>{item.initials}</div>
           <div className="opportunity-body">
-            <div className="card-meta"><span className={`type-tag ${item.type === 'Emploi' ? 'job-tag' : 'uni-tag'}`}>{item.type}</span><span className="posted"><Clock3 size={12} /> {item.date}</span></div>
+            <div className="card-meta"><span className={`type-tag ${item.type === 'Emploi' ? 'job-tag' : 'uni-tag'}`}>{item.type}</span><span className="demo-label">EXEMPLE FICTIF</span><span className="posted"><Clock3 size={12} /> {item.date}</span></div>
             <h3>{item.title}</h3>
             <div className="org-name"><Building2 size={14} /> {item.organization}</div>
             <p>{item.description}</p>
@@ -125,6 +138,7 @@ function App() {
       <div className="filter-row">{['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}<button className="advanced-filter" onClick={() => setCategory(category === 'Tout' ? 'Emploi' : 'Tout')}><SlidersHorizontal size={15} /> Filtres</button></div>
       {renderOpportunityCards(visibleOpportunities)}
       <section className="publish-banner"><div className="publish-icon"><Plus size={23} /></div><div><strong>Tu connais une opportunité à partager ?</strong><p>Aide d’autres étudiants à découvrir de nouvelles possibilités.</p></div><button onClick={() => setShowPublish(true)}>Publier une annonce <ArrowRight size={16} /></button></section>
+      <section className="student-preview"><div className="section-heading"><div><div className="eyebrow muted">COMMUNAUTÉ ÉTUDIANTE</div><h2>Quelques profils de démonstration</h2><p>Des exemples fictifs pour tester l’affichage des profils et des villes.</p></div><span className="demo-label">DONNÉES FICTIVES</span></div><div className="student-grid">{demoStudents.map((student) => <article className="student-card" key={student.id}><div className={`org-avatar ${student.tone}`}>{student.initials}</div><div className="student-card-body"><strong>{student.name}</strong><span><MapPin size={12} /> {student.city}, RDC · {student.study}</span><p>{student.goal}</p></div></article>)}</div><DemoNotice text="Ces profils sont inventés. Aucun vrai étudiant ni aucune coordonnée personnelle ne sont affichés." /></section>
     </>
   )
 
@@ -151,7 +165,7 @@ function App() {
       <PageIntro eyebrow="ÉCHANGE EN TOUTE SIMPLICITÉ" title="Messagerie" description="Discute avec les personnes et les organisations depuis NEXORA, sans afficher ton numéro de téléphone." icon={<MessageCircle size={22} />}>
         <div className="messaging-layout">
           <div className="conversation-list"><div className="conversation-search"><Search size={15} /><span>Rechercher une conversation</span></div>{demoMessages.map((item) => <button key={item.id} className={`conversation-item ${selectedMessage === item.id ? 'chosen' : ''}`} onClick={() => setSelectedMessage(item.id)}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div><strong>{item.name}</strong><p>{item.preview}</p></div><small>{item.time}</small></button>)}</div>
-          <div className="chat-panel"><div className="chat-header"><div className="org-avatar lavender">{demoMessages.find((item) => item.id === selectedMessage)?.initials}</div><div><strong>{demoMessages.find((item) => item.id === selectedMessage)?.name}</strong><span>Conversation de démonstration</span></div></div><div className="chat-content"><div className="chat-bubble received">Bienvenue sur NEXORA ! Cet espace te permettra d’échanger sans partager ton numéro personnel.</div>{sentMessages.map((message, index) => <div className="chat-bubble sent" key={index}>{message}</div>)}<span className="chat-disclaimer">Aperçu local : les messages ne sont pas envoyés ni enregistrés sur un serveur.</span></div><form className="chat-compose" onSubmit={(e) => { e.preventDefault(); if (messageText.trim()) { setSentMessages((current) => [...current, messageText.trim()]); setMessageText('') } }}><input value={messageText} onChange={(e) => setMessageText(e.target.value)} placeholder="Écris un message de démonstration..." /><button type="submit" aria-label="Ajouter le message à l’aperçu"><Send size={17} /></button></form></div>
+          <div className="chat-panel"><div className="chat-header"><div className="org-avatar lavender">{demoMessages.find((item) => item.id === selectedMessage)?.initials}</div><div><strong>{demoMessages.find((item) => item.id === selectedMessage)?.name}</strong><span>Conversation de démonstration</span></div></div><div className="chat-content">{demoMessages.find((item) => item.id === selectedMessage)?.messages.map((message, index) => <div className="chat-bubble received" key={index}>{message}</div>)}{(sentMessages[selectedMessage] ?? []).map((message, index) => <div className="chat-bubble sent" key={index}>{message}</div>)}<span className="chat-disclaimer">Aperçu local : les messages ne sont pas envoyés ni enregistrés sur un serveur.</span></div><form className="chat-compose" onSubmit={(e) => { e.preventDefault(); if (messageText.trim()) { setSentMessages((current) => ({ ...current, [selectedMessage]: [...(current[selectedMessage] ?? []), messageText.trim()] })); setMessageText('') } }}><input value={messageText} onChange={(e) => setMessageText(e.target.value)} placeholder="Écris un message de démonstration..." /><button type="submit" aria-label="Ajouter le message à l’aperçu"><Send size={17} /></button></form></div>
         </div>
         <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
       </PageIntro>
