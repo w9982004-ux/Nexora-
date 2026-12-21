@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import {
-  ArrowRight, Bell, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
+  ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
   Search, SlidersHorizontal, Sparkles, Users, X, Plus, Clock3, Send,
   UserRound, LogIn, ShieldCheck, Filter, Mail, LockKeyhole, School,
@@ -193,7 +193,7 @@ function App() {
       </aside>
       {mobileMenu && <button className="mobile-backdrop" aria-label="Fermer le menu" onClick={() => setMobileMenu(false)} />}
       <main className="main-area">
-        <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label="Ouvrir le menu" onClick={() => setMobileMenu(true)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Kinshasa, RDC</div><button className="icon-btn notification-btn" aria-label="Notifications" onClick={() => goTo('Centre d’aide')}><Bell size={19} /><i /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
+        <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label="Ouvrir le menu" onClick={() => setMobileMenu(true)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Kinshasa, RDC</div><button className="icon-btn notification-btn" aria-label="Ouvrir le centre d’aide" onClick={() => goTo('Centre d’aide')}><CircleHelp size={19} /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
         <div className="page-content">{renderPage()}<footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><a href="mailto:contact@nexora.cd">Nous contacter</a></footer></div>
       </main>
       {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2>Partager une opportunité</h2><p>La publication sera activée après la création des comptes, la vérification des annonces et la mise en place de la modération.</p><button className="search-submit modal-ok" onClick={() => { setShowPublish(false); openAccount('register') }}>Créer un compte <ArrowRight size={16} /></button></div></div>}
