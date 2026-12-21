@@ -90,7 +90,7 @@ function App() {
   }), [category, query])
 
   const toggleSaved = (id: number) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
-  const goTo = (page: string) => { setActiveNav(page); setMobileMenu(false) }
+  const goTo = (page: string) => { setActiveNav(page); setMobileMenu(false); if (page === 'Emplois & offres') setCategory('Tout') }
   const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setShowAccount(true) }
 
   const renderOpportunityCards = (items: Opportunity[]) => (
