@@ -83,6 +83,18 @@ function App() {
   const [sentMessages, setSentMessages] = useState<Record<number, string[]>>({})
   const [universityQuery, setUniversityQuery] = useState('')
 
+  useEffect(() => {
+    if (!showPublish && !showAccount) return
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowPublish(false)
+        setShowAccount(false)
+      }
+    }
+    window.addEventListener('keydown', handleDialogKeyDown)
+    return () => window.removeEventListener('keydown', handleDialogKeyDown)
+  }, [showPublish, showAccount])
+
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
     const matchesCategory = category === 'Tout' || item.type === category
     const searchText = `${item.title} ${item.organization} ${item.location} ${item.description}`.toLowerCase()
