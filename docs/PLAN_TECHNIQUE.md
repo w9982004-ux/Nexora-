@@ -8,8 +8,10 @@
 - L'interface contient des données fictives codées dans `src/App.tsx`.
 - Les favoris et les messages de démonstration fonctionnent uniquement dans l'état local de la page.
 - Les formulaires de connexion et d'inscription ne créent aucun compte.
-- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `efa5102` (run #21, terminé avec succès).
+- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `30bcaa0` (run #22, terminé avec succès).
 - Le workflow actuel vérifie l'installation des dépendances et la compilation ; il ne lance pas encore de tests unitaires, de tests navigateur ni de tests de sécurité.
+- Aucun fichier de verrouillage (`package-lock.json`, `pnpm-lock.yaml` ou `yarn.lock`) n'est présent : les versions transitives ne sont donc pas encore figées pour des installations reproductibles.
+- Aucun fichier `.env.example` n'est présent ; aucun backend n'étant choisi, aucune variable de connexion ne doit être inventée à ce stade.
 
 ## 2. Principes à préserver
 
