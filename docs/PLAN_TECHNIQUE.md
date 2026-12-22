@@ -8,7 +8,8 @@
 - L'interface contient des données fictives codées dans `src/App.tsx`.
 - Les favoris et les messages de démonstration fonctionnent uniquement dans l'état local de la page.
 - Les formulaires de connexion et d'inscription ne créent aucun compte.
-- La compilation TypeScript et Vite a réussi dans GitHub Actions sur le commit `572e808`.
+- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `efa5102` (run #21, terminé avec succès).
+- Le workflow actuel vérifie l'installation des dépendances et la compilation ; il ne lance pas encore de tests unitaires, de tests navigateur ni de tests de sécurité.
 
 ## 2. Principes à préserver
 
