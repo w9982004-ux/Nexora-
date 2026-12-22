@@ -182,7 +182,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
+      <aside id="main-navigation" className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
         <button className="brand brand-button" onClick={() => goTo('Découvrir')}><span className="brand-mark">N</span><span>NEXORA<span className="brand-dot">.</span></span></button>
         <div className="side-label">ESPACE PRINCIPAL</div>
         <nav className="side-nav">{navItems.map(({ label, icon: Icon }) => <button key={label} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav>
@@ -193,7 +193,7 @@ function App() {
       </aside>
       {mobileMenu && <button className="mobile-backdrop" aria-label="Fermer le menu" onClick={() => setMobileMenu(false)} />}
       <main className="main-area">
-        <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label="Ouvrir le menu" onClick={() => setMobileMenu(true)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Toute la RDC</div><button className="icon-btn notification-btn" aria-label="Ouvrir le centre d’aide" onClick={() => goTo('Centre d’aide')}><CircleHelp size={19} /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
+        <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label={mobileMenu ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={mobileMenu} aria-controls="main-navigation" onClick={() => setMobileMenu((open) => !open)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Toute la RDC</div><button className="icon-btn notification-btn" aria-label="Ouvrir le centre d’aide" onClick={() => goTo('Centre d’aide')}><CircleHelp size={19} /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
         <div className="page-content">{renderPage()}<footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><span>Contact bientôt disponible</span></footer></div>
       </main>
       {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" role="dialog" aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2 id="publish-modal-title">Partager une opportunité</h2><p>La publication sera activée après la création des comptes, la vérification des annonces et la mise en place de la modération.</p><button className="search-submit modal-ok" onClick={() => { setShowPublish(false); openAccount('register') }}>Créer un compte <ArrowRight size={16} /></button></div></div>}
