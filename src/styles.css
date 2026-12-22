@@ -203,3 +203,7 @@ a{color:inherit;text-decoration:none}
 .student-card-body p{font-size:10px;line-height:1.5;color:#9092a2;margin:0}
 @media(max-width:900px){.student-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.student-grid{grid-template-columns:1fr}.student-card{padding:13px}}
+
+
+/* Respect the device preference for reduced motion. */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
