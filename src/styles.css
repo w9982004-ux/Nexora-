@@ -231,3 +231,16 @@ a{color:inherit;text-decoration:none}
 
 /* Student demo profile details: institution, study field and structured location. */
 .student-card-body span{min-width:0;overflow-wrap:anywhere}
+
+
+/* Student directory filters */
+.student-filter-panel{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(130px,1fr)) auto;align-items:center;gap:9px;margin:16px 0 8px;padding:12px;background:#fff;border:1px solid #eeedf4;border-radius:13px}
+.student-search-field{display:flex;align-items:center;gap:9px;min-width:0;padding:0 11px;color:#898b9c;background:#faf9fc;border:1px solid #e9e7f0;border-radius:9px}
+.student-search-field input{width:100%;min-width:0;height:38px;border:0;outline:0;background:transparent;color:#34364b;font:inherit;font-size:11px}
+.student-filter-panel select{width:100%;min-width:0;height:40px;padding:0 9px;color:#55566b;background:#faf9fc;border:1px solid #e9e7f0;border-radius:9px;font:inherit;font-size:10px}
+.student-filter-panel select:focus,.student-search-field:focus-within{outline:2px solid #8e79d8;outline-offset:2px}
+.student-filter-panel select:disabled{opacity:.55;cursor:not-allowed}
+.student-result-count{margin:0 0 10px;color:#898b9c;font-size:10px}
+.student-empty-state{margin-top:8px}
+@media(max-width:900px){.student-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.student-search-field{grid-column:1/-1}}
+@media(max-width:600px){.student-filter-panel{grid-template-columns:1fr;padding:10px}.student-search-field{grid-column:auto}.student-filter-panel .advanced-filter{justify-self:start}}
