@@ -107,6 +107,10 @@ function App() {
   const [universityQuery, setUniversityQuery] = useState('')
   const [universityProvince, setUniversityProvince] = useState('')
   const [universityCity, setUniversityCity] = useState('')
+  const [studentQuery, setStudentQuery] = useState('')
+  const [studentProvince, setStudentProvince] = useState('')
+  const [studentCity, setStudentCity] = useState('')
+  const [studentInstitution, setStudentInstitution] = useState('')
 
   useEffect(() => {
     if (!showPublish && !showAccount) return
@@ -215,6 +219,15 @@ function App() {
       && (!universityCity || item.city === universityCity)
   }), [universityQuery, universityProvince, universityCity])
   const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
+  const studentCities = [...new Set(demoStudents.filter((item) => !studentProvince || item.province === studentProvince).map((item) => item.city))].sort()
+  const studentInstitutions = [...new Set(demoStudents.map((item) => item.institution))].sort((a, b) => a.localeCompare(b, 'fr'))
+  const visibleStudents = useMemo(() => demoStudents.filter((student) => {
+    const searchable = [student.name, student.institution, student.study, student.city, student.province, student.goal].join(' ').toLocaleLowerCase('fr')
+    return searchable.includes(studentQuery.trim().toLocaleLowerCase('fr'))
+      && (!studentProvince || student.province === studentProvince)
+      && (!studentCity || student.city === studentCity)
+      && (!studentInstitution || student.institution === studentInstitution)
+  }), [studentQuery, studentProvince, studentCity, studentInstitution])
   const universityGroups = useMemo(() => {
     const grouped = new Map<string, DemoUniversity[]>()
     visibleUniversities.forEach((item) => {
@@ -292,7 +305,22 @@ function App() {
       <div className="filter-row">{['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}<button className="advanced-filter" onClick={() => { setCategory('Tout'); setQuery(''); setSelectedProvince(''); setSelectedCity('') }}><X size={15} /> Réinitialiser</button></div>
       {renderOpportunityCards(visibleOpportunities)}
       <section className="publish-banner"><div className="publish-icon"><Plus size={23} /></div><div><strong>Tu connais une opportunité à partager ?</strong><p>Aide d’autres étudiants à découvrir de nouvelles possibilités.</p></div><button onClick={() => setShowPublish(true)}>Publier une annonce <ArrowRight size={16} /></button></section>
-      <section className="student-preview"><div className="section-heading"><div><div className="eyebrow muted">COMMUNAUTÉ ÉTUDIANTE</div><h2>Quelques profils de démonstration</h2><p>Des exemples fictifs pour tester l’affichage des profils et des villes.</p></div><span className="demo-label">DONNÉES FICTIVES</span></div><div className="student-grid">{demoStudents.map((student) => <article className="student-card" key={student.id}><div className={`org-avatar ${student.tone}`}>{student.initials}</div><div className="student-card-body"><strong>{student.name}</strong><span><MapPin size={12} /> {student.city}, {student.province}, RDC</span><span><School size={12} /> {student.institution}</span><span><GraduationCap size={12} /> {student.study}</span><p>{student.goal}</p></div></article>)}</div><DemoNotice text="Ces profils sont inventés. Aucun vrai étudiant ni aucune coordonnée personnelle ne sont affichés." /></section>
+      <section className="student-preview">
+        <div className="section-heading"><div><div className="eyebrow muted">COMMUNAUTÉ ÉTUDIANTE</div><h2>Quelques profils de démonstration</h2><p>Recherche par établissement, domaine d’études ou localisation.</p></div><span className="demo-label">DONNÉES FICTIVES</span></div>
+        <div className="student-filter-panel">
+          <label className="student-search-field"><Search size={16} /><span className="sr-only">Rechercher un profil étudiant</span><input type="search" value={studentQuery} onChange={(event) => setStudentQuery(event.target.value)} placeholder="Établissement, domaine, ville..." /></label>
+          <label className="sr-only" htmlFor="student-province">Province des profils</label>
+          <select id="student-province" value={studentProvince} onChange={(event) => { setStudentProvince(event.target.value); setStudentCity('') }}><option value="">Toutes les provinces</option>{[...new Set(demoStudents.map((student) => student.province))].sort((a, b) => a.localeCompare(b, 'fr')).map((province) => <option key={province} value={province}>{province}</option>)}</select>
+          <label className="sr-only" htmlFor="student-city">Ville des profils</label>
+          <select id="student-city" value={studentCity} onChange={(event) => setStudentCity(event.target.value)} disabled={studentCities.length === 0}><option value="">Toutes les villes</option>{studentCities.map((city) => <option key={city} value={city}>{city}</option>)}</select>
+          <label className="sr-only" htmlFor="student-institution">Établissement des profils</label>
+          <select id="student-institution" value={studentInstitution} onChange={(event) => setStudentInstitution(event.target.value)}><option value="">Tous les établissements</option>{studentInstitutions.map((institution) => <option key={institution} value={institution}>{institution}</option>)}</select>
+          <button className="advanced-filter" onClick={() => { setStudentQuery(''); setStudentProvince(''); setStudentCity(''); setStudentInstitution('') }}><X size={15} /> Réinitialiser</button>
+        </div>
+        <p className="student-result-count" aria-live="polite">{visibleStudents.length} profil{visibleStudents.length > 1 ? 's' : ''} fictif{visibleStudents.length > 1 ? 's' : ''}</p>
+        {visibleStudents.length > 0 ? <div className="student-grid">{visibleStudents.map((student) => <article className="student-card" key={student.id}><div className={'org-avatar ' + student.tone}>{student.initials}</div><div className="student-card-body"><strong>{student.name}</strong><span><MapPin size={12} /> {student.city}, {student.province}, RDC</span><span><School size={12} /> {student.institution}</span><span><GraduationCap size={12} /> {student.study}</span><p>{student.goal}</p></div></article>)}</div> : <div className="empty-state student-empty-state"><Search size={22} /><strong>Aucun profil fictif trouvé</strong><span>Essaie un autre établissement, domaine ou lieu.</span></div>}
+        <DemoNotice text="Ces profils sont inventés. Aucun vrai étudiant ni aucune coordonnée personnelle ne sont affichés." />
+      </section>
     </>
   )
 
