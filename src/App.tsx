@@ -275,6 +275,7 @@ function App() {
           <div className="eyebrow"><Sparkles size={14} /> TON AVENIR COMMENCE ICI</div>
           <h1>Chaque opportunité<br className="desktop-break" /> est un <span>nouveau départ.</span></h1>
           <p className="welcome-copy">Découvre des offres, des stages et des opportunités universitaires près de toi, partout en RDC.</p>
+          <p className="guest-access-note">Tu peux parcourir les annonces et les universités sans créer de compte. Un compte sera nécessaire pour publier ou utiliser les services personnels.</p>
         </div>
         <div className="welcome-art" aria-hidden="true"><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-card"><GraduationCap size={35} /><span>Ton prochain<br />chapitre</span></div><div className="art-star star-one">✦</div><div className="art-star star-two">✧</div></div>
       </section>
