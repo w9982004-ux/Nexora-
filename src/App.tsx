@@ -101,6 +101,18 @@ const demoMessages = [
   { id: 3, name: 'Campus Démo (fictif)', initials: 'C', preview: 'Voici un exemple de réponse à une question.', time: 'Lun.', tone: 'peach', messages: ['Bonjour, merci pour ton intérêt.', 'Cette réponse est inventée pour tester les échanges entre étudiants et établissements.'] },
 ]
 
+function readOpportunityIdFromHash(hash: string): number | null {
+  const match = hash.match(/^#opportunite\/(\d+)$/)
+  if (!match) return null
+  const id = Number(match[1])
+  return opportunities.some((item) => item.id === id) ? id : null
+}
+
+function opportunityHash(id: number): string {
+  return `#opportunite/${id}`
+}
+
+
 function App() {
   const [activeNav, setActiveNav] = useState('Découvrir')
   const [category, setCategory] = useState('Tout')
@@ -125,6 +137,20 @@ function App() {
   const [studentProvince, setStudentProvince] = useState('')
   const [studentCity, setStudentCity] = useState('')
   const [studentInstitution, setStudentInstitution] = useState('')
+
+  useEffect(() => {
+    const syncOpportunityFromUrl = () => {
+      setSelectedOpportunityId(readOpportunityIdFromHash(window.location.hash))
+    }
+
+    syncOpportunityFromUrl()
+    window.addEventListener('popstate', syncOpportunityFromUrl)
+    window.addEventListener('hashchange', syncOpportunityFromUrl)
+    return () => {
+      window.removeEventListener('popstate', syncOpportunityFromUrl)
+      window.removeEventListener('hashchange', syncOpportunityFromUrl)
+    }
+  }, [])
 
   useEffect(() => {
     if (!showPublish && !showAccount) return
@@ -256,7 +282,24 @@ function App() {
       ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.`
       : `« ${opportunity?.title ?? 'Cette annonce'} » a été ajoutée à tes favoris.`)
   }
-  const goTo = (page: string) => { setSelectedOpportunityId(null); setActiveNav(page); setMobileMenu(false); if (page === 'Emplois & offres') setCategory('Tout') }
+  const openOpportunity = (id: number) => {
+    window.history.pushState({}, '', `${window.location.pathname}${window.location.search}${opportunityHash(id)}`)
+    setSelectedOpportunityId(id)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  const closeOpportunity = () => {
+    window.history.pushState({}, '', `${window.location.pathname}${window.location.search}`)
+    setSelectedOpportunityId(null)
+  }
+  const goTo = (page: string) => {
+    if (window.location.hash.startsWith('#opportunite/')) {
+      window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`)
+    }
+    setSelectedOpportunityId(null)
+    setActiveNav(page)
+    setMobileMenu(false)
+    if (page === 'Emplois & offres') setCategory('Tout')
+  }
   const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setAccountFeedback(''); setShowAccount(true) }
   const selectedOpportunity = opportunities.find((item) => item.id === selectedOpportunityId)
 
@@ -270,7 +313,7 @@ function App() {
             <h3>{item.title}</h3>
             <div className="org-name"><Building2 size={14} /> {item.organization}</div>
             <p>{item.description}</p>
-            <button className="detail-link" onClick={() => setSelectedOpportunityId(item.id)}>Voir les détails <ArrowRight size={15} /></button>
+            <button className="detail-link" onClick={() => openOpportunity(item.id)}>Voir les détails <ArrowRight size={15} /></button>
             <div className="card-footer"><span className="location-text"><MapPin size={13} /> {item.location}</span><span className="opportunity-tag">{item.tag}</span></div>
           </div>
           <button className={`save-btn ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)} aria-label={`${saved.includes(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${item.title}`}><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
@@ -282,7 +325,7 @@ function App() {
 
   const renderOpportunityDetail = (item: Opportunity) => (
     <section className="opportunity-detail">
-      <button className="back-link" onClick={() => setSelectedOpportunityId(null)}><ArrowRight size={16} className="back-arrow" /> Retour aux annonces</button>
+      <button className="back-link" onClick={closeOpportunity}><ArrowRight size={16} className="back-arrow" /> Retour aux annonces</button>
       <div className="detail-heading">
         <div className={`org-avatar ${item.tone}`}>{item.initials}</div>
         <div className="detail-heading-copy">
