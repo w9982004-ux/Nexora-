@@ -228,3 +228,6 @@ a{color:inherit;text-decoration:none}
 @media(max-width:760px){.university-geo-filter{align-items:stretch}.university-geo-filter select{min-height:40px}.university-geo-filter .advanced-filter{margin-left:0}}
 
 .university-location-group{margin:16px 0 22px}.university-group-heading{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#55566c}.university-group-heading h3{font:700 12px Manrope,system-ui,sans-serif;margin:0;color:#34354b}.university-group-heading svg{color:#8b78d5}.university-group-heading span{margin-left:auto;font-size:10px;color:#9293a2}
+
+/* Student demo profile details: institution, study field and structured location. */
+.student-card-body span{min-width:0;overflow-wrap:anywhere}
