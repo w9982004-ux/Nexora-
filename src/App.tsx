@@ -134,12 +134,46 @@ function App() {
   useEffect(() => {
     if (!mobileMenu) return
 
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
+    const menu = document.getElementById('main-navigation')
+    const getFocusable = () => Array.from(menu?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ) ?? []).filter((element) => element.getClientRects().length > 0)
+
+    const focusable = getFocusable()
+    focusable[0]?.focus()
+
     const handleMenuKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileMenu(false)
+      if (event.key === 'Escape') {
+        setMobileMenu(false)
+        return
+      }
+
+      if (event.key !== 'Tab' || !menu) return
+      const currentFocusable = getFocusable()
+      if (currentFocusable.length === 0) {
+        event.preventDefault()
+        return
+      }
+
+      const first = currentFocusable[0]
+      const last = currentFocusable[currentFocusable.length - 1]
+      if (event.shiftKey && (document.activeElement === first || !menu.contains(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !menu.contains(document.activeElement))) {
+        event.preventDefault()
+        first.focus()
+      }
     }
 
     window.addEventListener('keydown', handleMenuKeyDown)
-    return () => window.removeEventListener('keydown', handleMenuKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleMenuKeyDown)
+      previousFocus?.focus()
+    }
   }, [mobileMenu])
 
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
@@ -244,7 +278,7 @@ function App() {
       <aside id="main-navigation" className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
         <button className="brand brand-button" onClick={() => goTo('Découvrir')}><span className="brand-mark">N</span><span>NEXORA<span className="brand-dot">.</span></span></button>
         <div className="side-label">ESPACE PRINCIPAL</div>
-        <nav className="side-nav">{navItems.map(({ label, icon: Icon }) => <button key={label} aria-current={activeNav === label ? 'page' : undefined} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav>
+        <nav className="side-nav" aria-label="Navigation principale">{navItems.map(({ label, icon: Icon }) => <button key={label} aria-current={activeNav === label ? 'page' : undefined} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav>
         <div className="side-label explore-label">MON ESPACE</div>
         <button aria-current={activeNav === 'Favoris' ? 'page' : undefined} className={`nav-link ${activeNav === 'Favoris' ? 'active' : ''}`} onClick={() => goTo('Favoris')}><Bookmark size={18} /><span>Mes favoris</span>{saved.length > 0 && <span className="nav-count">{saved.length}</span>}</button>
         <button aria-current={activeNav === 'Mon profil' ? 'page' : undefined} className={`nav-link ${activeNav === 'Mon profil' ? 'active' : ''}`} onClick={() => goTo('Mon profil')}><Users size={18} /><span>Mon profil</span></button>
