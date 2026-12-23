@@ -288,7 +288,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
   const closeOpportunity = () => {
-    window.history.pushState({}, '', `${window.location.pathname}${window.location.search}`)
+    window.history.replaceState({}, '', `${window.location.pathname}${window.location.search}`)
     setSelectedOpportunityId(null)
   }
   const goTo = (page: string) => {
