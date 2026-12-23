@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { filterStudentProfiles } from './studentDirectory.js'
+import { filterOpportunityListings } from './opportunityDirectory.js'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
@@ -205,12 +206,11 @@ function App() {
     }
   }, [mobileMenu])
 
-  const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
-    const matchesCategory = category === 'Tout' || item.type === category
-    const matchesProvince = !selectedProvince || item.province === selectedProvince
-    const matchesCity = !selectedCity || item.city === selectedCity
-    const searchText = `${item.title} ${item.organization} ${item.location} ${item.description}`.toLowerCase()
-    return matchesCategory && matchesProvince && matchesCity && searchText.includes(query.trim().toLowerCase())
+  const visibleOpportunities = useMemo(() => filterOpportunityListings(opportunities, {
+    category,
+    query,
+    province: selectedProvince,
+    city: selectedCity,
   }), [category, query, selectedProvince, selectedCity])
 
   const visibleUniversities = useMemo(() => demoUniversities.filter((item) => {
