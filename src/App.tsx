@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { filterStudentProfiles } from './studentDirectory.js'
 import { filterOpportunityListings } from './opportunityDirectory.js'
 import { filterUniversityDirectory } from './universityDirectory.js'
+import { appendDemoMessage, prepareDemoMessage, toggleFavoriteIds } from './localInteractions.js'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
@@ -239,7 +240,7 @@ function App() {
 
   const toggleSaved = (id: number) => {
     const alreadySaved = saved.includes(id)
-    setSaved((current) => alreadySaved ? current.filter((item) => item !== id) : [...current, id])
+    setSaved((current) => toggleFavoriteIds(current, id))
     const opportunity = opportunities.find((item) => item.id === id)
     setSavedFeedback(alreadySaved
       ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.`
@@ -361,7 +362,7 @@ function App() {
       <PageIntro eyebrow="ÉCHANGE EN TOUTE SIMPLICITÉ" title="Messagerie" description="Discute avec les personnes et les organisations depuis NEXORA, sans afficher ton numéro de téléphone." icon={<MessageCircle size={22} />}>
         <div className="messaging-layout">
           <div className="conversation-list"><div className="conversation-search" role="note" aria-label="Recherche de conversation non disponible dans cette démonstration"><Search size={15} /><span>Recherche de conversation (aperçu)</span></div>{demoMessages.map((item) => <button key={item.id} className={`conversation-item ${selectedMessage === item.id ? 'chosen' : ''}`} aria-pressed={selectedMessage === item.id} onClick={() => setSelectedMessage(item.id)}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div><strong>{item.name}</strong><p>{item.preview}</p></div><small>{item.time}</small></button>)}</div>
-          <div className="chat-panel"><div className="chat-header"><div className="org-avatar lavender">{demoMessages.find((item) => item.id === selectedMessage)?.initials}</div><div><strong>{demoMessages.find((item) => item.id === selectedMessage)?.name}</strong><span>Conversation de démonstration</span></div></div><div className="chat-content" role="log" aria-live="polite" aria-relevant="additions">{demoMessages.find((item) => item.id === selectedMessage)?.messages.map((message, index) => <div className="chat-bubble received" key={index}>{message}</div>)}{(sentMessages[selectedMessage] ?? []).map((message, index) => <div className="chat-bubble sent" key={index}>{message}</div>)}<span className="chat-disclaimer">Aperçu local : les messages ne sont pas envoyés ni enregistrés sur un serveur.</span></div><form className="chat-compose" onSubmit={(e) => { e.preventDefault(); if (messageText.trim()) { setSentMessages((current) => ({ ...current, [selectedMessage]: [...(current[selectedMessage] ?? []), messageText.trim()] })); setMessageText('') } }}><input value={messageText} onChange={(e) => setMessageText(e.target.value)} placeholder="Écris un message de démonstration..." aria-label="Écrire un message de démonstration" /><button type="submit" aria-label="Ajouter le message à l’aperçu"><Send size={17} /></button></form></div>
+          <div className="chat-panel"><div className="chat-header"><div className="org-avatar lavender">{demoMessages.find((item) => item.id === selectedMessage)?.initials}</div><div><strong>{demoMessages.find((item) => item.id === selectedMessage)?.name}</strong><span>Conversation de démonstration</span></div></div><div className="chat-content" role="log" aria-live="polite" aria-relevant="additions">{demoMessages.find((item) => item.id === selectedMessage)?.messages.map((message, index) => <div className="chat-bubble received" key={index}>{message}</div>)}{(sentMessages[selectedMessage] ?? []).map((message, index) => <div className="chat-bubble sent" key={index}>{message}</div>)}<span className="chat-disclaimer">Aperçu local : les messages ne sont pas envoyés ni enregistrés sur un serveur.</span></div><form className="chat-compose" onSubmit={(e) => { e.preventDefault(); const message = prepareDemoMessage(messageText); if (message) { setSentMessages((current) => appendDemoMessage(current, selectedMessage, message)); setMessageText('') } }}><input value={messageText} onChange={(e) => setMessageText(e.target.value)} placeholder="Écris un message de démonstration..." aria-label="Écrire un message de démonstration" /><button type="submit" aria-label="Ajouter le message à l’aperçu"><Send size={17} /></button></form></div>
         </div>
         <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
       </PageIntro>
