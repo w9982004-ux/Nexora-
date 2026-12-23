@@ -496,3 +496,17 @@ Les opérations locales de favoris et de messagerie de démonstration sont isol�
 - L'interface utilise désormais ces fonctions partagées pour les favoris et l'ajout des messages de démonstration.
 
 **Limites :** les favoris et messages restent stockés dans l'état React du navigateur. Ils ne sont ni synchronisés ni conservés après rechargement ; aucune messagerie réelle ou authentification n'est activée.
+
+
+## 19. Profil étudiant volontairement simple
+
+Le profil NEXORA n'est pas un générateur de CV. Il doit rester court et accessible, y compris pour un étudiant sans expérience professionnelle.
+
+Champs prévus :
+- nom affiché ;
+- ville et province ;
+- université ou établissement (facultatif au départ) ;
+- domaine ou filière d'études ;
+- objectif ou type d'opportunité recherchée (stage, emploi, bourse, formation, etc.).
+
+Aucun CV, historique professionnel, lettre de motivation ou document à téléverser n'est obligatoire pour créer un profil. Les informations complémentaires éventuelles devront rester facultatives et ne pas bloquer l'accès aux fonctionnalités générales.
