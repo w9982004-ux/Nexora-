@@ -441,3 +441,14 @@ L'espace Universités regroupe désormais les établissements fictifs par couple
 - Les compteurs reflètent uniquement les établissements fictifs actuellement présents.
 - Ce classement ne constitue pas un annuaire officiel et n'invente ni campus ni affiliation.
 - Le regroupement est local au navigateur et ne nécessite aucun backend.
+
+
+## 14. Profils étudiants : établissement et localisation structurés
+
+Les profils étudiants de démonstration distinguent désormais la ville, la province, l'établissement de rattachement et le domaine d'études. Ces champs sont affichés séparément pour préparer un futur profil structuré et faciliter les recherches par établissement ou localisation.
+
+- Les établissements associés correspondent uniquement aux établissements fictifs déjà présents dans la maquette.
+- Les profils et leurs objectifs sont entièrement fictifs.
+- Aucun numéro de téléphone, adresse personnelle, date de naissance ou CV n'est ajouté.
+- Il s'agit d'un aperçu de présentation : aucun compte réel ni profil serveur n'est créé.
+- Avant de rendre ces champs modifiables, définir les règles de confidentialité et de vérification de l'affiliation ; ne pas présenter une affiliation déclarée comme certifiée.
