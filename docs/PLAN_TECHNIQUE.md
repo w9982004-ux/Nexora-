@@ -414,5 +414,7 @@ Cette étape prépare la recherche géographique de l'interface sans connecter d
 8. Aucun choix local n'est présenté comme une recherche serveur tant que le backend n'est pas connecté.
 
 ### État d'implémentation
-Cette section est une spécification de réalisation. Le sélecteur « Partout en RDC » de la maquette reste actuellement visuel et non fonctionnel. La prochaine modification d'interface devra l'implémenter sur données de démonstration uniquement, puis ajouter des tests avant toute connexion backend.
+Le filtre local est maintenant présent dans la maquette : sélection d'une province, sélection d'une ville lorsqu'une ville de démonstration est disponible, remise à zéro de la ville lors d'un changement de province et combinaison avec la recherche textuelle et la catégorie. Les annonces de démonstration ont des champs structurés `province` et `city` ; la campagne nationale dont la province n'est pas explicitement déterminée reste sans rattachement géographique artificiel.
+
+**Limites actuelles :** les villes proposées sont uniquement celles explicitement présentes dans les exemples fictifs (Kinshasa, Matadi, Goma et Kolwezi). Les autres provinces restent sélectionnables mais ne disposent pas encore de villes de démonstration. Le filtre fonctionne uniquement dans l'état local du navigateur ; il ne consulte aucune base de données et ne représente pas encore une recherche sur des annonces réelles. Ajouter des tests automatisés et enrichir le référentiel géographique avant la connexion backend.
 
