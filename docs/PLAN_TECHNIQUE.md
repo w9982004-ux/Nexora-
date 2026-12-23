@@ -53,7 +53,26 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 - Aucun portefeuille interne, séquestre ou conservation de fonds n'est prévu dans cette cible.
 - Illico Cash reste le seul moyen envisagé au lancement, sous réserve d'un accord marchand, d'une documentation officielle et de tests réels ou sandbox. Aucun paiement ne doit être déclaré confirmé sur la base d'une simple capture d'écran.
 
-## 4. Sécurité obligatoire avant ouverture
+## 4. Rôles et droits proposés
+
+Cette matrice est une proposition de conception, pas une configuration déjà active. Les droits devront être appliqués et testés côté serveur ; masquer un bouton dans l'interface ne constitue jamais une protection.
+
+| Rôle | Consulter les annonces publiques | Gérer ses favoris | Publier / modifier | Postuler / contacter | Modérer |
+|---|---|---|---|---|---|
+| Visiteur non connecté | Oui | Non | Non | Non | Non |
+| Membre connecté | Oui | Oui | Créer ses propres annonces, sous réserve des contrôles de publication | Oui, selon les règles de l'annonce | Non |
+| Modérateur | Oui | Oui | Comme un membre, si autorisé | Oui | Traiter les signalements et appliquer les décisions prévues |
+| Administrateur | Oui | Oui | Gestion selon ses autorisations | Oui | Gérer les rôles autorisés et superviser la modération |
+
+Principes de mise en œuvre :
+- Un membre ne peut ni s'attribuer un rôle de modération ni modifier les rôles d'un autre compte.
+- Les rôles privilégiés sont attribués par un processus administratif contrôlé et journalisé.
+- Un auteur ne peut modifier ou supprimer que ses propres annonces, sauf intervention de modération autorisée.
+- Un participant ne peut lire une conversation que s'il en est membre.
+- Les permissions d'administration doivent être séparées des permissions ordinaires de publication.
+- Les éventuels comptes d'établissements et leurs représentants devront être définis plus précisément avant d'ajouter un rôle spécifique.
+
+## 5. Sécurité obligatoire avant ouverture
 
 - Activer des règles d'accès côté serveur pour chaque donnée privée.
 - Un utilisateur ne peut modifier que son propre profil et ses propres contenus, dans les limites de son rôle.
@@ -64,7 +83,7 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 - Prévoir suppression, blocage et signalement des comptes/contenus selon les règles du service.
 - Tester les permissions avec plusieurs comptes avant toute mise en ligne publique.
 
-## 5. Ordre de réalisation proposé
+## 6. Ordre de réalisation proposé
 
 1. Valider l'outil de construction et le backend, sans payer ni créer de service payant.
 2. Finaliser le modèle de données et les rôles.
@@ -75,7 +94,7 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 7. Étudier l'intégration Illico Cash après validation des conditions marchandes et des coûts.
 8. Effectuer les tests de sécurité, de permissions, de fonctionnement mobile et de sauvegarde avant lancement.
 
-## 6. Conditions de validation
+## 7. Conditions de validation
 
 - Les données fictives sont clairement identifiées et ne sont pas présentées comme des offres réelles.
 - Aucun formulaire de démonstration ne prétend créer une session ou un compte.
@@ -84,7 +103,7 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 - La version de test est validée avant toute fusion dans `main`.
 - Aucun déploiement public, abonnement payant ou intégration de paiement n'est activé sans accord explicite.
 
-## 7. Tests fonctionnels manuels à effectuer sur la maquette
+## 8. Tests fonctionnels manuels à effectuer sur la maquette
 
 À exécuter dans un navigateur sur ordinateur et téléphone avant de connecter un backend. Ces vérifications ne remplacent pas les tests automatisés.
 
