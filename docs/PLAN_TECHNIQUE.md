@@ -8,7 +8,7 @@
 - L'interface contient des données fictives codées dans `src/App.tsx`.
 - Les favoris et les messages de démonstration fonctionnent uniquement dans l'état local de la page.
 - Les formulaires de connexion et d'inscription ne créent aucun compte.
-- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `30bcaa0` (run #22, terminé avec succès).
+- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `a63911f` (run #23, terminé avec succès).
 - Le workflow actuel vérifie l'installation des dépendances et la compilation ; il ne lance pas encore de tests unitaires, de tests navigateur ni de tests de sécurité.
 - Aucun fichier de verrouillage (`package-lock.json`, `pnpm-lock.yaml` ou `yarn.lock`) n'est présent : les versions transitives ne sont donc pas encore figées pour des installations reproductibles.
 - Aucun fichier `.env.example` n'est présent ; aucun backend n'étant choisi, aucune variable de connexion ne doit être inventée à ce stade.
@@ -80,3 +80,21 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 - La compilation et les tests automatisés passent sur le dernier commit.
 - La version de test est validée avant toute fusion dans `main`.
 - Aucun déploiement public, abonnement payant ou intégration de paiement n'est activé sans accord explicite.
+
+## 7. Tests fonctionnels manuels à effectuer sur la maquette
+
+À exécuter dans un navigateur sur ordinateur et téléphone avant de connecter un backend. Ces vérifications ne remplacent pas les tests automatisés.
+
+| Zone | Vérification attendue | Limite actuelle |
+|---|---|---|
+| Navigation | Chaque entrée ouvre la bonne page ; le menu mobile s'ouvre et se ferme. | Navigation locale uniquement. |
+| Recherche | Les mots-clés filtrent les exemples affichés. | Recherche sur données fictives uniquement. |
+| Favoris | Ajouter puis retirer une annonce met à jour la page Favoris. | État temporaire, non sauvegardé sur serveur. |
+| Connexion / inscription | Les champs requis sont contrôlés ; Escape et le bouton Fermer ferment la fenêtre. | Aucun compte n'est créé et aucune session n'est ouverte. |
+| Publication | La fenêtre explique les prérequis avant publication. | Aucune annonce réelle n'est publiée. |
+| Messagerie | Changer de conversation et ajouter un message de démonstration fonctionne. | Messages locaux, non transmis et non persistants. |
+| Universités | La recherche filtre les établissements d'exemple. | Aucun établissement affiché n'est certifié par cette maquette. |
+| Accessibilité | Parcours clavier, focus visible, libellés et réduction des animations. | À compléter par un audit avec lecteur d'écran et tests automatisés. |
+| Responsive | Vérifier les largeurs téléphone, tablette et ordinateur, sans débordement horizontal. | À valider manuellement sur appareils réels. |
+
+**Critère de sortie :** consigner les anomalies observées et les corriger avant d'ajouter les services réels. Ne jamais tester avec de vraies données personnelles dans cette maquette.
