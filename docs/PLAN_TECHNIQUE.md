@@ -518,3 +518,11 @@ Le formulaire de démonstration d'inscription demande uniquement une adresse e-m
 Après la création d'un compte réel, le membre pourra compléter son profil progressivement : nom affiché, ville et province, établissement facultatif, filière et objectif recherché. Aucun CV, expérience professionnelle, lettre de motivation ou document à téléverser ne doit être exigé pour commencer.
 
 **État actuel :** seul le texte et les champs de la maquette ont été simplifiés. Le formulaire reste une démonstration locale : il ne crée aucun compte, n'envoie aucune requête serveur et ne stocke aucune donnée. L'authentification ne sera branchée qu'après validation explicite du backend et des règles de sécurité.
+
+## 21. Découverte publique avant inscription
+
+La page d'accueil doit permettre à un visiteur de parcourir les annonces et les informations universitaires sans créer de compte. L'inscription ne doit pas être imposée pour consulter les contenus publics.
+
+Un compte sera demandé uniquement lorsqu'une action personnelle ou protégée sera réellement activée (par exemple publier une annonce ou utiliser la messagerie). Les favoris pourront rester une fonction locale de démonstration tant que l'authentification n'est pas connectée.
+
+**État actuel :** l'accueil affiche explicitement que la consultation est libre et explique qu'un compte sera requis pour les services personnels. Les contenus restent des exemples fictifs et les interactions ne sont pas des services réels.
