@@ -42,6 +42,7 @@ a{color:inherit;text-decoration:none}
 .welcome-row h1{font:800 clamp(30px,3.4vw,43px)/1.16 Manrope,sans-serif;letter-spacing:-1.8px;margin:15px 0 12px;color:#202238}
 .welcome-row h1 span{color:#7162dc}
 .welcome-copy{font-size:13px;line-height:1.7;color:#85879b;max-width:520px;margin:0}
+.guest-access-note{font-size:11px;line-height:1.6;color:#6555c8;background:#f1efff;border-left:3px solid #7869df;border-radius:6px;padding:9px 12px;max-width:520px;margin:12px 0 0}
 .welcome-art{width:250px;height:185px;position:relative;margin-right:6%;display:grid;place-items:center}
 .art-orbit{position:absolute;border:1px solid #e4e0ff;border-radius:50%;transform:rotate(-25deg)}
 .orbit-one{width:220px;height:120px}.orbit-two{width:170px;height:165px;transform:rotate(38deg)}
