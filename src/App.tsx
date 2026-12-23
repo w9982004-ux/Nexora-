@@ -179,7 +179,7 @@ function App() {
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
     const matchesCategory = category === 'Tout' || item.type === category
     const searchText = `${item.title} ${item.organization} ${item.location} ${item.description}`.toLowerCase()
-    return matchesCategory && searchText.includes(query.toLowerCase())
+    return matchesCategory && searchText.includes(query.trim().toLowerCase())
   }), [category, query])
 
   const toggleSaved = (id: number) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
@@ -216,7 +216,7 @@ function App() {
         <div className="welcome-art" aria-hidden="true"><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-card"><GraduationCap size={35} /><span>Ton prochain<br />chapitre</span></div><div className="art-star star-one">✦</div><div className="art-star star-two">✧</div></div>
       </section>
       <section className="search-panel">
-        <div className="search-field"><Search size={19} /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') goTo('Emplois & offres') }} placeholder="Que recherches-tu aujourd’hui ?" aria-label="Rechercher une opportunité" /></div>
+        <div className="search-field"><Search size={19} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') goTo('Emplois & offres') }} placeholder="Que recherches-tu aujourd’hui ?" aria-label="Rechercher une opportunité" /></div>
         <div className="search-divider" />
         <div className="filter-location"><MapPin size={17} /><span>Partout en RDC</span><ChevronDown size={15} /></div>
         <button className="search-submit" onClick={() => goTo('Emplois & offres')}>Rechercher <ArrowRight size={16} /></button>
@@ -239,7 +239,7 @@ function App() {
     if (activeNav === 'Découvrir' || activeNav === 'Résultats') return renderDiscover()
     if (activeNav === 'Emplois & offres') return (
       <PageIntro eyebrow="TROUVE TA PROCHAINE EXPÉRIENCE" title="Emplois & offres" description="Des stages, missions et opportunités professionnelles à explorer en RDC." icon={<BriefcaseBusiness size={22} />}>
-        <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setQuery(query.trim()) }} placeholder="Métier, compétence ou organisation..." aria-label="Rechercher un emploi, une compétence ou une organisation" /></div><button className="search-submit" onClick={() => setQuery(query.trim())}>Rechercher <ArrowRight size={16} /></button></section>
+        <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setQuery(query.trim()) }} placeholder="Métier, compétence ou organisation..." aria-label="Rechercher un emploi, une compétence ou une organisation" /></div><button className="search-submit" onClick={() => setQuery(query.trim())}>Rechercher <ArrowRight size={16} /></button></section>
         <div className="filter-row">{['Tout', 'Emploi'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item === 'Tout' ? 'Toutes les offres' : 'Emploi uniquement'}</button>)}</div>
         {renderOpportunityCards(visibleOpportunities.filter((item) => item.type === 'Emploi'))}
         <DemoNotice text="Les annonces visibles sont des exemples de présentation. Les offres réelles seront ajoutées après mise en place de la publication et de la vérification." />
@@ -247,10 +247,10 @@ function App() {
     )
     if (activeNav === 'Universités') return (
       <PageIntro eyebrow="TON PARCOURS ACADÉMIQUE" title="Espace universités" description="Retrouve les informations universitaires et les opportunités liées à tes études." icon={<GraduationCap size={22} />}>
-        <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input value={universityQuery} onChange={(e) => setUniversityQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setUniversityQuery(universityQuery.trim()) }} placeholder="Rechercher une université ou une ville..." aria-label="Rechercher une université ou une ville" /></div><button className="search-submit" onClick={() => setUniversityQuery(universityQuery.trim())}>Rechercher <ArrowRight size={16} /></button></section>
+        <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input type="search" value={universityQuery} onChange={(e) => setUniversityQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setUniversityQuery(universityQuery.trim()) }} placeholder="Rechercher une université ou une ville..." aria-label="Rechercher une université ou une ville" /></div><button className="search-submit" onClick={() => setUniversityQuery(universityQuery.trim())}>Rechercher <ArrowRight size={16} /></button></section>
         <div className="demo-data-heading"><span>ÉTABLISSEMENTS EXEMPLES</span><span className="demo-label">DONNÉES FICTIVES</span></div>
-        <section className="university-grid">{demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.toLowerCase())).map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><MapPin size={13} /> {item.city}, RDC</span><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</section>
-        {demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.toLowerCase())).length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun établissement fictif trouvé</strong><span>Essaie une autre ville ou un autre mot-clé.</span></div>}
+        <section className="university-grid">{demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.trim().toLowerCase())).map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><MapPin size={13} /> {item.city}, RDC</span><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</section>
+        {demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.trim().toLowerCase())).length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun établissement fictif trouvé</strong><span>Essaie une autre ville ou un autre mot-clé.</span></div>}
         <DemoNotice text="Tous les établissements affichés ici sont inventés. Ils servent uniquement à tester l’interface : aucun partenariat ni accréditation n’est affirmé." />
       </PageIntro>
     )
