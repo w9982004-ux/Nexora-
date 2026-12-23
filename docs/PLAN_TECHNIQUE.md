@@ -53,6 +53,120 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 - Aucun portefeuille interne, séquestre ou conservation de fonds n'est prévu dans cette cible.
 - Illico Cash reste le seul moyen envisagé au lancement, sous réserve d'un accord marchand, d'une documentation officielle et de tests réels ou sandbox. Aucun paiement ne doit être déclaré confirmé sur la base d'une simple capture d'écran.
 
+### 3.1 Dictionnaire des tables — proposition détaillée
+
+Les types ci-dessous sont des types logiques compatibles avec une future base PostgreSQL. Ils ne constituent pas encore un script SQL et ne créent aucune table. Les identifiants seront des UUID ; les dates seront stockées en UTC. Les champs facultatifs doivent accepter `NULL` plutôt que des chaînes artificielles.
+
+#### A. Comptes, profils et établissements
+
+**`profiles` — profil public**
+- `id` UUID, clé primaire et référence au compte d'authentification.
+- `display_name` texte obligatoire, longueur limitée.
+- `city` texte obligatoire ; `province` texte obligatoire.
+- `commune` et `neighborhood` texte facultatif.
+- `institution_id` UUID facultatif, si l'utilisateur souhaite afficher son établissement principal.
+- `study_domain` texte facultatif ; `bio` texte facultatif et court.
+- `avatar_path` texte facultatif, chemin de stockage privé/public contrôlé, jamais une clé secrète.
+- `account_status` : `active`, `suspended` ou `closed`.
+- `created_at`, `updated_at` dates obligatoires.
+- Relation : un profil correspond à un seul compte ; un compte possède au plus un profil.
+- Règles : seul le propriétaire modifie son profil ; les champs privés d'authentification ne sont pas copiés ici.
+
+**`institutions` — universités et établissements**
+- `id` UUID, clé primaire.
+- `name` texte obligatoire ; `institution_type` (université, institut, école ou autre).
+- `province` et `city` obligatoires ; `address_description` facultatif.
+- `website_url` facultatif ; `verification_status` : `unverified`, `pending`, `verified` ou `rejected`.
+- `created_at`, `updated_at`.
+- Relation : un établissement peut être lié à plusieurs profils et à plusieurs représentants.
+- Règles : les utilisateurs ne peuvent pas se déclarer eux-mêmes établissement vérifié.
+
+**`institution_memberships` — rattachement à un établissement**
+- `id` UUID, clé primaire ; `profile_id` UUID ; `institution_id` UUID.
+- `membership_label` facultatif (étudiant, ancien étudiant, personnel, représentant).
+- `verification_status` : `pending`, `verified`, `rejected`.
+- `proof_reference` facultatif, référence contrôlée à un document si une vérification est réellement nécessaire.
+- `reviewed_by` UUID facultatif ; `reviewed_at` facultatif ; `created_at`.
+- Relations : plusieurs rattachements possibles par profil et établissement.
+- Contrainte : empêcher les doublons actifs pour le même profil et le même établissement.
+- Règles : les justificatifs éventuels ne sont jamais publics ; accès limité au personnel autorisé.
+
+#### B. Annonces et candidatures
+
+**`opportunities` — annonces**
+- `id` UUID, clé primaire ; `author_id` UUID vers le profil auteur.
+- `title` texte obligatoire ; `description` texte obligatoire.
+- `category` : emploi, stage, mission, bourse, formation, vente, location, service, partenariat, projet ou événement.
+- `organization_name` texte facultatif ; `city` et `province` obligatoires.
+- `commune` facultatif ; `is_remote` booléen par défaut faux.
+- `application_deadline` date facultative ; `contact_mode` contrôlé, sans publier de numéro privé.
+- `publication_status` : `draft`, `pending_review`, `published`, `rejected`, `archived`.
+- `moderation_note` privée et facultative ; `published_at`, `created_at`, `updated_at`.
+- Relations : un auteur possède plusieurs annonces ; une annonce peut recevoir plusieurs candidatures, favoris et signalements.
+- Règles : seules les annonces approuvées sont publiques ; un auteur ne modifie que ses propres annonces, sauf modération autorisée.
+
+**`applications` — candidatures**
+- `id` UUID, clé primaire ; `opportunity_id` UUID ; `applicant_id` UUID vers le profil candidat.
+- `message` texte facultatif, longueur maximale définie.
+- `status` : `submitted`, `reviewing`, `accepted`, `declined`, `withdrawn`.
+- `created_at`, `updated_at`.
+- Contrainte : une seule candidature active par candidat et annonce ; le retrait ne doit pas effacer l'historique.
+- Règles : le candidat voit sa candidature ; l'auteur de l'annonce voit les candidatures reçues ; les autres utilisateurs n'y ont pas accès.
+
+#### C. Conversations et suivi
+
+**`conversations`**
+- `id` UUID, clé primaire ; `created_at`, `updated_at`.
+- `conversation_type` : `direct` ou `application`.
+- `opportunity_id` UUID facultatif pour rattacher une conversation à une annonce.
+- Relations : une conversation possède plusieurs membres et messages.
+
+**`conversation_members`**
+- `conversation_id` UUID ; `profile_id` UUID ; `joined_at` ; `last_read_at` facultatif.
+- Clé primaire composée : (`conversation_id`, `profile_id`).
+- Règles : seul un membre peut lire les messages ; les ajouts de membres sont contrôlés côté serveur.
+
+**`messages`**
+- `id` UUID, clé primaire ; `conversation_id` UUID ; `sender_id` UUID.
+- `body` texte obligatoire, longueur maximale définie ; `created_at`.
+- `edited_at` facultatif ; `deleted_at` facultatif pour une suppression logique encadrée.
+- Règles : expéditeur membre de la conversation ; lecture réservée aux membres ; pas de numéro de téléphone exposé automatiquement.
+
+**`favorites`**
+- `profile_id` UUID ; `opportunity_id` UUID ; `created_at`.
+- Clé primaire composée : (`profile_id`, `opportunity_id`).
+- Règles : seul le propriétaire ajoute ou retire ses favoris.
+
+**`notifications`**
+- `id` UUID, clé primaire ; `recipient_id` UUID ; `type` texte contrôlé.
+- `title` et `body` courts ; `target_type` et `target_id` facultatifs.
+- `read_at` facultatif ; `created_at`.
+- Règles : chaque membre ne lit que ses notifications ; ne pas inclure de données privées inutiles dans le texte.
+
+**`reports` — signalements**
+- `id` UUID, clé primaire ; `reporter_id` UUID.
+- `target_type` : annonce, profil ou message ; `target_id` UUID.
+- `reason` parmi une liste contrôlée ; `details` facultatif.
+- `status` : `open`, `in_review`, `action_taken`, `dismissed`.
+- `reviewer_id` et `reviewed_at` facultatifs ; `created_at`.
+- Règles : le signalement est privé ; seul le personnel autorisé consulte les dossiers complets et inscrit une décision.
+
+#### D. Paiements — à ne pas développer à ce stade
+
+**`payment_intents`** : `id`, `payer_id`, `provider`, `amount_fc` entier positif, `purpose`, `status`, `provider_reference` unique si fournie, `created_at`, `confirmed_at` facultatif.
+
+**`payment_events`** : `id`, `payment_intent_id`, `provider_event_id` unique, `event_type`, `received_at`, `verification_result`. Ne conserver que les données nécessaires à l'audit, jamais des secrets de paiement.
+
+#### E. Contraintes et index à prévoir
+
+- Index sur `opportunities(publication_status, category, province, city, published_at)` pour la découverte et les filtres.
+- Index sur `applications(opportunity_id, status)` et `applications(applicant_id, created_at)`.
+- Index sur `messages(conversation_id, created_at)`, `notifications(recipient_id, read_at, created_at)` et `reports(status, created_at)`.
+- Clés étrangères avec règles de suppression explicites : préférer l'archivage ou l'anonymisation aux suppressions en cascade qui effaceraient des échanges ou des preuves de modération.
+- Contraintes de longueur, listes de valeurs contrôlées, dates cohérentes et montants positifs appliquées côté base, en plus de la validation serveur.
+- Ajouter pagination et limites de taille pour les listes et messages ; ne jamais charger tout l'historique d'un coup.
+- La recherche géographique doit toujours pouvoir filtrer par province puis ville ; commune/quartier restent facultatifs afin de ne pas exclure les utilisateurs hors des grandes villes.
+
 ## 4. Rôles et droits proposés
 
 Cette matrice est une proposition de conception, pas une configuration déjà active. Les droits devront être appliqués et testés côté serveur ; masquer un bouton dans l'interface ne constitue jamais une protection.
