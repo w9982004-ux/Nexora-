@@ -478,3 +478,8 @@ Un premier socle de tests sans dépendance externe est ajouté avec le module na
 - Le workflow GitHub Actions exécute maintenant `npm test` avant `npm run build`.
 
 **Portée actuelle :** ces tests vérifient uniquement la logique de filtrage des profils fictifs. Ils ne remplacent pas encore les tests de composants, les tests navigateur, les tests d'authentification ou les contrôles de sécurité du futur backend.
+
+
+## 17. Tests du répertoire universitaire
+
+Le filtrage du répertoire universitaire est isolé dans `src/universityDirectory.js` et utilisé par l'interface. Les tests natifs Node couvrent la recherche dans le nom, la ville, la province et le domaine, les filtres géographiques combinés, les critères contradictoires et la conservation des objets d'origine. Les données restent fictives ; cette couverture vérifie la logique de filtrage, pas l'exactitude d'informations sur des établissements réels.
