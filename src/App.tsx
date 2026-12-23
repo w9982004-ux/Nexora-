@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { filterStudentProfiles } from './studentDirectory.js'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
@@ -221,12 +222,11 @@ function App() {
   const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
   const studentCities = [...new Set(demoStudents.filter((item) => !studentProvince || item.province === studentProvince).map((item) => item.city))].sort()
   const studentInstitutions = [...new Set(demoStudents.map((item) => item.institution))].sort((a, b) => a.localeCompare(b, 'fr'))
-  const visibleStudents = useMemo(() => demoStudents.filter((student) => {
-    const searchable = [student.name, student.institution, student.study, student.city, student.province, student.goal].join(' ').toLocaleLowerCase('fr')
-    return searchable.includes(studentQuery.trim().toLocaleLowerCase('fr'))
-      && (!studentProvince || student.province === studentProvince)
-      && (!studentCity || student.city === studentCity)
-      && (!studentInstitution || student.institution === studentInstitution)
+  const visibleStudents = useMemo(() => filterStudentProfiles(demoStudents, {
+    query: studentQuery,
+    province: studentProvince,
+    city: studentCity,
+    institution: studentInstitution,
   }), [studentQuery, studentProvince, studentCity, studentInstitution])
   const universityGroups = useMemo(() => {
     const grouped = new Map<string, DemoUniversity[]>()
