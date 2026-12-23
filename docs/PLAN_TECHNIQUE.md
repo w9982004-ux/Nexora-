@@ -418,3 +418,15 @@ Le filtre local est maintenant présent dans la maquette : sélection d'une prov
 
 **Limites actuelles :** les villes proposées sont uniquement celles explicitement présentes dans les exemples fictifs (Kinshasa, Matadi, Goma et Kolwezi). Les autres provinces restent sélectionnables mais ne disposent pas encore de villes de démonstration. Le filtre fonctionne uniquement dans l'état local du navigateur ; il ne consulte aucune base de données et ne représente pas encore une recherche sur des annonces réelles. Ajouter des tests automatisés et enrichir le référentiel géographique avant la connexion backend.
 
+## 12. Filtrage géographique de l'espace universités
+
+L'espace universités utilise désormais des champs structurés de démonstration : chaque établissement exemple possède une ville et une province distinctes. L'interface permet de filtrer les établissements par province, puis par ville, tout en conservant la recherche textuelle par nom ou domaine d'études.
+
+- Changer de province réinitialise la ville sélectionnée.
+- La liste des villes est construite uniquement à partir des établissements fictifs présents dans les données de démonstration.
+- Le bouton de réinitialisation efface le mot-clé, la province et la ville.
+- Les résultats sans correspondance affichent l'état vide déjà prévu.
+- Les localisations affichées sont des données fictives de test, pas une liste officielle d'établissements ni un annuaire exhaustif.
+- Le filtrage est exécuté dans le navigateur ; aucun service externe, backend ou paiement n'est utilisé.
+
+Avant le branchement backend, ajouter des tests automatisés pour les combinaisons province/ville/recherche, puis remplacer progressivement les données fictives par un référentiel vérifié.
