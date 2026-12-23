@@ -466,3 +466,15 @@ La section Communauté étudiante permet maintenant de filtrer les profils ficti
 - Les contrôles disposent de libellés accessibles et d'une mise en page adaptée aux petits écrans.
 
 **Limites et confidentialité :** les trois profils restent entièrement fictifs et codés dans le navigateur. La recherche n'interroge aucun serveur et ne constitue pas un annuaire d'étudiants réels. Aucun numéro, adresse personnelle, date de naissance ou CV n'est demandé. Avant toute ouverture d'un annuaire réel, prévoir le consentement, les paramètres de visibilité et des règles empêchant l'indexation publique des informations non destinées à tous.
+
+
+## 16. Tests automatisés du répertoire étudiant
+
+Un premier socle de tests sans dépendance externe est ajouté avec le module natif `node:test`.
+
+- La fonction de filtrage partagée entre l'interface React et les tests se trouve dans `src/studentDirectory.js`, avec ses types TypeScript dans `src/studentDirectory.d.ts`.
+- Les tests dans `tests/studentDirectory.test.js` couvrent l'absence de filtres, la recherche insensible à la casse, la recherche dans les différents champs, le cumul province/ville/établissement, les résultats vides et la conservation des objets d'origine.
+- La commande `npm test` lance ces tests sans installer de bibliothèque de test supplémentaire.
+- Le workflow GitHub Actions exécute maintenant `npm test` avant `npm run build`.
+
+**Portée actuelle :** ces tests vérifient uniquement la logique de filtrage des profils fictifs. Ils ne remplacent pas encore les tests de composants, les tests navigateur, les tests d'authentification ou les contrôles de sécurité du futur backend.
