@@ -11,8 +11,8 @@
 - Les formulaires de démonstration précisent qu'aucun compte ni aucune session ne sont créés.
 - Les favoris de démonstration disposent d'un retour accessible lors de l'ajout/retrait, d'un état vide explicite et de boutons adaptés au clavier et au tactile ; ils restent uniquement en mémoire de la page et disparaissent au rechargement.
 - La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `0a3966f` (run #44, terminé avec succès le 23 décembre 2026).
-- Le workflow actuel vérifie l'installation des dépendances et la compilation ; il ne lance pas encore de tests unitaires, de tests navigateur ni de tests de sécurité.
-- Les tests automatisés sont volontairement différés : aucun framework de test n'est installé et aucun fichier de verrouillage n'est présent. Il faut d'abord stabiliser l'installation des dépendances et confirmer l'environnement de construction, plutôt que d'ajouter des outils qui pourraient compliquer ou rendre la compilation non reproductible.
+- Le workflow actuel exécute `npm install`, `npm test` puis `npm run build` sur les pushes de `build/nexora-foundation` et les pull requests vers `main`. Les tests navigateur et les tests de sécurité du futur backend ne sont pas encore configurés.
+- Une première suite de tests automatisés sans dépendance externe est déjà présente avec le module natif `node:test`. Elle couvre les filtres des annonces, les profils étudiants, les établissements et les interactions locales de favoris/messages de démonstration. L'absence de fichier de verrouillage reste un point à traiter séparément pour rendre les installations plus reproductibles.
 - Aucun fichier de verrouillage (`package-lock.json`, `pnpm-lock.yaml` ou `yarn.lock`) n'est présent : les versions transitives ne sont donc pas encore figées pour des installations reproductibles.
 - Aucun fichier `.env.example` n'est présent ; aucun backend n'étant choisi, aucune variable de connexion ne doit être inventée à ce stade.
 
@@ -369,7 +369,7 @@ Inspection du code actuel de `src/App.tsx`, `src/styles.css`, `package.json` et 
 
 - Le projet utilise React 18, TypeScript et Vite ; les scripts disponibles sont `dev`, `build` et `preview`.
 - Le script `build` exécute TypeScript puis le build Vite.
-- Aucun framework de test, test unitaire, test navigateur ou test d'intégration n'est actuellement configuré.
+- Aucun framework de test externe ni test navigateur n'est configuré. En revanche, des tests unitaires natifs `node:test` existent déjà et sont exécutés par le workflow GitHub Actions.
 - Aucun fichier de verrouillage des dépendances n'est présent ; avant d'ajouter un SDK backend, stabiliser les versions et valider une installation reproductible.
 - Aucun SDK Supabase ou Firebase n'est présent dans les dépendances actuelles.
 
@@ -377,9 +377,9 @@ Inspection du code actuel de `src/App.tsx`, `src/styles.css`, `package.json` et 
 
 1. Confirmer dans Lovable le backend actuellement configuré, sans cliquer sur « Enable Cloud » ni lancer une migration.
 2. Finaliser les interactions de recherche géographique et clarifier les icônes/actions qui sont encore des raccourcis visuels.
-3. Stabiliser l'installation des dépendances et ajouter un fichier de verrouillage via l'environnement de développement, puis vérifier une installation propre.
-4. Ajouter une petite suite de tests pour les fonctions locales (recherche, filtres, favoris et contrôles d'accès d'interface).
-5. Seulement après validation du backend et du coût : préparer les migrations, politiques d'accès, authentification et tests de sécurité.
+3. Ajouter un fichier de verrouillage via l'environnement de développement, puis vérifier une installation propre et reproductible.
+4. Étendre les tests natifs existants et ajouter des tests navigateur lorsque l'environnement de test sera disponible.
+5. Seulement après validation explicite du backend et de son coût : préparer les migrations, politiques d'accès, authentification et tests de sécurité.
 6. Connecter progressivement les écrans aux données réelles, en gardant des états de chargement, d'erreur et d'accès refusé.
 
 **Décision bloquante actuelle :** le backend de Lovable n'est pas visible dans le dépôt GitHub. Une capture des paramètres Cloud de Lovable est nécessaire pour déterminer l'état réel ; ne pas supposer qu'aucun backend n'existe simplement parce qu'aucun SDK n'apparaît dans `package.json`.
@@ -526,3 +526,15 @@ La page d'accueil doit permettre à un visiteur de parcourir les annonces et les
 Un compte sera demandé uniquement lorsqu'une action personnelle ou protégée sera réellement activée (par exemple publier une annonce ou utiliser la messagerie). Les favoris pourront rester une fonction locale de démonstration tant que l'authentification n'est pas connectée.
 
 **État actuel :** l'accueil affiche explicitement que la consultation est libre et explique qu'un compte sera requis pour les services personnels. Les contenus restent des exemples fictifs et les interactions ne sont pas des services réels.
+
+
+## 22. Mise à jour de cohérence documentaire — 23 décembre 2026
+
+Les sections historiques du présent document ont été réalignées sur l'état vérifié de la branche `build/nexora-foundation` :
+
+- Le workflow `.github/workflows/verify.yml` lance maintenant `npm test` puis `npm run build` après `npm install`.
+- Les tests utilisent le module natif `node:test` ; aucun framework externe n'est requis pour la suite actuelle.
+- Le dernier résultat vérifié pour le commit `ffd204a69651e220a455da99438b5415e214b6ef` est le workflow `Verify NEXORA` n° 99, terminé avec succès (run GitHub Actions `51438669721`).
+- Le fichier de verrouillage des dépendances est toujours absent. Le workflow utilise donc `npm install` et les versions transitives ne sont pas encore figées.
+- Cette validation ne signifie pas que l'authentification, les favoris serveur, les candidatures, la messagerie réelle ou les règles de sécurité backend sont opérationnels : ces éléments restent à construire après validation du backend.
+
