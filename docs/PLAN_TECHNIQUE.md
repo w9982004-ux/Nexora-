@@ -483,3 +483,16 @@ Un premier socle de tests sans dépendance externe est ajouté avec le module na
 ## 17. Tests du répertoire universitaire
 
 Le filtrage du répertoire universitaire est isolé dans `src/universityDirectory.js` et utilisé par l'interface. Les tests natifs Node couvrent la recherche dans le nom, la ville, la province et le domaine, les filtres géographiques combinés, les critères contradictoires et la conservation des objets d'origine. Les données restent fictives ; cette couverture vérifie la logique de filtrage, pas l'exactitude d'informations sur des établissements réels.
+
+
+## 18. Tests des interactions locales
+
+Les opérations locales de favoris et de messagerie de démonstration sont isolées dans `src/localInteractions.js`, avec leurs déclarations TypeScript dans `src/localInteractions.d.ts`.
+
+- Le basculement d'un favori ajoute ou retire son identifiant sans modifier la liste précédente.
+- La préparation d'un message supprime les espaces superflus et rejette les valeurs non textuelles ou vides.
+- L'ajout d'un message ne modifie que la conversation sélectionnée et conserve les autres conversations.
+- Huit tests natifs Node couvrent ces comportements, y compris l'absence de mutation des données d'origine.
+- L'interface utilise désormais ces fonctions partagées pour les favoris et l'ajout des messages de démonstration.
+
+**Limites :** les favoris et messages restent stockés dans l'état React du navigateur. Ils ne sont ni synchronisés ni conservés après rechargement ; aucune messagerie réelle ou authentification n'est activée.
