@@ -12,6 +12,8 @@ type Opportunity = {
   title: string
   organization: string
   location: string
+  province: string | null
+  city: string | null
   description: string
   tag: string
   date: string
@@ -20,13 +22,13 @@ type Opportunity = {
 }
 
 const opportunities: Opportunity[] = [
-  { id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.', tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender' },
-  { id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027', organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale', description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.', tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint' },
-  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
-  { id: 4, type: 'Emploi', title: 'Assistant(e) en saisie et classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', description: 'Exemple de mission à temps partiel pour découvrir les tâches administratives.', tag: 'Temps partiel', date: 'Exemple', initials: 'BH', tone: 'mint' },
-  { id: 5, type: 'Emploi', title: 'Initiation au support informatique', organization: 'Tech Démo RDC', location: 'Goma, Nord-Kivu', description: 'Exemple de stage d’initiation pour apprendre les bases de l’assistance informatique.', tag: 'Stage', date: 'Exemple', initials: 'TD', tone: 'lavender' },
-  { id: 6, type: 'Université', title: 'Bourse fictive — parcours sciences appliquées', organization: 'Fondation Démo Avenir', location: 'Kolwezi, Lualaba · Exemple national', description: 'Annonce inventée pour tester les filtres et les favoris de la plateforme.', tag: 'Bourse', date: 'Exemple', initials: 'FA', tone: 'peach' },
-  { id: 7, type: 'Emploi', title: 'Aide à la gestion de contenus', organization: 'Atelier Démo Créatif', location: 'Kinshasa, RDC', description: 'Exemple de mission courte pour découvrir la rédaction et la publication numérique.', tag: 'Mission courte', date: 'Exemple', initials: 'AC', tone: 'mint' },
+  { id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.', tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender' },
+  { id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027', organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale', province: null, city: null, description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.', tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint' },
+  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
+  { id: 4, type: 'Emploi', title: 'Assistant(e) en saisie et classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', province: 'Kongo-Central', city: 'Matadi', description: 'Exemple de mission à temps partiel pour découvrir les tâches administratives.', tag: 'Temps partiel', date: 'Exemple', initials: 'BH', tone: 'mint' },
+  { id: 5, type: 'Emploi', title: 'Initiation au support informatique', organization: 'Tech Démo RDC', location: 'Goma, Nord-Kivu', province: 'Nord-Kivu', city: 'Goma', description: 'Exemple de stage d’initiation pour apprendre les bases de l’assistance informatique.', tag: 'Stage', date: 'Exemple', initials: 'TD', tone: 'lavender' },
+  { id: 6, type: 'Université', title: 'Bourse fictive — parcours sciences appliquées', organization: 'Fondation Démo Avenir', location: 'Kolwezi, Lualaba · Exemple national', province: 'Lualaba', city: 'Kolwezi', description: 'Annonce inventée pour tester les filtres et les favoris de la plateforme.', tag: 'Bourse', date: 'Exemple', initials: 'FA', tone: 'peach' },
+  { id: 7, type: 'Emploi', title: 'Aide à la gestion de contenus', organization: 'Atelier Démo Créatif', location: 'Kinshasa, RDC', province: 'Kinshasa', city: 'Kinshasa', description: 'Exemple de mission courte pour découvrir la rédaction et la publication numérique.', tag: 'Mission courte', date: 'Exemple', initials: 'AC', tone: 'mint' },
 ]
 
 
@@ -56,6 +58,22 @@ const demoStudents: DemoStudent[] = [
   { id: 3, name: 'Grâce — profil exemple', city: 'Matadi', study: 'Communication', goal: 'Intéressée par les missions créatives.', initials: 'G', tone: 'peach' },
 ]
 
+const provinces = [
+  'Bas-Uele', 'Équateur', 'Haut-Katanga', 'Haut-Lomami', 'Haut-Uele', 'Ituri',
+  'Kasaï', 'Kasaï-Central', 'Kasaï-Oriental', 'Kinshasa', 'Kongo-Central',
+  'Kwango', 'Kwilu', 'Lomami', 'Lualaba', 'Mai-Ndombe', 'Maniema', 'Mongala',
+  'Nord-Kivu', 'Nord-Ubangi', 'Sankuru', 'Sud-Kivu', 'Sud-Ubangi',
+  'Tanganyika', 'Tshopo', 'Tshuapa',
+]
+
+// Seules les villes explicitement présentes dans les annonces fictives sont proposées.
+const demoCitiesByProvince: Record<string, string[]> = {
+  Kinshasa: ['Kinshasa'],
+  'Kongo-Central': ['Matadi'],
+  'Nord-Kivu': ['Goma'],
+  Lualaba: ['Kolwezi'],
+}
+
 const navItems = [
   { label: 'Découvrir', icon: Compass },
   { label: 'Emplois & offres', icon: BriefcaseBusiness },
@@ -73,6 +91,8 @@ function App() {
   const [activeNav, setActiveNav] = useState('Découvrir')
   const [category, setCategory] = useState('Tout')
   const [query, setQuery] = useState('')
+  const [selectedProvince, setSelectedProvince] = useState('')
+  const [selectedCity, setSelectedCity] = useState('')
   const [saved, setSaved] = useState<number[]>([])
   const [savedFeedback, setSavedFeedback] = useState('')
   const [showPublish, setShowPublish] = useState(false)
@@ -179,9 +199,11 @@ function App() {
 
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
     const matchesCategory = category === 'Tout' || item.type === category
+    const matchesProvince = !selectedProvince || item.province === selectedProvince
+    const matchesCity = !selectedCity || item.city === selectedCity
     const searchText = `${item.title} ${item.organization} ${item.location} ${item.description}`.toLowerCase()
-    return matchesCategory && searchText.includes(query.trim().toLowerCase())
-  }), [category, query])
+    return matchesCategory && matchesProvince && matchesCity && searchText.includes(query.trim().toLowerCase())
+  }), [category, query, selectedProvince, selectedCity])
 
   const toggleSaved = (id: number) => {
     const alreadySaved = saved.includes(id)
@@ -226,7 +248,19 @@ function App() {
       <section className="search-panel">
         <div className="search-field"><Search size={19} /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') goTo('Emplois & offres') }} placeholder="Que recherches-tu aujourd’hui ?" aria-label="Rechercher une opportunité" /></div>
         <div className="search-divider" />
-        <div className="filter-location"><MapPin size={17} /><span>Partout en RDC</span><ChevronDown size={15} /></div>
+        <div className="geo-filter-group" aria-label="Filtrer par localisation">
+          <MapPin size={17} aria-hidden="true" />
+          <label className="sr-only" htmlFor="province-filter">Province</label>
+          <select id="province-filter" value={selectedProvince} onChange={(event) => { setSelectedProvince(event.target.value); setSelectedCity('') }}>
+            <option value="">Toute la RDC</option>
+            {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="city-filter">Ville</label>
+          <select id="city-filter" value={selectedCity} onChange={(event) => setSelectedCity(event.target.value)} disabled={!selectedProvince || !(demoCitiesByProvince[selectedProvince]?.length)}>
+            <option value="">Toutes les villes</option>
+            {(demoCitiesByProvince[selectedProvince] ?? []).map((city) => <option key={city} value={city}>{city}</option>)}
+          </select>
+        </div>
         <button className="search-submit" onClick={() => goTo('Emplois & offres')}>Rechercher <ArrowRight size={16} /></button>
       </section>
       <div className="demo-data-heading"><span>APERÇU DE LA PLATEFORME</span><span className="demo-label">CONTENU FICTIF</span></div>
@@ -236,7 +270,7 @@ function App() {
         <div className="stat-item"><span className="stat-icon orange"><MapPin size={17} /></span><div><strong>Près de chez toi</strong><small>Des offres selon ta ville</small></div></div>
       </section>
       <div className="section-heading"><div><div className="eyebrow muted">À NE PAS MANQUER</div><h2>Les opportunités du moment</h2><p>Des pistes pour avancer, apprendre et construire ton parcours.</p></div><button className="text-link" onClick={() => { setCategory('Tout'); goTo('Emplois & offres') }}>Tout explorer <ArrowRight size={16} /></button></div>
-      <div className="filter-row">{['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}<button className="advanced-filter" onClick={() => { setCategory('Tout'); setQuery('') }}><X size={15} /> Réinitialiser</button></div>
+      <div className="filter-row">{['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}<button className="advanced-filter" onClick={() => { setCategory('Tout'); setQuery(''); setSelectedProvince(''); setSelectedCity('') }}><X size={15} /> Réinitialiser</button></div>
       {renderOpportunityCards(visibleOpportunities)}
       <section className="publish-banner"><div className="publish-icon"><Plus size={23} /></div><div><strong>Tu connais une opportunité à partager ?</strong><p>Aide d’autres étudiants à découvrir de nouvelles possibilités.</p></div><button onClick={() => setShowPublish(true)}>Publier une annonce <ArrowRight size={16} /></button></section>
       <section className="student-preview"><div className="section-heading"><div><div className="eyebrow muted">COMMUNAUTÉ ÉTUDIANTE</div><h2>Quelques profils de démonstration</h2><p>Des exemples fictifs pour tester l’affichage des profils et des villes.</p></div><span className="demo-label">DONNÉES FICTIVES</span></div><div className="student-grid">{demoStudents.map((student) => <article className="student-card" key={student.id}><div className={`org-avatar ${student.tone}`}>{student.initials}</div><div className="student-card-body"><strong>{student.name}</strong><span><MapPin size={12} /> {student.city}, RDC · {student.study}</span><p>{student.goal}</p></div></article>)}</div><DemoNotice text="Ces profils sont inventés. Aucun vrai étudiant ni aucune coordonnée personnelle ne sont affichés." /></section>
