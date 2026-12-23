@@ -510,3 +510,11 @@ Champs prévus :
 - objectif ou type d'opportunité recherchée (stage, emploi, bourse, formation, etc.).
 
 Aucun CV, historique professionnel, lettre de motivation ou document à téléverser n'est obligatoire pour créer un profil. Les informations complémentaires éventuelles devront rester facultatives et ne pas bloquer l'accès aux fonctionnalités générales.
+
+## 20. Inscription volontairement courte
+
+Le formulaire de démonstration d'inscription demande uniquement une adresse e-mail et un mot de passe d'au moins huit caractères. La ville n'est plus obligatoire à cette étape.
+
+Après la création d'un compte réel, le membre pourra compléter son profil progressivement : nom affiché, ville et province, établissement facultatif, filière et objectif recherché. Aucun CV, expérience professionnelle, lettre de motivation ou document à téléverser ne doit être exigé pour commencer.
+
+**État actuel :** seul le texte et les champs de la maquette ont été simplifiés. Le formulaire reste une démonstration locale : il ne crée aucun compte, n'envoie aucune requête serveur et ne stocke aucune donnée. L'authentification ne sera branchée qu'après validation explicite du backend et des règles de sécurité.
