@@ -430,3 +430,14 @@ L'espace universités utilise désormais des champs structurés de démonstratio
 - Le filtrage est exécuté dans le navigateur ; aucun service externe, backend ou paiement n'est utilisé.
 
 Avant le branchement backend, ajouter des tests automatisés pour les combinaisons province/ville/recherche, puis remplacer progressivement les données fictives par un référentiel vérifié.
+
+
+## 13. Classement des établissements par localisation
+
+L'espace Universités regroupe désormais les établissements fictifs par couple province-ville après application des filtres. Chaque groupe affiche son intitulé géographique et le nombre d'établissements présents. Le classement est alphabétique sur l'intitulé province-ville ; les filtres de recherche, province et ville restent appliqués avant le regroupement.
+
+- Un établissement n'est affiché que dans son groupe géographique déclaré dans les données de démonstration.
+- Les groupes vides ne sont pas rendus.
+- Les compteurs reflètent uniquement les établissements fictifs actuellement présents.
+- Ce classement ne constitue pas un annuaire officiel et n'invente ni campus ni affiliation.
+- Le regroupement est local au navigateur et ne nécessite aucun backend.
