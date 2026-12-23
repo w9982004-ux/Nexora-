@@ -186,6 +186,34 @@ Principes de mise en œuvre :
 - Les permissions d'administration doivent être séparées des permissions ordinaires de publication.
 - Les éventuels comptes d'établissements et leurs représentants devront être définis plus précisément avant d'ajouter un rôle spécifique.
 
+### 4.1 Matrice d'accès par table — exigences à implémenter
+
+Cette matrice servira de base aux politiques de sécurité au niveau des lignes (RLS) si le backend retenu les prend en charge. Elle ne constitue pas une politique active.
+
+| Table | Lecture | Création | Modification / suppression |
+|---|---|---|---|
+| `profiles` | Champs publics du profil visibles ; champs privés séparés | Création liée au compte authentifié | Propriétaire uniquement ; statut réservé au serveur/admin |
+| `institutions` | Établissements publics | Personnel autorisé | Personnel autorisé ; vérification non modifiable par un membre |
+| `institution_memberships` | Propriétaire voit son rattachement ; personnel autorisé voit les dossiers à vérifier | Propriétaire, en attente | Propriétaire peut demander correction/retrait ; validation réservée au personnel |
+| `opportunities` | Tout le monde lit uniquement les annonces publiées | Membre authentifié, statut initial imposé à `pending_review` | Auteur pour ses annonces non verrouillées ; modérateur pour décision |
+| `applications` | Candidat et auteur de l'annonce concernée | Candidat authentifié, pour une annonce ouverte | Candidat peut retirer ; auteur/modérateur ne peut changer que les états autorisés |
+| `conversations` | Membres uniquement | Création par serveur après vérification des participants | Membres selon règles ; ajout/retrait de membres contrôlé |
+| `conversation_members` | Membres de la conversation | Serveur uniquement | Changements de membres par serveur ; membre peut gérer son propre état de lecture |
+| `messages` | Membres de la conversation | Membre participant uniquement | Auteur selon délai/règles ; modération via procédure encadrée |
+| `favorites` | Propriétaire uniquement | Propriétaire uniquement | Propriétaire uniquement |
+| `notifications` | Destinataire uniquement | Serveur uniquement | Destinataire peut marquer comme lu ; contenu créé par serveur |
+| `reports` | Auteur du signalement voit un statut limité ; équipe autorisée voit le dossier complet | Membre authentifié | Décision réservée au personnel ; auteur ne peut modifier le dossier après envoi |
+| `payment_intents` | Payeur voit ses propres paiements ; personnel autorisé voit les éléments nécessaires | Serveur après demande validée | Mise à jour de statut par serveur vérifiant le prestataire |
+| `payment_events` | Personnel autorisé uniquement | Serveur uniquement | Immuable après insertion, corrections par événement compensatoire |
+
+Contrôles transversaux :
+- Refuser par défaut toute opération qui ne correspond pas à une règle explicitement autorisée.
+- Les rôles de modération et d'administration ne doivent jamais être acceptés depuis un champ libre modifiable par le client.
+- Pour chaque requête, vérifier l'identité, la propriété de la ligne et, si nécessaire, l'appartenance à la conversation ou le lien avec l'annonce.
+- Les vues publiques doivent exposer uniquement les colonnes nécessaires ; aucun justificatif, message privé, candidature ou note de modération ne doit être inclus.
+- Les opérations privilégiées doivent passer par une fonction serveur contrôlée et journalisée, jamais par une clé secrète embarquée dans le navigateur.
+- Prévoir des tests négatifs : compte A tente de lire/modifier les données privées de B ; visiteur tente de publier ; membre tente de s'attribuer un rôle ; non-membre tente d'ouvrir une conversation ; tous doivent être refusés.
+
 ## 5. Sécurité obligatoire avant ouverture
 
 - Activer des règles d'accès côté serveur pour chaque donnée privée.
