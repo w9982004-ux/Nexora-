@@ -2,24 +2,21 @@
 
 Dernière vérification consignée : 23 décembre 2026.
 
-## Référence contrôlée
+## Dernière exécution contrôlée
 
 - Dépôt : `w9982004-ux/Nexora-`
 - Branche de travail : `build/nexora-foundation`
-- Commit contrôlé : `75a9bbe7ae01e1e3f91b2c9158467d3946be1245`
-- Workflow : `Verify NEXORA`
-- Exécution GitHub Actions : `51439602516`
+- Commit contrôlé : `abb32b25affef601298adf75eea530272d5b444a`
+- Workflow : `Verify NEXORA` n° 101
+- Exécution GitHub Actions : `51440351158`
 - Résultat observé : terminé avec succès.
 
-## Contrôles exécutés par le workflow
-
-Le fichier `.github/workflows/verify.yml` lance, dans cet ordre :
-
+Le job `build` a terminé avec succès pour les étapes suivantes :
 1. Installation des dépendances avec `npm install`.
-2. Tests automatisés avec `npm test` (module natif Node `node:test`).
+2. Tests automatisés avec `npm test`.
 3. Vérification TypeScript et compilation Vite avec `npm run build`.
 
-Le succès du workflow confirme que ces commandes ont réussi pour le commit contrôlé. Il ne remplace pas des essais manuels dans un navigateur.
+Cette réussite confirme les commandes exécutées sur ce commit. Elle ne remplace pas des essais manuels dans un navigateur.
 
 ## Limites connues
 
