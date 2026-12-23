@@ -47,3 +47,18 @@ Cette réussite valide le commit associé à cette exécution. Elle ne constitue
 4. Continuer les améliorations de l'interface et des tests indépendamment du backend.
 
 Aucune étape ci-dessus n'autorise une fusion dans `main`, un changement de production, l'activation d'un service payant ou une migration de base de données.
+
+
+## Navigation des fiches d'opportunités — tests ajoutés
+
+La lecture des fragments URL des fiches est isolée dans `src/opportunityNavigation.js` et utilisée par `src/App.tsx`.
+
+La suite `tests/opportunityNavigation.test.js` vérifie :
+- la lecture d'un identifiant de fiche valide ;
+- le refus d'un identifiant absent du catalogue ;
+- le refus des fragments mal formés ou comportant un suffixe inattendu ;
+- le refus des types d'entrée invalides ;
+- la construction du fragment URL ;
+- le refus des identifiants non positifs ou non entiers.
+
+Ces tests sont ajoutés à la suite existante lancée par `npm test`. Le résultat CI de la version intégrant simultanément le module, les tests et son utilisation dans l'interface reste à confirmer par GitHub Actions.
