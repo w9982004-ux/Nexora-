@@ -262,3 +262,82 @@ Contrôles transversaux :
 | Responsive | Vérifier les largeurs téléphone, tablette et ordinateur, sans débordement horizontal ; la barre supérieure mobile a reçu une correction contre le débordement du fil d’Ariane. | À valider manuellement sur appareils réels. |
 
 **Critère de sortie :** consigner les anomalies observées et les corriger avant d'ajouter les services réels. Ne jamais tester avec de vraies données personnelles dans cette maquette.
+
+## 9. Comparaison des backends compatibles avec Lovable
+
+Vérification documentaire effectuée le 23 décembre 2026. Cette comparaison sert à préparer une décision ; aucun service n'a été créé, connecté ou activé.
+
+### Option A — Projet Supabase personnel (offre Free)
+
+**Ce que cela apporte :**
+- PostgreSQL pour les données relationnelles NEXORA.
+- Authentification, stockage de fichiers, API et fonctions serveur.
+- Intégration documentée avec Lovable.
+- Accès direct au tableau de bord Supabase, aux paramètres, aux journaux et au SQL.
+- Le projet reste dans le compte Supabase de son propriétaire.
+
+**Limites Free publiées :**
+- 500 MB de base de données par projet.
+- 1 GB de stockage de fichiers.
+- 5 GB de transfert sortant et 5 GB de transfert mis en cache.
+- Jusqu'à 50 000 utilisateurs actifs mensuels indiqués dans le quota.
+- Deux projets actifs au maximum.
+- Les projets gratuits peuvent être mis en pause après une semaine d'inactivité.
+- Les sauvegardes automatiques ne sont pas incluses dans l'offre Free.
+
+**Conséquence pour NEXORA :** bon candidat pour un prototype réel et un MVP à faible trafic, mais il faudra surveiller les quotas, les pauses et prévoir une stratégie de sauvegarde avant d'accueillir des données importantes.
+
+### Option B — Backend intégré Lovable Cloud (offre Free)
+
+**Ce que cela apporte :**
+- Backend intégré à l'éditeur Lovable : base de données, authentification, stockage et fonctions.
+- Infrastructure fondée sur les technologies Supabase, gérée par Lovable.
+- Mise en route simplifiée depuis l'éditeur.
+
+**Limites et points de vigilance :**
+- Le forfait Free affiche actuellement 20 crédits Cloud mensuels, en plus des crédits de construction.
+- Si les crédits Cloud et les autres crédits disponibles sont épuisés, les services backend peuvent être mis en pause ; les pages publiées peuvent rester visibles alors que les fonctions dépendantes du backend ne répondent plus.
+- Le backend est géré par Lovable et n'apparaît pas dans le tableau de bord Supabase personnel.
+- L'accès direct au SQL, à l'URL de base de données et aux clés Supabase n'est pas fourni comme pour un projet Supabase personnel.
+- Les documents officiels signalent qu'il n'existe pas de bascule automatique entre Lovable Cloud et un projet Supabase personnel ; une migration manuelle est nécessaire.
+
+**Conséquence pour NEXORA :** plus simple au départ, mais moins adapté si la priorité est de garder le contrôle direct du backend et de maîtriser indépendamment ses accès et ses paramètres.
+
+### Option C — Firebase ou autre backend externe
+
+Lovable peut intégrer des services tiers et des API externes, mais sa documentation présente le backend intégré et Supabase comme les voies de backend natives. Un backend externe demanderait une intégration et une vérification supplémentaires du code, de l'authentification, des règles d'accès et des coûts. Il n'est donc pas retenu comme première option pour cette étape.
+
+### Orientation recommandée, sous réserve de validation
+
+**Candidat privilégié : un projet Supabase personnel sur l'offre Free, séparé de tout projet appartenant à un autre produit.**
+
+Motifs :
+1. Le schéma relationnel NEXORA (annonces, candidatures, établissements, conversations et membres) se prête bien à PostgreSQL.
+2. Les règles d'accès fines nécessaires aux candidatures, aux messages et à la modération peuvent être vérifiées directement.
+3. Le propriétaire conserve l'accès au tableau de bord Supabase et aux paramètres du projet.
+4. Lovable documente une intégration directe avec un projet Supabase personnel.
+5. Le coût initial peut rester nul tant que les quotas gratuits suffisent et qu'aucune option payante n'est activée.
+
+Cette orientation n'est pas une autorisation de créer ou connecter le projet. Avant toute action, il faut vérifier dans Lovable si le projet NEXORA utilise déjà Lovable Cloud, un Supabase personnel ou aucun backend. Ne pas activer « Enable Cloud » et ne pas sélectionner un backend tant que cet état n'a pas été vérifié et validé : les choix de backend ne sont pas toujours interchangeables sans migration.
+
+### Conditions avant toute connexion
+
+- Confirmer le backend actuellement affiché dans les paramètres Cloud de Lovable.
+- Vérifier que le compte Supabase et le projet ciblé appartiennent bien à NEXORA et sont distincts des projets Nakama.
+- Confirmer que le projet reste sur Free et qu'aucune carte, mise à niveau, recharge automatique ou dépense n'est activée.
+- Créer d'abord un environnement de test ; ne pas importer de vraies données personnelles.
+- Préparer et relire les migrations et politiques d'accès avant de laisser Lovable exécuter des changements.
+- Activer et tester les règles RLS sur toutes les tables exposées ; une interface qui masque un bouton ne remplace pas la sécurité côté base.
+- Ne jamais mettre une clé `service_role` ou une clé secrète dans le code du navigateur.
+- Vérifier les limites de stockage, de transfert, d'inactivité et de sauvegarde avant toute ouverture à des utilisateurs.
+
+### Sources officielles consultées
+
+- Lovable — intégration Supabase : https://lovable.dev/en/supabase-integration
+- Lovable — tarifs et crédits : https://lovable.dev/pricing
+- Lovable — documentation des forfaits : https://docs.lovable.dev/introduction/subscription-plans
+- Lovable — crédits et arrêt des services Cloud : https://docs.lovable.dev/introduction/out-of-credits
+- Supabase — tarifs et quotas Free : https://supabase.com/pricing
+- Supabase — identification du backend Lovable Cloud ou Supabase personnel : https://supabase.com/kb/troubleshooting/identify-lovable-cloud-or-supabase-backend
+- Supabase — accès limité d'un backend Lovable Cloud : https://supabase.com/kb/troubleshooting/cant-access-supabase-project-lovable-cloud
+
