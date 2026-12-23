@@ -246,3 +246,45 @@ a{color:inherit;text-decoration:none}
 .student-empty-state{margin-top:8px}
 @media(max-width:900px){.student-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.student-search-field{grid-column:1/-1}}
 @media(max-width:600px){.student-filter-panel{grid-template-columns:1fr;padding:10px}.student-search-field{grid-column:auto}.student-filter-panel .advanced-filter{justify-self:start}}
+
+
+/* Opportunity detail pages: readable on mobile and desktop. */
+.detail-link{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#6757d5;font-size:10px;font-weight:750;padding:8px 0;margin:1px 0 4px}
+.detail-link:hover,.back-link:hover{color:#4939b8}
+.opportunity-detail{max-width:1040px;margin:4px auto 0}
+.back-link{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#6b5bd8;font-size:11px;font-weight:700;padding:8px 0 18px}
+.back-arrow{transform:rotate(180deg)}
+.detail-heading{display:flex;align-items:flex-start;gap:15px;padding:22px;background:#fff;border:1px solid #eeedf4;border-radius:14px}
+.detail-heading>.org-avatar{width:52px;height:52px;flex-shrink:0}
+.detail-heading-copy{min-width:0;flex:1}
+.detail-heading-copy .card-meta{flex-wrap:wrap}
+.detail-heading h1{font:800 clamp(21px,3vw,30px)/1.25 Manrope,Inter,system-ui,sans-serif;letter-spacing:-.8px;color:#27283d;margin:12px 0 9px}
+.detail-heading .org-name{margin-bottom:7px}
+.detail-location{display:flex;align-items:center;gap:6px;color:#85879a;font-size:10px}
+.detail-location svg{color:#8a7add}
+.detail-save{flex-shrink:0}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.85fr);gap:16px;margin-top:16px;align-items:start}
+.detail-main{display:grid;gap:13px;min-width:0}
+.detail-section,.detail-facts,.detail-apply{background:#fff;border:1px solid #eeedf4;border-radius:12px;padding:19px 20px}
+.detail-section h2,.detail-facts h2,.detail-apply h2{font:750 14px Manrope,Inter,system-ui,sans-serif;color:#34354b;margin:0 0 12px}
+.detail-section p,.detail-apply p{font-size:11px;line-height:1.75;color:#77798d;margin:0}
+.detail-section ul{margin:0;padding-left:19px;display:grid;gap:9px}
+.detail-section li{font-size:11px;line-height:1.7;color:#77798d;padding-left:3px}
+.detail-aside{display:grid;gap:13px;min-width:0}
+.detail-facts>div{display:grid;gap:5px;padding:12px 0;border-top:1px solid #f0eef5}
+.detail-facts>div:first-of-type{border-top:0;padding-top:0}
+.detail-facts span{font-size:9px;color:#999bad}
+.detail-facts strong{font-size:10px;line-height:1.65;color:#55566b;font-weight:650}
+.detail-safety{display:flex;align-items:flex-start;gap:7px;margin-top:15px;padding:11px;background:#f8f6ff;border:1px solid #ece8ff;border-radius:9px;color:#7163b2;font-size:9px;line-height:1.6}
+.detail-safety svg{flex-shrink:0;margin-top:1px}
+@media(max-width:760px){
+ .opportunity-detail{margin-top:0}
+ .detail-heading{padding:15px;gap:10px}
+ .detail-heading>.org-avatar{width:42px;height:42px}
+ .detail-heading h1{font-size:20px;line-height:1.35}
+ .detail-layout{grid-template-columns:1fr;gap:11px}
+ .detail-section,.detail-facts,.detail-apply{padding:16px}
+ .detail-section h2,.detail-facts h2,.detail-apply h2{font-size:13px}
+ .detail-section li,.detail-section p,.detail-apply p{font-size:10px}
+ .detail-save{min-width:38px;min-height:38px}
+}
