@@ -215,3 +215,10 @@ a{color:inherit;text-decoration:none}
 .save-btn{min-width:40px;min-height:40px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .save-btn:focus-visible{outline:3px solid #8b7cf0;outline-offset:3px}
 @media(max-width:760px){.save-btn{width:40px;height:40px;align-self:flex-start}}
+
+/* Geographic filters: functional local demo controls. */
+.geo-filter-group{display:flex;align-items:center;gap:7px;min-width:0;color:#7869df}
+.geo-filter-group select{max-width:145px;min-width:0;height:38px;border:1px solid #eeedf4;border-radius:8px;background:#fff;color:#686a7f;padding:0 9px;font:600 10px Inter,system-ui,sans-serif;outline:0}
+.geo-filter-group select:focus-visible{outline:3px solid #8b7cf0;outline-offset:2px}
+.geo-filter-group select:disabled{background:#f7f6fa;color:#aaaaba;cursor:not-allowed}
+@media(max-width:760px){.geo-filter-group{flex:1;flex-wrap:wrap;border-top:1px solid #eeeef3;padding-top:10px}.geo-filter-group select{flex:1;max-width:none;min-width:105px}.search-panel .search-submit{flex-shrink:0}}
