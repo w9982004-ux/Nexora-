@@ -215,6 +215,14 @@ function App() {
       && (!universityCity || item.city === universityCity)
   }), [universityQuery, universityProvince, universityCity])
   const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
+  const universityGroups = useMemo(() => {
+    const grouped = new Map<string, DemoUniversity[]>()
+    visibleUniversities.forEach((item) => {
+      const key = `${item.province} · ${item.city}`
+      grouped.set(key, [...(grouped.get(key) ?? []), item])
+    })
+    return Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b, 'fr'))
+  }, [visibleUniversities])
 
   const toggleSaved = (id: number) => {
     const alreadySaved = saved.includes(id)
@@ -316,7 +324,7 @@ function App() {
           <button className="advanced-filter" onClick={() => { setUniversityQuery(''); setUniversityProvince(''); setUniversityCity('') }}><X size={15} /> Réinitialiser</button>
         </div>
         <div className="demo-data-heading"><span>ÉTABLISSEMENTS EXEMPLES</span><span className="demo-label">DONNÉES FICTIVES</span></div>
-        <section className="university-grid">{visibleUniversities.map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><MapPin size={13} /> {item.city}, {item.province}, RDC</span><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</section>
+        {universityGroups.map(([location, institutions]) => <section className="university-location-group" key={location}><div className="university-group-heading"><MapPin size={15} /><h3>{location}</h3><span>{institutions.length} établissement{institutions.length > 1 ? 's' : ''}</span></div><div className="university-grid">{institutions.map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</div></section>)}
         {visibleUniversities.length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun établissement fictif trouvé</strong><span>Essaie une autre ville ou un autre mot-clé.</span></div>}
         <DemoNotice text="Tous les établissements affichés ici sont inventés. Ils servent uniquement à tester l’interface : aucun partenariat ni accréditation n’est affirmé." />
       </PageIntro>
