@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
-  Search, SlidersHorizontal, Sparkles, Users, X, Plus, Clock3, Send,
+  Search, Sparkles, Users, X, Plus, Clock3, Send,
   UserRound, LogIn, ShieldCheck, Filter, Mail, LockKeyhole, School,
 } from 'lucide-react'
 
