@@ -74,6 +74,7 @@ function App() {
   const [category, setCategory] = useState('Tout')
   const [query, setQuery] = useState('')
   const [saved, setSaved] = useState<number[]>([])
+  const [savedFeedback, setSavedFeedback] = useState('')
   const [showPublish, setShowPublish] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
   const [accountFeedback, setAccountFeedback] = useState('')
@@ -182,11 +183,18 @@ function App() {
     return matchesCategory && searchText.includes(query.trim().toLowerCase())
   }), [category, query])
 
-  const toggleSaved = (id: number) => setSaved((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id])
+  const toggleSaved = (id: number) => {
+    const alreadySaved = saved.includes(id)
+    setSaved((current) => alreadySaved ? current.filter((item) => item !== id) : [...current, id])
+    const opportunity = opportunities.find((item) => item.id === id)
+    setSavedFeedback(alreadySaved
+      ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.`
+      : `« ${opportunity?.title ?? 'Cette annonce'} » a été ajoutée à tes favoris.`)
+  }
   const goTo = (page: string) => { setActiveNav(page); setMobileMenu(false); if (page === 'Emplois & offres') setCategory('Tout') }
   const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setAccountFeedback(''); setShowAccount(true) }
 
-  const renderOpportunityCards = (items: Opportunity[]) => (
+  const renderOpportunityCards = (items: Opportunity[], emptyTitle = 'Aucun résultat pour le moment', emptyDescription = 'Essaie un autre mot-clé ou une autre catégorie.') => (
     <section className="opportunity-list">
       {items.map((item) => (
         <article className="opportunity-card" key={item.id}>
@@ -198,10 +206,10 @@ function App() {
             <p>{item.description}</p>
             <div className="card-footer"><span className="location-text"><MapPin size={13} /> {item.location}</span><span className="opportunity-tag">{item.tag}</span></div>
           </div>
-          <button className={`save-btn ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)} aria-label={saved.includes(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
+          <button className={`save-btn ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)} aria-label={`${saved.includes(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${item.title}`}><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
         </article>
       ))}
-      {items.length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun résultat pour le moment</strong><span>Essaie un autre mot-clé ou une autre catégorie.</span></div>}
+      {items.length === 0 && <div className="empty-state"><Search size={25} /><strong>{emptyTitle}</strong><span>{emptyDescription}</span></div>}
     </section>
   )
 
@@ -263,7 +271,7 @@ function App() {
         <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
       </PageIntro>
     )
-    if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description="Retrouve ici les opportunités que tu as mises de côté." icon={<Bookmark size={22} />}>{renderOpportunityCards(opportunities.filter((item) => saved.includes(item.id)))}<DemoNotice text="Aperçu de démonstration : tes favoris sont conservés temporairement dans cette page et disparaîtront au rechargement. Aucun compte ni stockage permanent n’est actif." />{saved.length === 0 && <DemoNotice text="Tu n’as pas encore enregistré d’annonce. Utilise le symbole marque-page sur une annonce pour la retrouver ici." />}</PageIntro>
+    if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description={`${saved.length} annonce${saved.length > 1 ? 's' : ''} enregistrée${saved.length > 1 ? 's' : ''} dans cet aperçu.`} icon={<Bookmark size={22} />}>{renderOpportunityCards(opportunities.filter((item) => saved.includes(item.id)), 'Tu n’as pas encore de favoris', 'Parcours les annonces et utilise le symbole marque-page pour enregistrer celles que tu souhaites retrouver ici.') }<DemoNotice text="Aperçu de démonstration : tes favoris sont conservés temporairement dans cette page et disparaîtront au rechargement. Aucun compte ni stockage permanent n’est actif." /></PageIntro>
     if (activeNav === 'Mon profil') return (
       <PageIntro eyebrow="TON ESPACE PERSONNEL" title="Mon profil étudiant" description="Un profil simple pour présenter ton parcours et recevoir des opportunités pertinentes." icon={<UserRound size={22} />}>
         <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large">É</div></div><div className="profile-details"><div><h3>Ton profil étudiant</h3><p>Complète ces informations lorsque la création de compte sera activée.</p></div><div className="profile-fields"><div><span>Nom affiché</span><strong>Non renseigné</strong></div><div><span>Ville</span><strong>À définir</strong></div><div><span>Université</span><strong>À sélectionner</strong></div><div><span>Domaine d’études</span><strong>À compléter</strong></div></div><button className="search-submit" onClick={() => openAccount('register')}>Créer mon compte <ArrowRight size={16} /></button></div></div>
@@ -287,7 +295,7 @@ function App() {
       {mobileMenu && <button className="mobile-backdrop" aria-label="Fermer le menu" onClick={() => setMobileMenu(false)} />}
       <main className="main-area">
         <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label={mobileMenu ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={mobileMenu} aria-controls="main-navigation" onClick={() => setMobileMenu((open) => !open)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Toute la RDC</div><button className="icon-btn notification-btn" aria-label="Ouvrir le centre d’aide" onClick={() => goTo('Centre d’aide')}><CircleHelp size={19} /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
-        <div className="page-content">{renderPage()}<footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><span>Contact bientôt disponible</span></footer></div>
+        <div className="page-content"><p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{savedFeedback}</p>{renderPage()}<footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><span>Contact bientôt disponible</span></footer></div>
       </main>
       {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2 id="publish-modal-title">Partager une opportunité</h2><p>La publication sera activée après la création des comptes, la vérification des annonces et la mise en place de la modération.</p><button className="search-submit modal-ok" onClick={() => { setShowPublish(false); openAccount('register') }}>Créer un compte <ArrowRight size={16} /></button></div></div>}
       {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="account-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><LockKeyhole size={22} /></div><h2 id="account-modal-title">{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace étudiant.' : 'Prépare ton espace pour découvrir des opportunités en RDC.'}</p><form className="account-form" aria-describedby="account-form-disclaimer" onSubmit={(e) => { e.preventDefault(); setAccountFeedback('Démonstration uniquement : aucune connexion ni inscription n’a été effectuée.') }}><label>Adresse e-mail<input type="email" name="email" autoComplete="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" name="password" autoComplete={accountMode === 'login' ? 'current-password' : 'new-password'} required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <label>Ville<input type="text" name="city" autoComplete="address-level2" maxLength={80} required placeholder="Ex. : Kinshasa" /></label>}<button className="search-submit modal-ok" type="submit">Tester le formulaire (démo) <ArrowRight size={16} /></button>{accountFeedback && <p className="form-feedback" role="status">{accountFeedback}</p>}</form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button type="button" onClick={() => { setAccountMode(accountMode === 'login' ? 'register' : 'login'); setAccountFeedback('') }}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p id="account-form-disclaimer" className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}
