@@ -222,3 +222,7 @@ a{color:inherit;text-decoration:none}
 .geo-filter-group select:focus-visible{outline:3px solid #8b7cf0;outline-offset:2px}
 .geo-filter-group select:disabled{background:#f7f6fa;color:#aaaaba;cursor:not-allowed}
 @media(max-width:760px){.geo-filter-group{flex:1;flex-wrap:wrap;border-top:1px solid #eeeef3;padding-top:10px}.geo-filter-group select{flex:1;max-width:none;min-width:105px}.search-panel .search-submit{flex-shrink:0}}
+
+.university-geo-filter{margin:0 0 18px;flex-wrap:wrap}
+.university-geo-filter .advanced-filter{margin-left:auto}
+@media(max-width:760px){.university-geo-filter{align-items:stretch}.university-geo-filter select{min-height:40px}.university-geo-filter .advanced-filter{margin-left:0}}
