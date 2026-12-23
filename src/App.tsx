@@ -130,6 +130,17 @@ function App() {
     }
   }, [showPublish, showAccount])
 
+  useEffect(() => {
+    if (!mobileMenu) return
+
+    const handleMenuKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenu(false)
+    }
+
+    window.addEventListener('keydown', handleMenuKeyDown)
+    return () => window.removeEventListener('keydown', handleMenuKeyDown)
+  }, [mobileMenu])
+
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
     const matchesCategory = category === 'Tout' || item.type === category
     const searchText = `${item.title} ${item.organization} ${item.location} ${item.description}`.toLowerCase()
@@ -232,10 +243,10 @@ function App() {
       <aside id="main-navigation" className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
         <button className="brand brand-button" onClick={() => goTo('Découvrir')}><span className="brand-mark">N</span><span>NEXORA<span className="brand-dot">.</span></span></button>
         <div className="side-label">ESPACE PRINCIPAL</div>
-        <nav className="side-nav">{navItems.map(({ label, icon: Icon }) => <button key={label} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav>
+        <nav className="side-nav">{navItems.map(({ label, icon: Icon }) => <button key={label} aria-current={activeNav === label ? 'page' : undefined} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav>
         <div className="side-label explore-label">MON ESPACE</div>
-        <button className={`nav-link ${activeNav === 'Favoris' ? 'active' : ''}`} onClick={() => goTo('Favoris')}><Bookmark size={18} /><span>Mes favoris</span>{saved.length > 0 && <span className="nav-count">{saved.length}</span>}</button>
-        <button className={`nav-link ${activeNav === 'Mon profil' ? 'active' : ''}`} onClick={() => goTo('Mon profil')}><Users size={18} /><span>Mon profil</span></button>
+        <button aria-current={activeNav === 'Favoris' ? 'page' : undefined} className={`nav-link ${activeNav === 'Favoris' ? 'active' : ''}`} onClick={() => goTo('Favoris')}><Bookmark size={18} /><span>Mes favoris</span>{saved.length > 0 && <span className="nav-count">{saved.length}</span>}</button>
+        <button aria-current={activeNav === 'Mon profil' ? 'page' : undefined} className={`nav-link ${activeNav === 'Mon profil' ? 'active' : ''}`} onClick={() => goTo('Mon profil')}><Users size={18} /><span>Mon profil</span></button>
         <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={18} /></div><strong>Besoin d’aide ?</strong><p>On est là pour t’accompagner dans tes démarches.</p><button onClick={() => goTo('Centre d’aide')}>Centre d’aide <ArrowRight size={14} /></button></div><button className="profile-mini profile-mini-button" onClick={() => openAccount('login')}><div className="avatar">É</div><div><strong>Ton espace étudiant</strong><span>Compte non connecté</span></div><ChevronDown size={16} /></button></div>
       </aside>
       {mobileMenu && <button className="mobile-backdrop" aria-label="Fermer le menu" onClick={() => setMobileMenu(false)} />}
