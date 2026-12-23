@@ -23,16 +23,25 @@ type Opportunity = {
   date: string
   initials: string
   tone: string
+  details: {
+    highlights: string[]
+    profile: string[]
+    conditions: string[]
+    duration: string
+    benefits: string
+    deadline: string
+    application: string
+  }
 }
 
 const opportunities: Opportunity[] = [
-  { id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.', tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender' },
-  { id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027', organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale', province: null, city: null, description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.', tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint' },
-  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach' },
-  { id: 4, type: 'Emploi', title: 'Assistant(e) en saisie et classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', province: 'Kongo-Central', city: 'Matadi', description: 'Exemple de mission à temps partiel pour découvrir les tâches administratives.', tag: 'Temps partiel', date: 'Exemple', initials: 'BH', tone: 'mint' },
-  { id: 5, type: 'Emploi', title: 'Initiation au support informatique', organization: 'Tech Démo RDC', location: 'Goma, Nord-Kivu', province: 'Nord-Kivu', city: 'Goma', description: 'Exemple de stage d’initiation pour apprendre les bases de l’assistance informatique.', tag: 'Stage', date: 'Exemple', initials: 'TD', tone: 'lavender' },
-  { id: 6, type: 'Université', title: 'Bourse fictive — parcours sciences appliquées', organization: 'Fondation Démo Avenir', location: 'Kolwezi, Lualaba · Exemple national', province: 'Lualaba', city: 'Kolwezi', description: 'Annonce inventée pour tester les filtres et les favoris de la plateforme.', tag: 'Bourse', date: 'Exemple', initials: 'FA', tone: 'peach' },
-  { id: 7, type: 'Emploi', title: 'Aide à la gestion de contenus', organization: 'Atelier Démo Créatif', location: 'Kinshasa, RDC', province: 'Kinshasa', city: 'Kinshasa', description: 'Exemple de mission courte pour découvrir la rédaction et la publication numérique.', tag: 'Mission courte', date: 'Exemple', initials: 'AC', tone: 'mint' },
+  { id: 1, type: 'Emploi', title: 'Assistant(e) administratif(ve) à temps partiel', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Une opportunité pour un étudiant organisé qui souhaite apprendre tout en poursuivant ses études.', tag: 'Temps partiel', date: 'Publié récemment', initials: 'KH', tone: 'lavender', details: { highlights: ['Organiser et classer des documents administratifs.', 'Mettre à jour des tableaux de suivi simples.', 'Appuyer la préparation des réunions et le suivi des tâches courantes.'], profile: ['Être étudiant(e) ou jeune diplômé(e).', 'Savoir utiliser les outils bureautiques de base.', 'Être organisé(e), ponctuel(le) et capable de travailler en équipe.'], conditions: ['Disponibilité compatible avec les études.', 'Lieu de travail : Gombe, Kinshasa.', 'Les horaires précis seront communiqués par le publieur dans une annonce réelle.'], duration: 'Temps partiel ; calendrier à confirmer.', benefits: 'Expérience pratique et accompagnement dans la découverte des tâches administratives. Aucune rémunération n’est confirmée dans cet exemple.', deadline: 'Non précisée dans cet exemple.', application: 'Dans une annonce réelle, les étapes de candidature et les coordonnées vérifiées de l’organisation seront affichées ici.' } },
+  { id: 2, type: 'Université', title: 'Bourse d’excellence — année académique 2026–2027', organization: 'Programme Avenir RDC', location: 'Kinshasa · Candidature nationale', province: null, city: null, description: 'Un programme d’accompagnement destiné aux étudiants motivés de plusieurs filières.', tag: 'Bourse', date: 'Il y a 2 jours', initials: 'AR', tone: 'mint', details: { highlights: ['Soutenir la poursuite des études pendant l’année académique 2026–2027.', 'Présenter les possibilités d’accompagnement prévues par le programme.', 'Informer les candidats sur les étapes de sélection.'], profile: ['Être inscrit(e) ou en voie d’inscription dans un établissement admissible.', 'Présenter un parcours académique et un projet d’études.', 'Respecter les critères officiels qui devront être publiés par l’organisateur.'], conditions: ['Programme de démonstration à candidature nationale.', 'Les filières admissibles et les pièces justificatives restent à confirmer.', 'Ne transmettre aucun document personnel tant que l’organisateur et l’annonce ne sont pas vérifiés.'], duration: 'Année académique 2026–2027.', benefits: 'Bourse d’excellence annoncée dans cet exemple ; montant, couverture et modalités non précisés.', deadline: 'Non précisée dans cet exemple.', application: 'Les modalités officielles, le lien de candidature et les contacts vérifiés devront être ajoutés par le publieur.' } },
+  { id: 3, type: 'Emploi', title: 'Stage en communication digitale', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Participe à des projets créatifs et développe tes compétences en communication.', tag: 'Stage', date: 'Il y a 3 jours', initials: 'SM', tone: 'peach', details: { highlights: ['Aider à préparer des publications pour les réseaux sociaux.', 'Participer à la rédaction de contenus courts.', 'Contribuer au suivi du calendrier éditorial et aux idées de campagne.'], profile: ['Avoir un intérêt pour la communication digitale.', 'Savoir rédiger clairement en français.', 'Être curieux(se), créatif(ve) et ouvert(e) aux retours.'], conditions: ['Lieu : Lingwala, Kinshasa.', 'Stage de démonstration ; encadrement et rythme à préciser.', 'Un portfolio peut être facultatif selon les critères du publieur.'], duration: 'Durée à confirmer par l’organisation.', benefits: 'Découverte de projets créatifs et développement de compétences pratiques. Aucune indemnité n’est confirmée dans cet exemple.', deadline: 'Non précisée dans cet exemple.', application: 'Une annonce réelle devra préciser le dossier demandé, le canal de candidature et un contact professionnel vérifié.' } },
+  { id: 4, type: 'Emploi', title: 'Assistant(e) en saisie et classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', province: 'Kongo-Central', city: 'Matadi', description: 'Exemple de mission à temps partiel pour découvrir les tâches administratives.', tag: 'Temps partiel', date: 'Exemple', initials: 'BH', tone: 'mint', details: { highlights: ['Saisir des informations dans des tableaux.', 'Classer des dossiers selon une méthode fournie.', 'Vérifier que les documents sont correctement référencés.'], profile: ['Être attentif(ve) aux détails.', 'Avoir des notions de traitement de texte et de tableur.', 'Pouvoir suivre des consignes simples.'], conditions: ['Lieu : Matadi, Kongo-Central.', 'Exemple fictif de mission à temps partiel.', 'Les horaires et le mode de supervision restent à définir.'], duration: 'À préciser.', benefits: 'Expérience de démonstration en organisation et en gestion documentaire ; rémunération non renseignée.', deadline: 'Non précisée.', application: 'Les instructions de candidature et les coordonnées seront ajoutées après vérification du publieur.' } },
+  { id: 5, type: 'Emploi', title: 'Initiation au support informatique', organization: 'Tech Démo RDC', location: 'Goma, Nord-Kivu', province: 'Nord-Kivu', city: 'Goma', description: 'Exemple de stage d’initiation pour apprendre les bases de l’assistance informatique.', tag: 'Stage', date: 'Exemple', initials: 'TD', tone: 'lavender', details: { highlights: ['Découvrir le diagnostic de problèmes informatiques courants.', 'Aider à documenter les demandes de support.', 'Apprendre les bonnes pratiques d’assistance aux utilisateurs.'], profile: ['Être débutant(e) ou étudiant(e) intéressé(e) par l’informatique.', 'Avoir envie d’apprendre et de poser des questions.', 'Faire preuve de patience et de sens du service.'], conditions: ['Lieu : Goma, Nord-Kivu.', 'Stage d’initiation fictif avec accompagnement à prévoir.', 'Aucune expérience professionnelle préalable n’est exigée dans cet exemple.'], duration: 'À préciser par le publieur.', benefits: 'Découverte du support informatique et apprentissage encadré ; indemnité non renseignée.', deadline: 'Non précisée.', application: 'Une annonce réelle devra indiquer les étapes de candidature et un moyen de contact vérifié.' } },
+  { id: 6, type: 'Université', title: 'Bourse fictive — parcours sciences appliquées', organization: 'Fondation Démo Avenir', location: 'Kolwezi, Lualaba · Exemple national', province: 'Lualaba', city: 'Kolwezi', description: 'Annonce inventée pour tester les filtres et les favoris de la plateforme.', tag: 'Bourse', date: 'Exemple', initials: 'FA', tone: 'peach', details: { highlights: ['Illustrer une aide potentielle aux étudiants en sciences appliquées.', 'Présenter les informations qu’une véritable bourse devrait détailler.', 'Expliquer les critères et le calendrier de sélection lorsqu’ils seront confirmés.'], profile: ['Filières et niveaux admissibles à définir.', 'Critères académiques à publier par l’organisateur.', 'Les conditions définitives ne sont pas disponibles dans cette maquette.'], conditions: ['Exemple fictif situé à Kolwezi, Lualaba.', 'Aucun partenariat ni financement réel n’est annoncé.', 'Ne pas envoyer de documents ou de frais sur la base de cet exemple.'], duration: 'Année académique à confirmer.', benefits: 'Montant, couverture et avantages non renseignés.', deadline: 'Non précisée.', application: 'Les modalités officielles et les contacts seront affichés uniquement après vérification de l’annonce.' } },
+  { id: 7, type: 'Emploi', title: 'Aide à la gestion de contenus', organization: 'Atelier Démo Créatif', location: 'Kinshasa, RDC', province: 'Kinshasa', city: 'Kinshasa', description: 'Exemple de mission courte pour découvrir la rédaction et la publication numérique.', tag: 'Mission courte', date: 'Exemple', initials: 'AC', tone: 'mint', details: { highlights: ['Préparer des textes courts à partir de consignes.', 'Relire et corriger des contenus simples.', 'Aider à organiser les publications dans un calendrier.'], profile: ['Aimer écrire et communiquer.', 'Avoir une bonne maîtrise du français écrit.', 'Respecter les consignes et les délais convenus.'], conditions: ['Localisation : Kinshasa, RDC.', 'Mission courte fictive ; charge de travail à définir.', 'Les modalités de collaboration seront précisées dans une annonce réelle.'], duration: 'Mission courte ; dates à confirmer.', benefits: 'Découverte de la rédaction numérique et constitution d’exemples de travaux ; rémunération non renseignée.', deadline: 'Non précisée.', application: 'Le publieur devra ajouter les consignes de candidature et un contact vérifié avant publication réelle.' } },
 ]
 
 
@@ -99,6 +108,7 @@ function App() {
   const [selectedProvince, setSelectedProvince] = useState('')
   const [selectedCity, setSelectedCity] = useState('')
   const [saved, setSaved] = useState<number[]>([])
+  const [selectedOpportunityId, setSelectedOpportunityId] = useState<number | null>(null)
   const [savedFeedback, setSavedFeedback] = useState('')
   const [showPublish, setShowPublish] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
@@ -246,8 +256,9 @@ function App() {
       ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.`
       : `« ${opportunity?.title ?? 'Cette annonce'} » a été ajoutée à tes favoris.`)
   }
-  const goTo = (page: string) => { setActiveNav(page); setMobileMenu(false); if (page === 'Emplois & offres') setCategory('Tout') }
+  const goTo = (page: string) => { setSelectedOpportunityId(null); setActiveNav(page); setMobileMenu(false); if (page === 'Emplois & offres') setCategory('Tout') }
   const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setAccountFeedback(''); setShowAccount(true) }
+  const selectedOpportunity = opportunities.find((item) => item.id === selectedOpportunityId)
 
   const renderOpportunityCards = (items: Opportunity[], emptyTitle = 'Aucun résultat pour le moment', emptyDescription = 'Essaie un autre mot-clé ou une autre catégorie.') => (
     <section className="opportunity-list">
@@ -259,12 +270,42 @@ function App() {
             <h3>{item.title}</h3>
             <div className="org-name"><Building2 size={14} /> {item.organization}</div>
             <p>{item.description}</p>
+            <button className="detail-link" onClick={() => setSelectedOpportunityId(item.id)}>Voir les détails <ArrowRight size={15} /></button>
             <div className="card-footer"><span className="location-text"><MapPin size={13} /> {item.location}</span><span className="opportunity-tag">{item.tag}</span></div>
           </div>
           <button className={`save-btn ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)} aria-label={`${saved.includes(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${item.title}`}><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
         </article>
       ))}
       {items.length === 0 && <div className="empty-state"><Search size={25} /><strong>{emptyTitle}</strong><span>{emptyDescription}</span></div>}
+    </section>
+  )
+
+  const renderOpportunityDetail = (item: Opportunity) => (
+    <section className="opportunity-detail">
+      <button className="back-link" onClick={() => setSelectedOpportunityId(null)}><ArrowRight size={16} className="back-arrow" /> Retour aux annonces</button>
+      <div className="detail-heading">
+        <div className={`org-avatar ${item.tone}`}>{item.initials}</div>
+        <div className="detail-heading-copy">
+          <div className="card-meta"><span className={`type-tag ${item.type === 'Emploi' ? 'job-tag' : 'uni-tag'}`}>{item.type}</span><span className="demo-label">EXEMPLE FICTIF</span><span className="posted"><Clock3 size={12} /> {item.date}</span></div>
+          <h1>{item.title}</h1>
+          <div className="org-name"><Building2 size={14} /> {item.organization}</div>
+          <div className="detail-location"><MapPin size={14} /> {item.location}</div>
+        </div>
+        <button className={`save-btn detail-save ${saved.includes(item.id) ? 'is-saved' : ''}`} onClick={() => toggleSaved(item.id)} aria-pressed={saved.includes(item.id)} aria-label={`${saved.includes(item.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${item.title}`}><Bookmark size={18} fill={saved.includes(item.id) ? 'currentColor' : 'none'} /></button>
+      </div>
+      <div className="detail-layout">
+        <div className="detail-main">
+          <section className="detail-section"><h2>À propos de cette opportunité</h2><p>{item.description}</p></section>
+          <section className="detail-section"><h2>{item.type === 'Université' ? 'Ce que le programme propose' : 'Missions et activités'}</h2><ul>{item.details.highlights.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+          <section className="detail-section"><h2>Profil recherché ou critères</h2><ul>{item.details.profile.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+          <section className="detail-section"><h2>Conditions et informations utiles</h2><ul>{item.details.conditions.map((entry) => <li key={entry}>{entry}</li>)}</ul></section>
+        </div>
+        <aside className="detail-aside">
+          <div className="detail-facts"><h2>Informations pratiques</h2><div><span>Durée / période</span><strong>{item.details.duration}</strong></div><div><span>Rémunération / avantages</span><strong>{item.details.benefits}</strong></div><div><span>Date limite</span><strong>{item.details.deadline}</strong></div></div>
+          <div className="detail-apply"><h2>Comment postuler ?</h2><p>{item.details.application}</p><span className="detail-safety"><ShieldCheck size={15} /> Vérifie toujours l’identité du publieur avant de transmettre des informations personnelles ou de payer des frais.</span></div>
+        </aside>
+      </div>
+      <DemoNotice text="Cette fiche est un exemple fictif destiné à montrer les informations que NEXORA affichera. Elle ne constitue pas une offre réelle et ne permet pas encore de candidater." />
     </section>
   )
 
@@ -327,6 +368,7 @@ function App() {
   )
 
   const renderPage = () => {
+    if (selectedOpportunity) return renderOpportunityDetail(selectedOpportunity)
     if (activeNav === 'Découvrir' || activeNav === 'Résultats') return renderDiscover()
     if (activeNav === 'Emplois & offres') return (
       <PageIntro eyebrow="TROUVE TA PROCHAINE EXPÉRIENCE" title="Emplois & offres" description="Des stages, missions et opportunités professionnelles à explorer en RDC." icon={<BriefcaseBusiness size={22} />}>
