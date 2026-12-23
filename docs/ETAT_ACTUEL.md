@@ -61,4 +61,4 @@ La suite `tests/opportunityNavigation.test.js` vérifie :
 - la construction du fragment URL ;
 - le refus des identifiants non positifs ou non entiers.
 
-Ces tests sont ajoutés à la suite existante lancée par `npm test`. Le résultat CI de la version intégrant simultanément le module, les tests et son utilisation dans l'interface reste à confirmer par GitHub Actions.
+Ces tests sont ajoutés à la suite existante lancée par `npm test`. La CI GitHub Actions du commit `7c4564b3fe4e67295430b183e26c3b30943299e2` a réussi : installation des dépendances, tests automatisés, vérification TypeScript et compilation du bundle de production.
