@@ -8,7 +8,7 @@
 - L'interface contient des données fictives codées dans `src/App.tsx`.
 - Les favoris et les messages de démonstration fonctionnent uniquement dans l'état local de la page.
 - Les formulaires de connexion et d'inscription ne créent aucun compte.
-- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `3d79bd5` (run #26, terminé avec succès).
+- La compilation TypeScript et la génération du bundle Vite passent dans GitHub Actions sur le commit `b056ee9` (run #36, terminé avec succès le 23 décembre 2026).
 - Le workflow actuel vérifie l'installation des dépendances et la compilation ; il ne lance pas encore de tests unitaires, de tests navigateur ni de tests de sécurité.
 - Les tests automatisés sont volontairement différés : aucun framework de test n'est installé et aucun fichier de verrouillage n'est présent. Il faut d'abord stabiliser l'installation des dépendances et confirmer l'environnement de construction, plutôt que d'ajouter des outils qui pourraient compliquer ou rendre la compilation non reproductible.
 - Aucun fichier de verrouillage (`package-lock.json`, `pnpm-lock.yaml` ou `yarn.lock`) n'est présent : les versions transitives ne sont donc pas encore figées pour des installations reproductibles.
@@ -96,6 +96,6 @@ Les noms sont indicatifs et pourront être adaptés au backend retenu.
 | Messagerie | Changer de conversation et ajouter un message de démonstration fonctionne. | Messages locaux, non transmis et non persistants. |
 | Universités | La recherche filtre les établissements d'exemple. | Aucun établissement affiché n'est certifié par cette maquette. |
 | Accessibilité | Parcours clavier, focus visible, libellés et réduction des animations. | À compléter par un audit avec lecteur d'écran et tests automatisés. |
-| Responsive | Vérifier les largeurs téléphone, tablette et ordinateur, sans débordement horizontal. | À valider manuellement sur appareils réels. |
+| Responsive | Vérifier les largeurs téléphone, tablette et ordinateur, sans débordement horizontal ; la barre supérieure mobile a reçu une correction contre le débordement du fil d’Ariane. | À valider manuellement sur appareils réels. |
 
 **Critère de sortie :** consigner les anomalies observées et les corriger avant d'ajouter les services réels. Ne jamais tester avec de vraies données personnelles dans cette maquette.
