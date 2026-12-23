@@ -341,3 +341,45 @@ Cette orientation n'est pas une autorisation de créer ou connecter le projet. A
 - Supabase — identification du backend Lovable Cloud ou Supabase personnel : https://supabase.com/kb/troubleshooting/identify-lovable-cloud-or-supabase-backend
 - Supabase — accès limité d'un backend Lovable Cloud : https://supabase.com/kb/troubleshooting/cant-access-supabase-project-lovable-cloud
 
+## 10. Audit de préparation de l'interface avant backend
+
+Inspection du code actuel de `src/App.tsx`, `src/styles.css`, `package.json` et `README.md`. Cet audit décrit le comportement réellement présent dans la branche ; il ne remplace pas un test manuel dans le navigateur.
+
+### Fonctionnalités interactives déjà présentes dans la maquette
+
+- Recherche textuelle locale sur les exemples d'annonces.
+- Filtres de démonstration « Tout », « Emploi » et « Université ».
+- Ajout/retrait de favoris en mémoire de page, avec annonce accessible et état vide.
+- Navigation entre les sections de la maquette.
+- Fenêtres de publication et de connexion/inscription qui expliquent explicitement qu'aucune opération réelle n'est effectuée.
+- Messagerie fictive : sélection de conversations et ajout de messages conservés uniquement dans l'état React.
+- Recherche parmi les établissements fictifs.
+- Gestion clavier de certaines fenêtres et du menu mobile ; styles de focus visibles et préférence de réduction des animations.
+
+### Contrôles visuels qui ne sont pas encore de vraies fonctionnalités
+
+- Le sélecteur « Partout en RDC » dans le panneau de recherche est actuellement un élément visuel non interactif : aucun choix de province ou de ville ne peut encore être effectué depuis ce contrôle.
+- Le badge de localisation « Toute la RDC » dans la barre supérieure est informatif, pas un filtre.
+- L'icône de la barre supérieure ouvre le Centre d'aide ; elle ne représente pas encore un centre de notifications.
+- Les pages de messages, profils, universités et annonces reposent encore sur des données codées en dur.
+- Les messages, favoris et autres états locaux ne sont pas synchronisés entre appareils et sont perdus au rechargement.
+- La connexion, l'inscription, la publication et les candidatures ne réalisent aucune opération serveur.
+
+### Dépendances et reproductibilité
+
+- Le projet utilise React 18, TypeScript et Vite ; les scripts disponibles sont `dev`, `build` et `preview`.
+- Le script `build` exécute TypeScript puis le build Vite.
+- Aucun framework de test, test unitaire, test navigateur ou test d'intégration n'est actuellement configuré.
+- Aucun fichier de verrouillage des dépendances n'est présent ; avant d'ajouter un SDK backend, stabiliser les versions et valider une installation reproductible.
+- Aucun SDK Supabase ou Firebase n'est présent dans les dépendances actuelles.
+
+### Ordre conseillé pour la suite
+
+1. Confirmer dans Lovable le backend actuellement configuré, sans cliquer sur « Enable Cloud » ni lancer une migration.
+2. Finaliser les interactions de recherche géographique et clarifier les icônes/actions qui sont encore des raccourcis visuels.
+3. Stabiliser l'installation des dépendances et ajouter un fichier de verrouillage via l'environnement de développement, puis vérifier une installation propre.
+4. Ajouter une petite suite de tests pour les fonctions locales (recherche, filtres, favoris et contrôles d'accès d'interface).
+5. Seulement après validation du backend et du coût : préparer les migrations, politiques d'accès, authentification et tests de sécurité.
+6. Connecter progressivement les écrans aux données réelles, en gardant des états de chargement, d'erreur et d'accès refusé.
+
+**Décision bloquante actuelle :** le backend de Lovable n'est pas visible dans le dépôt GitHub. Une capture des paramètres Cloud de Lovable est nécessaire pour déterminer l'état réel ; ne pas supposer qu'aucun backend n'existe simplement parce qu'aucun SDK n'apparaît dans `package.json`.
