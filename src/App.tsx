@@ -3,6 +3,7 @@ import { filterStudentProfiles } from './studentDirectory.js'
 import { filterOpportunityListings } from './opportunityDirectory.js'
 import { filterUniversityDirectory } from './universityDirectory.js'
 import { appendDemoMessage, prepareDemoMessage, toggleFavoriteIds } from './localInteractions.js'
+import { opportunityHash, readOpportunityIdFromHash } from './opportunityNavigation.js'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
@@ -101,18 +102,6 @@ const demoMessages = [
   { id: 3, name: 'Campus Démo (fictif)', initials: 'C', preview: 'Voici un exemple de réponse à une question.', time: 'Lun.', tone: 'peach', messages: ['Bonjour, merci pour ton intérêt.', 'Cette réponse est inventée pour tester les échanges entre étudiants et établissements.'] },
 ]
 
-function readOpportunityIdFromHash(hash: string): number | null {
-  const match = hash.match(/^#opportunite\/(\d+)$/)
-  if (!match) return null
-  const id = Number(match[1])
-  return opportunities.some((item) => item.id === id) ? id : null
-}
-
-function opportunityHash(id: number): string {
-  return `#opportunite/${id}`
-}
-
-
 function App() {
   const [activeNav, setActiveNav] = useState('Découvrir')
   const [category, setCategory] = useState('Tout')
@@ -140,7 +129,7 @@ function App() {
 
   useEffect(() => {
     const syncOpportunityFromUrl = () => {
-      setSelectedOpportunityId(readOpportunityIdFromHash(window.location.hash))
+      setSelectedOpportunityId(readOpportunityIdFromHash(window.location.hash, opportunities.map((item) => item.id)))
     }
 
     syncOpportunityFromUrl()
