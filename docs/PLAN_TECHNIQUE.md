@@ -383,3 +383,36 @@ Inspection du code actuel de `src/App.tsx`, `src/styles.css`, `package.json` et 
 6. Connecter progressivement les écrans aux données réelles, en gardant des états de chargement, d'erreur et d'accès refusé.
 
 **Décision bloquante actuelle :** le backend de Lovable n'est pas visible dans le dépôt GitHub. Une capture des paramètres Cloud de Lovable est nécessaire pour déterminer l'état réel ; ne pas supposer qu'aucun backend n'existe simplement parce qu'aucun SDK n'apparaît dans `package.json`.
+
+## 11. Spécification du filtre géographique NEXORA
+
+Cette étape prépare la recherche géographique de l'interface sans connecter de backend et sans introduire de dépendance payante.
+
+### Comportement attendu
+- Le choix par défaut reste « Toute la RDC » : aucune annonce n'est exclue par la localisation.
+- Le visiteur peut réduire les résultats à une province, puis à une ville lorsque cette option est disponible.
+- La liste des villes dépend de la province sélectionnée ; changer de province réinitialise la ville afin d'éviter une combinaison incohérente.
+- Un bouton « Réinitialiser » revient à « Toute la RDC ».
+- Les filtres géographiques se combinent avec le mot-clé et la catégorie déjà sélectionnés ; ils ne doivent pas effacer la recherche textuelle.
+- Un résultat dont la localisation est inconnue ne doit pas être attribué arbitrairement à une province ou une ville.
+- Sur téléphone, les contrôles doivent rester utilisables sans débordement horizontal et être associés à des libellés accessibles.
+
+### Données géographiques
+- Utiliser les 26 provinces de la RDC comme référentiel de premier niveau, avec Kinshasa traité comme ville-province.
+- Les villes et territoires seront ajoutés progressivement à partir d'un référentiel cohérent ; ne pas inventer de localités ni déduire une ville à partir d'un texte libre ambigu.
+- Conserver séparément les champs structurés `province`, `city` et, plus tard si nécessaire, `commune` ou `territory`. Le texte d'adresse destiné à l'affichage ne doit pas servir de seule source fiable pour filtrer.
+- Pour les données de démonstration existantes, les localisations ne peuvent être utilisées que lorsqu'elles sont explicites dans les exemples ; elles restent marquées comme fictives.
+
+### Critères de validation
+1. « Toute la RDC » affiche toutes les annonces de démonstration.
+2. Une province ne montre que les annonces explicitement rattachées à cette province.
+3. La ville filtre à l'intérieur de la province sélectionnée.
+4. Modifier la province efface une ville précédemment sélectionnée.
+5. Les filtres géographiques, textuels et de catégorie fonctionnent ensemble.
+6. Réinitialiser la localisation n'efface pas le mot-clé ni la catégorie.
+7. Une recherche sans résultat affiche un état vide clair.
+8. Aucun choix local n'est présenté comme une recherche serveur tant que le backend n'est pas connecté.
+
+### État d'implémentation
+Cette section est une spécification de réalisation. Le sélecteur « Partout en RDC » de la maquette reste actuellement visuel et non fonctionnel. La prochaine modification d'interface devra l'implémenter sur données de démonstration uniquement, puis ajouter des tests avant toute connexion backend.
+
