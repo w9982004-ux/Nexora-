@@ -51,12 +51,12 @@ const demoUniversities: DemoUniversity[] = [
   { id: 5, name: 'Campus Démo du Kivu', city: 'Goma', province: 'Nord-Kivu', domain: 'Environnement & développement', description: 'Exemple fictif pour tester les recherches par région.', initials: 'CDK', tone: 'mint' },
 ]
 
- type DemoStudent = { id: number; name: string; city: string; study: string; goal: string; initials: string; tone: string }
+ type DemoStudent = { id: number; name: string; city: string; province: string; institution: string; study: string; goal: string; initials: string; tone: string }
 
 const demoStudents: DemoStudent[] = [
-  { id: 1, name: 'Amina — profil exemple', city: 'Kinshasa', study: 'Gestion', goal: 'Recherche un stage administratif.', initials: 'A', tone: 'lavender' },
-  { id: 2, name: 'David — profil exemple', city: 'Goma', study: 'Informatique', goal: 'Souhaite découvrir le support informatique.', initials: 'D', tone: 'mint' },
-  { id: 3, name: 'Grâce — profil exemple', city: 'Matadi', study: 'Communication', goal: 'Intéressée par les missions créatives.', initials: 'G', tone: 'peach' },
+  { id: 1, name: 'Amina — profil exemple', city: 'Kinshasa', province: 'Kinshasa', institution: 'Université Démo de Kinshasa', study: 'Gestion', goal: 'Recherche un stage administratif.', initials: 'A', tone: 'lavender' },
+  { id: 2, name: 'David — profil exemple', city: 'Goma', province: 'Nord-Kivu', institution: 'Campus Démo du Kivu', study: 'Informatique', goal: 'Souhaite découvrir le support informatique.', initials: 'D', tone: 'mint' },
+  { id: 3, name: 'Grâce — profil exemple', city: 'Matadi', province: 'Kongo-Central', institution: 'Académie Démo du Kongo', study: 'Communication', goal: 'Intéressée par les missions créatives.', initials: 'G', tone: 'peach' },
 ]
 
 const provinces = [
@@ -292,7 +292,7 @@ function App() {
       <div className="filter-row">{['Tout', 'Emploi', 'Université'].map((item) => <button key={item} className={`filter-chip ${category === item ? 'selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}<button className="advanced-filter" onClick={() => { setCategory('Tout'); setQuery(''); setSelectedProvince(''); setSelectedCity('') }}><X size={15} /> Réinitialiser</button></div>
       {renderOpportunityCards(visibleOpportunities)}
       <section className="publish-banner"><div className="publish-icon"><Plus size={23} /></div><div><strong>Tu connais une opportunité à partager ?</strong><p>Aide d’autres étudiants à découvrir de nouvelles possibilités.</p></div><button onClick={() => setShowPublish(true)}>Publier une annonce <ArrowRight size={16} /></button></section>
-      <section className="student-preview"><div className="section-heading"><div><div className="eyebrow muted">COMMUNAUTÉ ÉTUDIANTE</div><h2>Quelques profils de démonstration</h2><p>Des exemples fictifs pour tester l’affichage des profils et des villes.</p></div><span className="demo-label">DONNÉES FICTIVES</span></div><div className="student-grid">{demoStudents.map((student) => <article className="student-card" key={student.id}><div className={`org-avatar ${student.tone}`}>{student.initials}</div><div className="student-card-body"><strong>{student.name}</strong><span><MapPin size={12} /> {student.city}, RDC · {student.study}</span><p>{student.goal}</p></div></article>)}</div><DemoNotice text="Ces profils sont inventés. Aucun vrai étudiant ni aucune coordonnée personnelle ne sont affichés." /></section>
+      <section className="student-preview"><div className="section-heading"><div><div className="eyebrow muted">COMMUNAUTÉ ÉTUDIANTE</div><h2>Quelques profils de démonstration</h2><p>Des exemples fictifs pour tester l’affichage des profils et des villes.</p></div><span className="demo-label">DONNÉES FICTIVES</span></div><div className="student-grid">{demoStudents.map((student) => <article className="student-card" key={student.id}><div className={`org-avatar ${student.tone}`}>{student.initials}</div><div className="student-card-body"><strong>{student.name}</strong><span><MapPin size={12} /> {student.city}, {student.province}, RDC</span><span><School size={12} /> {student.institution}</span><span><GraduationCap size={12} /> {student.study}</span><p>{student.goal}</p></div></article>)}</div><DemoNotice text="Ces profils sont inventés. Aucun vrai étudiant ni aucune coordonnée personnelle ne sont affichés." /></section>
     </>
   )
 
