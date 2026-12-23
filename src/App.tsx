@@ -36,6 +36,7 @@ type DemoUniversity = {
   id: number
   name: string
   city: string
+  province: string
   domain: string
   description: string
   initials: string
@@ -43,11 +44,11 @@ type DemoUniversity = {
 }
 
 const demoUniversities: DemoUniversity[] = [
-  { id: 1, name: 'Université Démo de Kinshasa', city: 'Kinshasa', domain: 'Sciences & gestion', description: 'Établissement entièrement fictif pour tester la recherche et les fiches universitaires.', initials: 'UDK', tone: 'lavender' },
-  { id: 2, name: 'Institut Démo du Numérique', city: 'Kinshasa', domain: 'Informatique & numérique', description: 'Exemple fictif de campus orienté vers les compétences numériques.', initials: 'IDN', tone: 'mint' },
-  { id: 3, name: 'Académie Démo du Kongo', city: 'Matadi', domain: 'Économie & administration', description: 'Fiche de démonstration pour tester le classement par ville.', initials: 'ADK', tone: 'peach' },
-  { id: 4, name: 'Institut Démo du Lualaba', city: 'Kolwezi', domain: 'Sciences appliquées', description: 'Établissement fictif utilisé pour les essais hors de Kinshasa.', initials: 'IDL', tone: 'lavender' },
-  { id: 5, name: 'Campus Démo du Kivu', city: 'Goma', domain: 'Environnement & développement', description: 'Exemple fictif pour tester les recherches par région.', initials: 'CDK', tone: 'mint' },
+  { id: 1, name: 'Université Démo de Kinshasa', city: 'Kinshasa', province: 'Kinshasa', domain: 'Sciences & gestion', description: 'Établissement entièrement fictif pour tester la recherche et les fiches universitaires.', initials: 'UDK', tone: 'lavender' },
+  { id: 2, name: 'Institut Démo du Numérique', city: 'Kinshasa', province: 'Kinshasa', domain: 'Informatique & numérique', description: 'Exemple fictif de campus orienté vers les compétences numériques.', initials: 'IDN', tone: 'mint' },
+  { id: 3, name: 'Académie Démo du Kongo', city: 'Matadi', province: 'Kongo-Central', domain: 'Économie & administration', description: 'Fiche de démonstration pour tester le classement par ville.', initials: 'ADK', tone: 'peach' },
+  { id: 4, name: 'Institut Démo du Lualaba', city: 'Kolwezi', province: 'Lualaba', domain: 'Sciences appliquées', description: 'Établissement fictif utilisé pour les essais hors de Kinshasa.', initials: 'IDL', tone: 'lavender' },
+  { id: 5, name: 'Campus Démo du Kivu', city: 'Goma', province: 'Nord-Kivu', domain: 'Environnement & développement', description: 'Exemple fictif pour tester les recherches par région.', initials: 'CDK', tone: 'mint' },
 ]
 
  type DemoStudent = { id: number; name: string; city: string; study: string; goal: string; initials: string; tone: string }
@@ -104,6 +105,8 @@ function App() {
   const [messageText, setMessageText] = useState('')
   const [sentMessages, setSentMessages] = useState<Record<number, string[]>>({})
   const [universityQuery, setUniversityQuery] = useState('')
+  const [universityProvince, setUniversityProvince] = useState('')
+  const [universityCity, setUniversityCity] = useState('')
 
   useEffect(() => {
     if (!showPublish && !showAccount) return
@@ -205,6 +208,14 @@ function App() {
     return matchesCategory && matchesProvince && matchesCity && searchText.includes(query.trim().toLowerCase())
   }), [category, query, selectedProvince, selectedCity])
 
+  const visibleUniversities = useMemo(() => demoUniversities.filter((item) => {
+    const text = `${item.name} ${item.city} ${item.province} ${item.domain}`.toLowerCase()
+    return text.includes(universityQuery.trim().toLowerCase())
+      && (!universityProvince || item.province === universityProvince)
+      && (!universityCity || item.city === universityCity)
+  }), [universityQuery, universityProvince, universityCity])
+  const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
+
   const toggleSaved = (id: number) => {
     const alreadySaved = saved.includes(id)
     setSaved((current) => alreadySaved ? current.filter((item) => item !== id) : [...current, id])
@@ -290,9 +301,23 @@ function App() {
     if (activeNav === 'Universités') return (
       <PageIntro eyebrow="TON PARCOURS ACADÉMIQUE" title="Espace universités" description="Retrouve les informations universitaires et les opportunités liées à tes études." icon={<GraduationCap size={22} />}>
         <section className="search-panel compact-search"><div className="search-field"><Search size={19} /><input type="search" value={universityQuery} onChange={(e) => setUniversityQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') setUniversityQuery(universityQuery.trim()) }} placeholder="Rechercher une université ou une ville..." aria-label="Rechercher une université ou une ville" /></div><button className="search-submit" onClick={() => setUniversityQuery(universityQuery.trim())}>Rechercher <ArrowRight size={16} /></button></section>
+        <div className="geo-filter-group university-geo-filter" aria-label="Filtrer les universités par localisation">
+          <MapPin size={17} aria-hidden="true" />
+          <label className="sr-only" htmlFor="university-province">Province</label>
+          <select id="university-province" value={universityProvince} onChange={(event) => { setUniversityProvince(event.target.value); setUniversityCity('') }}>
+            <option value="">Toutes les provinces</option>
+            {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="university-city">Ville</label>
+          <select id="university-city" value={universityCity} onChange={(event) => setUniversityCity(event.target.value)} disabled={universityCities.length === 0}>
+            <option value="">Toutes les villes</option>
+            {universityCities.map((city) => <option key={city} value={city}>{city}</option>)}
+          </select>
+          <button className="advanced-filter" onClick={() => { setUniversityQuery(''); setUniversityProvince(''); setUniversityCity('') }}><X size={15} /> Réinitialiser</button>
+        </div>
         <div className="demo-data-heading"><span>ÉTABLISSEMENTS EXEMPLES</span><span className="demo-label">DONNÉES FICTIVES</span></div>
-        <section className="university-grid">{demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.trim().toLowerCase())).map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><MapPin size={13} /> {item.city}, RDC</span><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</section>
-        {demoUniversities.filter((item) => `${item.name} ${item.city} ${item.domain}`.toLowerCase().includes(universityQuery.trim().toLowerCase())).length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun établissement fictif trouvé</strong><span>Essaie une autre ville ou un autre mot-clé.</span></div>}
+        <section className="university-grid">{visibleUniversities.map((item) => <article className="university-card" key={item.id}><div className={`org-avatar ${item.tone}`}>{item.initials}</div><div className="university-card-body"><span className="demo-label">EXEMPLE</span><h3>{item.name}</h3><div className="university-meta"><span><MapPin size={13} /> {item.city}, {item.province}, RDC</span><span><GraduationCap size={13} /> {item.domain}</span></div><p>{item.description}</p></div></article>)}</section>
+        {visibleUniversities.length === 0 && <div className="empty-state"><Search size={25} /><strong>Aucun établissement fictif trouvé</strong><span>Essaie une autre ville ou un autre mot-clé.</span></div>}
         <DemoNotice text="Tous les établissements affichés ici sont inventés. Ils servent uniquement à tester l’interface : aucun partenariat ni accréditation n’est affirmé." />
       </PageIntro>
     )
