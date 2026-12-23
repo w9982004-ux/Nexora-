@@ -452,3 +452,17 @@ Les profils étudiants de démonstration distinguent désormais la ville, la pro
 - Aucun numéro de téléphone, adresse personnelle, date de naissance ou CV n'est ajouté.
 - Il s'agit d'un aperçu de présentation : aucun compte réel ni profil serveur n'est créé.
 - Avant de rendre ces champs modifiables, définir les règles de confidentialité et de vérification de l'affiliation ; ne pas présenter une affiliation déclarée comme certifiée.
+
+
+## 15. Recherche des profils étudiants de démonstration
+
+La section Communauté étudiante permet maintenant de filtrer les profils fictifs sans backend.
+
+- La recherche textuelle porte sur le nom affiché, l'établissement, le domaine d'études, la ville, la province et l'objectif déclaré dans la fiche de démonstration.
+- Les filtres indépendants permettent de sélectionner une province, une ville et un établissement.
+- La liste des villes est dérivée des profils fictifs présents ; changer de province réinitialise la ville choisie.
+- Le compteur reflète le nombre de profils correspondant aux filtres et un état vide est affiché si aucun profil ne correspond.
+- Le bouton de réinitialisation efface les quatre critères de recherche.
+- Les contrôles disposent de libellés accessibles et d'une mise en page adaptée aux petits écrans.
+
+**Limites et confidentialité :** les trois profils restent entièrement fictifs et codés dans le navigateur. La recherche n'interroge aucun serveur et ne constitue pas un annuaire d'étudiants réels. Aucun numéro, adresse personnelle, date de naissance ou CV n'est demandé. Avant toute ouverture d'un annuaire réel, prévoir le consentement, les paramètres de visibilité et des règles empêchant l'indexation publique des informations non destinées à tous.
