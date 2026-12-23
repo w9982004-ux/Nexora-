@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { filterStudentProfiles } from './studentDirectory.js'
 import { filterOpportunityListings } from './opportunityDirectory.js'
+import { filterUniversityDirectory } from './universityDirectory.js'
 import {
   ArrowRight, Bookmark, BriefcaseBusiness, Building2, ChevronDown,
   CircleHelp, Compass, GraduationCap, MapPin, Menu, MessageCircle,
@@ -213,11 +214,10 @@ function App() {
     city: selectedCity,
   }), [category, query, selectedProvince, selectedCity])
 
-  const visibleUniversities = useMemo(() => demoUniversities.filter((item) => {
-    const text = `${item.name} ${item.city} ${item.province} ${item.domain}`.toLowerCase()
-    return text.includes(universityQuery.trim().toLowerCase())
-      && (!universityProvince || item.province === universityProvince)
-      && (!universityCity || item.city === universityCity)
+  const visibleUniversities = useMemo(() => filterUniversityDirectory(demoUniversities, {
+    query: universityQuery,
+    province: universityProvince,
+    city: universityCity,
   }), [universityQuery, universityProvince, universityCity])
   const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
   const studentCities = [...new Set(demoStudents.filter((item) => !studentProvince || item.province === studentProvince).map((item) => item.city))].sort()
