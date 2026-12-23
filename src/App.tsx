@@ -85,14 +85,49 @@ function App() {
 
   useEffect(() => {
     if (!showPublish && !showAccount) return
+
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')
+    const getFocusable = () => dialog?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ) ?? []
+
+    const firstFocusable = getFocusable()[0]
+    ;(firstFocusable ?? dialog)?.focus()
+
     const handleDialogKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setShowPublish(false)
         setShowAccount(false)
+        return
+      }
+
+      if (event.key !== 'Tab' || !dialog) return
+      const focusable = Array.from(getFocusable())
+      if (focusable.length === 0) {
+        event.preventDefault()
+        dialog.focus()
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault()
+        first.focus()
       }
     }
+
     window.addEventListener('keydown', handleDialogKeyDown)
-    return () => window.removeEventListener('keydown', handleDialogKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleDialogKeyDown)
+      previousFocus?.focus()
+    }
   }, [showPublish, showAccount])
 
   const visibleOpportunities = useMemo(() => opportunities.filter((item) => {
@@ -208,8 +243,8 @@ function App() {
         <header className="topbar"><button className="mobile-menu-btn icon-btn" aria-label={mobileMenu ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={mobileMenu} aria-controls="main-navigation" onClick={() => setMobileMenu((open) => !open)}><Menu size={21} /></button><div className="breadcrumb">Espace étudiant <span>/</span> <strong>{activeNav}</strong></div><div className="top-actions"><div className="location-pill"><MapPin size={15} /> Toute la RDC</div><button className="icon-btn notification-btn" aria-label="Ouvrir le centre d’aide" onClick={() => goTo('Centre d’aide')}><CircleHelp size={19} /></button><button className="account-button" onClick={() => openAccount('login')}><LogIn size={15} /> Connexion</button></div></header>
         <div className="page-content">{renderPage()}<footer className="footer"><span>© 2026 NEXORA</span><span>Les opportunités étudiantes en RDC.</span><span>Contact bientôt disponible</span></footer></div>
       </main>
-      {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" role="dialog" aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2 id="publish-modal-title">Partager une opportunité</h2><p>La publication sera activée après la création des comptes, la vérification des annonces et la mise en place de la modération.</p><button className="search-submit modal-ok" onClick={() => { setShowPublish(false); openAccount('register') }}>Créer un compte <ArrowRight size={16} /></button></div></div>}
-      {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><LockKeyhole size={22} /></div><h2 id="account-modal-title">{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace étudiant.' : 'Prépare ton espace pour découvrir des opportunités en RDC.'}</p><form className="account-form" onSubmit={(e) => { e.preventDefault() }}><label>Adresse e-mail<input type="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <label>Ville<input required placeholder="Ex. : Kinshasa" /></label>}<button className="search-submit modal-ok" type="submit">{accountMode === 'login' ? 'Continuer' : 'Préparer mon compte'} <ArrowRight size={16} /></button></form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button onClick={() => setAccountMode(accountMode === 'login' ? 'register' : 'login')}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}
+      {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><Plus size={23} /></div><h2 id="publish-modal-title">Partager une opportunité</h2><p>La publication sera activée après la création des comptes, la vérification des annonces et la mise en place de la modération.</p><button className="search-submit modal-ok" onClick={() => { setShowPublish(false); openAccount('register') }}>Créer un compte <ArrowRight size={16} /></button></div></div>}
+      {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="account-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol"><LockKeyhole size={22} /></div><h2 id="account-modal-title">{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace étudiant.' : 'Prépare ton espace pour découvrir des opportunités en RDC.'}</p><form className="account-form" onSubmit={(e) => { e.preventDefault() }}><label>Adresse e-mail<input type="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <label>Ville<input required placeholder="Ex. : Kinshasa" /></label>}<button className="search-submit modal-ok" type="submit">{accountMode === 'login' ? 'Continuer' : 'Préparer mon compte'} <ArrowRight size={16} /></button></form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button onClick={() => setAccountMode(accountMode === 'login' ? 'register' : 'login')}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}
     </div>
   )
 }
