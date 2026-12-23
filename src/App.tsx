@@ -127,7 +127,7 @@ function App() {
     window.addEventListener('keydown', handleDialogKeyDown)
     return () => {
       window.removeEventListener('keydown', handleDialogKeyDown)
-      previousFocus?.focus()
+      if (!document.querySelector('[role="dialog"]')) previousFocus?.focus()
     }
   }, [showPublish, showAccount])
 
