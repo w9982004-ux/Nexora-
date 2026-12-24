@@ -556,3 +556,17 @@ La navigation utilise un fragment d'URL de la forme `#opportunite/{id}`. Une fic
 **Sécurité et limites actuelles :** les annonces présentes dans cette maquette sont fictives et signalées comme telles. Les modalités affichées sont des exemples de contenu, pas des instructions de candidature réelles. Aucun bouton ne transmet de candidature, ne contacte une organisation et ne collecte de document. Les fiches sont rendues à partir de données locales codées dans l'application ; elles ne proviennent pas encore d'un service de publication ou d'une base de données.
 
 **Tests :** `tests/opportunityNavigation.test.js` vérifie la lecture des fragments valides, le rejet des identifiants inconnus et des fragments mal formés, ainsi que la construction et la validation des identifiants. Le workflow CI exécute ces tests avec le reste de la suite.
+
+## 24. Préparation et validation locale d'une annonce
+
+Le panneau « Publier une annonce » contient un formulaire de démonstration pour vérifier les champs indispensables avant d'envisager une publication réelle :
+
+- titre (5 à 90 caractères) ;
+- nom de l'organisation (2 à 80 caractères) ;
+- type d'opportunité ;
+- ville et province ;
+- description (30 à 1 200 caractères).
+
+Les champs sont obligatoires dans cette maquette et utilisent la validation native du navigateur. Le formulaire ne demande ni numéro privé, ni pièce d'identité, ni document personnel. Après validation, un message confirme uniquement que le brouillon est complet dans l'interface.
+
+**Limites explicites :** aucune donnée n'est envoyée à un serveur, enregistrée, partagée ou publiée. Il n'existe pas encore de compte connecté, de vérification d'organisateur, de modération serveur ou de base de données. Une publication réelle devra être construite après validation du backend, des permissions, de la modération et de la protection contre les abus.
