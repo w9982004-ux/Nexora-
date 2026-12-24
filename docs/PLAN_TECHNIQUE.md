@@ -538,3 +538,21 @@ Les sections historiques du présent document ont été réalignées sur l'état
 - Le fichier de verrouillage des dépendances est toujours absent. Le workflow utilise donc `npm install` et les versions transitives ne sont pas encore figées.
 - Cette validation ne signifie pas que l'authentification, les favoris serveur, les candidatures, la messagerie réelle ou les règles de sécurité backend sont opérationnels : ces éléments restent à construire après validation du backend.
 
+
+
+## 23. Fiches détaillées des opportunités
+
+Les cartes d'annonces ouvrent une fiche dédiée via l'action « Voir les détails ». Chaque fiche présente, selon les données disponibles :
+
+- le titre, le type d'opportunité, l'organisation et la localisation ;
+- une présentation de l'opportunité et les missions ou éléments proposés ;
+- le profil recherché ou les critères d'admissibilité ;
+- les conditions et informations utiles ;
+- la durée ou période, les avantages éventuels et la date limite ;
+- les modalités de candidature annoncées par le publieur.
+
+La navigation utilise un fragment d'URL de la forme `#opportunite/{id}`. Une fiche valide peut ainsi être rechargée ou partagée ; les identifiants inconnus ou les fragments mal formés ne sélectionnent aucune annonce. Le bouton de retour ferme la fiche et ramène à la liste.
+
+**Sécurité et limites actuelles :** les annonces présentes dans cette maquette sont fictives et signalées comme telles. Les modalités affichées sont des exemples de contenu, pas des instructions de candidature réelles. Aucun bouton ne transmet de candidature, ne contacte une organisation et ne collecte de document. Les fiches sont rendues à partir de données locales codées dans l'application ; elles ne proviennent pas encore d'un service de publication ou d'une base de données.
+
+**Tests :** `tests/opportunityNavigation.test.js` vérifie la lecture des fragments valides, le rejet des identifiants inconnus et des fragments mal formés, ainsi que la construction et la validation des identifiants. Le workflow CI exécute ces tests avec le reste de la suite.
