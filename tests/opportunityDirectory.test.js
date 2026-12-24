@@ -41,3 +41,25 @@ test('returns an empty array for conflicting filters and preserves original reco
   assert.deepEqual(filterOpportunityListings(listings, { province: 'Kinshasa', city: 'Matadi' }), [])
   assert.equal(filterOpportunityListings(listings, { query: 'assistant administratif' })[0], listings[0])
 })
+
+const taggedListings = [
+  { id: 1, type: 'Emploi', tag: 'Temps partiel', title: 'Assistant administratif', organization: 'Hub', location: 'Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Mission.' },
+  { id: 2, type: 'Université', tag: 'Bourse', title: 'Programme d’excellence', organization: 'Avenir', location: 'National', province: null, city: null, description: 'Accompagnement.' },
+  { id: 3, type: 'Emploi', tag: 'Stage', title: 'Communication digitale', organization: 'Studio', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Projets créatifs.' },
+]
+
+test('finds a listing by its tag or category label', () => {
+  assert.deepEqual(filterOpportunityListings(taggedListings, { query: 'bourse' }).map((item) => item.id), [2])
+  assert.deepEqual(filterOpportunityListings(taggedListings, { query: 'stage' }).map((item) => item.id), [3])
+  assert.deepEqual(filterOpportunityListings(taggedListings, { query: 'université' }).map((item) => item.id), [2])
+})
+
+test('filters by tag and combines it with category and location', () => {
+  assert.deepEqual(filterOpportunityListings(taggedListings, { tag: 'Stage' }).map((item) => item.id), [3])
+  assert.deepEqual(filterOpportunityListings(taggedListings, { tag: 'Tout', category: 'Emploi' }).map((item) => item.id), [1, 3])
+  assert.deepEqual(filterOpportunityListings(taggedListings, { tag: 'Stage', province: 'Kinshasa' }), [])
+})
+
+test('does not match the text “undefined” when a field is missing', () => {
+  assert.deepEqual(filterOpportunityListings(listings, { query: 'undefined' }), [])
+})

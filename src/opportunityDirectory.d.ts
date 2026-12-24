@@ -4,12 +4,14 @@ export type OpportunitySearchable = {
   organization: string
   location: string
   description: string
+  tag: string
   province: string | null
   city: string | null
 }
 
 export type OpportunityFilters = {
   category?: string
+  tag?: string
   province?: string
   city?: string
   query?: string

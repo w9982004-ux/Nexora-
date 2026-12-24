@@ -62,3 +62,23 @@ La suite `tests/opportunityNavigation.test.js` vérifie :
 - le refus des identifiants non positifs ou non entiers.
 
 Ces tests sont ajoutés à la suite existante lancée par `npm test`. La CI GitHub Actions du commit `7c4564b3fe4e67295430b183e26c3b30943299e2` a réussi : installation des dépendances, tests automatisés, vérification TypeScript et compilation du bundle de production.
+
+
+## Audit des parcours utilisateurs — 24 décembre 2026
+
+Parcours vérifiés dans un navigateur Chromium réel, en 360 × 740 (Android) et 1280 × 832 (ordinateur) : 42 vérifications par format, toutes réussies.
+
+Corrections :
+- **Recherche** : la recherche de l'accueil reste sur Découvrir et affiche toutes les catégories (avant : « bourse » donnait 0 résultat). La recherche couvre aussi l'étiquette et la catégorie.
+- **Emplois & offres** : filtres province et ville visibles (avant : appliqués mais cachés), filtres par type (Stage, Temps partiel, Mission courte), bouton Réinitialiser, compteur de résultats.
+- **Universités** : section « Bourses et programmes » filtrée par la même recherche et la même localisation.
+- **Navigation** : chaque page a son adresse (`#emplois`, `#universites`, `#messages`, `#favoris`, `#profil`, `#aide`). Le bouton Retour et le rechargement fonctionnent. Fil d'Ariane « Fiche détaillée » sur une fiche. Une fiche inexistante affiche un message et un bouton de retour. Retour en haut de page à chaque changement de page.
+- **Favoris** : confirmation visible à l'écran (en plus de l'annonce pour lecteurs d'écran).
+- **Messagerie** : les numéros de téléphone (8 chiffres ou plus, formats +243, 00243, espaces, points, tirets, parenthèses) sont remplacés par « [numéro masqué] » avec un avertissement ; les années universitaires (2026-2027) ne sont pas masquées. Bouton « Écrire un message » sur les profils étudiants. Aperçu de la conversation mis à jour.
+- **Profil simple** : création et modification locales (nom affiché, province, ville, établissement facultatif, filière, objectif), validation champ par champ, refus des numéros de téléphone. Aucun CV ni document.
+- **Mobile** : débordement horizontal de la page Découvrir corrigé ; pastille de localisation vide masquée sur mobile.
+- **Notifications** : démonstration locale uniquement (cloche avec compteur, « Tout marquer comme lu »), générée par les actions dans la page. Aucun envoi push, SMS ou e-mail ; tout disparaît au rechargement.
+
+Limites inchangées : profils, favoris, messages et notifications restent en mémoire dans la page, sans compte ni serveur. Les annonces ne sont pas reliées à une université précise : le filtre par université s'applique aux profils étudiants et à l'annuaire des établissements.
+
+Nouveaux modules testés : `src/pageRoutes.js`, `src/privacy.js`, `src/simpleProfile.js`, `src/notifications.js` ; `src/opportunityDirectory.js` étendu. `npm test` : 55 tests réussis. `npm run build` : réussi.

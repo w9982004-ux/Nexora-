@@ -299,3 +299,32 @@ a{color:inherit;text-decoration:none}
 .publish-form .form-feedback{margin:0;padding:10px 12px;border-radius:9px;background:#f0edff;color:#5143a6;font-size:12px}
 .publish-form-modal .form-disclaimer{border-top:1px solid #eeedf3;padding-top:12px;margin:16px 0 0;font-size:11px}
 @media(max-width:520px){.publish-form-modal{padding:24px 18px;max-height:92vh}.publish-form input,.publish-form select,.publish-form textarea{font-size:16px}}
+
+/* Audit des parcours — décembre 2026 */
+.opportunity-list{grid-template-columns:minmax(0,1fr)}
+.opportunity-body{min-width:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;max-width:min(92vw,440px);background:#25233d;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.45;box-shadow:0 12px 30px #16142b30;text-align:center}
+.notifications-wrapper{position:relative}
+.notification-btn{position:relative}
+.notification-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#f08c73;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;line-height:1}
+.notifications-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));background:#fff;border:1px solid #eeedf4;border-radius:13px;box-shadow:0 16px 36px #16142b1f;z-index:40;padding:12px}
+.notifications-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.notifications-head button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:#5e50cf;font-size:12px;cursor:pointer;padding:6px 4px;min-height:32px}
+.notifications-head button:disabled{color:#a5a4b5;cursor:default}
+.notifications-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:50vh;overflow-y:auto}
+.notifications-panel li button{width:100%;display:flex;gap:8px;align-items:flex-start;text-align:left;border:0;background:#f0eeff;border-radius:9px;padding:10px;font-size:12.5px;line-height:1.45;color:#2b2a40;cursor:pointer;overflow-wrap:anywhere}
+.notifications-panel li button.is-read{background:#fff;color:#6b6a80}
+.unread-dot{flex:0 0 8px;height:8px;border-radius:50%;background:#5e50cf;margin-top:5px}
+.notifications-empty,.notifications-note{font-size:12px;color:#7b7a90;margin:8px 2px 0}
+.phone-warning{display:flex;align-items:center;gap:6px;margin:0;padding:8px 14px;background:#fff7e8;color:#7a5200;font-size:12px;border-top:1px solid #f3e3c3}
+.chat-bubble{overflow-wrap:anywhere}
+.student-message-btn{margin-top:8px}
+.scholarship-heading{margin-top:34px}
+.profile-form{display:grid;gap:6px;margin-top:6px}
+.field-error{color:#c0392b;font-size:12px;margin:-2px 0 4px}
+.profile-form [aria-invalid="true"]{border-color:#e07a6b}
+.profile-form-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inline-link{border:0;background:none;padding:0;color:#5e50cf;text-decoration:underline;font:inherit;cursor:pointer}
+@media(max-width:760px){.help-top-btn{display:none}.profile-form input,.profile-form select{font-size:16px}.toast{bottom:16px}}
+@media(max-width:760px){.location-pill{display:none}.notifications-wrapper{position:static}.notifications-panel{position:fixed;left:12px;right:12px;top:68px;width:auto}}
+.profile-form select{font-weight:500}
