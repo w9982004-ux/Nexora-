@@ -1,3 +1,5 @@
+export const MAX_DEMO_MESSAGE_LENGTH = 1000
+
 export function toggleFavoriteIds(currentIds, id) {
   return currentIds.includes(id)
     ? currentIds.filter((currentId) => currentId !== id)
@@ -6,7 +8,8 @@ export function toggleFavoriteIds(currentIds, id) {
 
 export function prepareDemoMessage(value) {
   if (typeof value !== 'string') return ''
-  return value.trim()
+  const normalizedMessage = value.trim()
+  return normalizedMessage.length <= MAX_DEMO_MESSAGE_LENGTH ? normalizedMessage : ''
 }
 
 export function appendDemoMessage(messagesByConversation, conversationId, message) {
