@@ -75,3 +75,21 @@ test('search covers explicit province and city fields', () => {
   assert.deepEqual(filterOpportunityListings(withProvince, { query: 'nord-kivu' }).map((item) => item.id), [1])
   assert.deepEqual(filterOpportunityListings(withProvince, { query: 'goma' }).map((item) => item.id), [1])
 })
+
+const kindListings = [
+  { id: 1, kind: 'emploi', type: 'Emploi', title: 'Vendeur en boutique', organization: 'Démo', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Temps partiel.' },
+  { id: 2, kind: 'stage', type: 'Stage', title: 'Stage comptable', organization: 'Démo', location: 'Bukavu', province: 'Sud-Kivu', city: 'Bukavu', description: 'Trois mois.' },
+  { id: 3, kind: 'vente', type: 'Vente', title: 'Téléphone d’occasion', organization: 'Démo', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Bon état.' },
+]
+
+test('filters a page by its list of publication types', () => {
+  assert.deepEqual(filterOpportunityListings(kindListings, { kinds: ['emploi', 'stage'] }).map((item) => item.id), [1, 2])
+  assert.deepEqual(filterOpportunityListings(kindListings, { kinds: ['emploi', 'stage'], kind: 'stage' }).map((item) => item.id), [2])
+  assert.deepEqual(filterOpportunityListings(kindListings, { kinds: [] }).map((item) => item.id), [1, 2, 3])
+  assert.deepEqual(filterOpportunityListings(kindListings, { kinds: ['emploi', 'stage'], province: 'Nord-Kivu' }).map((item) => item.id), [1])
+})
+
+test('every query word must match, in any order', () => {
+  assert.deepEqual(filterOpportunityListings(kindListings, { query: 'goma vendeur' }).map((item) => item.id), [1])
+  assert.deepEqual(filterOpportunityListings(kindListings, { query: 'vendeur bukavu' }), [])
+})

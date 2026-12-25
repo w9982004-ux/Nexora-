@@ -1,5 +1,6 @@
 export const DEFAULT_PAGE: string
 export const PAGE_ROUTES: ReadonlyArray<{ page: string; slug: string }>
+export function canonicalPage(page: string): string
 export function pageHash(page: string): string
 export function readPageFromHash(hash: unknown): string | null
 export type ResolvedHash =

@@ -2,20 +2,40 @@
  * Hash-based routing for NEXORA pages. Each page gets its own URL fragment so
  * the phone's Back button, reloads and shared links keep the current page.
  */
-export const DEFAULT_PAGE = 'Découvrir'
+export const DEFAULT_PAGE = 'Accueil'
 
 export const PAGE_ROUTES = Object.freeze([
-  { page: 'Découvrir', slug: '' },
-  { page: 'Emplois & offres', slug: 'emplois' },
-  { page: 'Universités', slug: 'universites' },
+  { page: 'Accueil', slug: '' },
+  { page: 'Découvrir', slug: 'decouvrir' },
+  { page: 'Emplois et stages', slug: 'emplois' },
+  { page: 'Universités et formations', slug: 'universites' },
+  { page: 'Bourses', slug: 'bourses' },
+  { page: 'Services et ventes', slug: 'services-ventes' },
+  { page: 'Locations', slug: 'locations' },
+  { page: 'Partenariats et projets', slug: 'partenariats-projets' },
+  { page: 'Événements', slug: 'evenements' },
   { page: 'Messages', slug: 'messages' },
   { page: 'Favoris', slug: 'favoris' },
   { page: 'Mon profil', slug: 'profil' },
-  { page: 'Centre d’aide', slug: 'aide' },
+  { page: 'Aide et FAQ', slug: 'aide' },
+  { page: 'Contact', slug: 'contact' },
+  { page: 'Conditions d’utilisation', slug: 'conditions' },
+  { page: 'Politique de confidentialité', slug: 'confidentialite' },
 ])
 
+/** Old page names kept so earlier links and notifications still open a page. */
+const PAGE_ALIASES = Object.freeze({
+  'Emplois & offres': 'Emplois et stages',
+  Universités: 'Universités et formations',
+  'Centre d’aide': 'Aide et FAQ',
+})
+
+export function canonicalPage(page) {
+  return PAGE_ALIASES[page] ?? page
+}
+
 export function pageHash(page) {
-  const route = PAGE_ROUTES.find((item) => item.page === page)
+  const route = PAGE_ROUTES.find((item) => item.page === canonicalPage(page))
   if (!route) throw new TypeError(`Page inconnue : ${String(page)}`)
   return route.slug ? `#${route.slug}` : ''
 }

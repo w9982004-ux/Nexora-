@@ -1,0 +1,49 @@
+# Rapports des missions d’interface — décembre 2026
+
+Branche : `build/nexora-foundation`. Aucun backend ni service externe n’a été connecté. Toutes les données affichées restent des exemples fictifs signalés comme tels.
+
+## Mission 1 — Interface générale et pages complémentaires
+
+### Pages vérifiées ou créées
+
+| Page | Adresse | État |
+| --- | --- | --- |
+| Accueil | `#` | Créée (rubriques, dernières annonces, recherche, conseils de sécurité) |
+| Découvrir | `#decouvrir` | Revue : toutes les annonces, filtres par type et localisation, profils de démonstration conservés |
+| Emplois et stages | `#emplois` | Revue (ancien « Emplois & offres ») |
+| Universités et formations | `#universites` | Revue (ancien « Universités ») : établissements + formations et opportunités universitaires |
+| Bourses | `#bourses` | Créée |
+| Services et ventes | `#services-ventes` | Créée |
+| Locations | `#locations` | Créée |
+| Partenariats et projets | `#partenariats-projets` | Créée |
+| Événements | `#evenements` | Créée |
+| Fiche détaillée | `#opportunite/<id>` | Revue : informations propres au type, date limite, lien vers la rubrique |
+| Aide et FAQ | `#aide` | Créée (ancien « Centre d’aide », vide) |
+| Contact | `#contact` | Créée : formulaire validé, rien n’est envoyé |
+| Conditions d’utilisation | `#conditions` | Créée : document de travail non en vigueur |
+| Politique de confidentialité | `#confidentialite` | Créée : document de travail non en vigueur |
+| Messages, Favoris, Mon profil | inchangées dans leur fonctionnement | Revues (lisibilité, mobile) |
+
+### Problèmes corrigés
+
+- Illustration de l’accueil qui débordait et recouvrait le titre sur Android (360 px).
+- Liste des conversations qui défilait horizontalement sur mobile : elle est maintenant verticale.
+- Textes de 8 à 10 px difficiles à lire : tailles minimales relevées (11 à 15 px) et contrastes renforcés.
+- Pastille « Toute la RDC » de l’en-tête, purement décorative et trompeuse : retirée.
+- Favicon manquant (erreur 404 dans la console) : ajouté.
+- Écran blanc pendant le chargement : message « Chargement de NEXORA… » et message si JavaScript est désactivé.
+- Une erreur d’affichage n’affiche plus une page blanche : écran d’erreur avec bouton de rechargement.
+- Menu mobile : bouton de fermeture, défilement interne, blocage du défilement de la page derrière.
+- Barre de navigation en bas d’écran sur mobile (Accueil, Découvrir, Publier, Messages, Profil).
+- Lien d’évitement « Aller au contenu », titres d’onglet par page, rôles et libellés ARIA complétés.
+- Filtres : bouton « Réinitialiser » désactivé quand rien n’est filtré, bouton de réinitialisation dans l’état sans résultat.
+- Les filtres de chaque rubrique sont conservés en revenant d’une fiche détaillée.
+- Pied de page avec liens vers Aide, Contact, Conditions et Confidentialité.
+- Recherche : tous les mots doivent correspondre, dans n’importe quel ordre, sans tenir compte des accents.
+- Noms d’organisations pouvant ressembler à des structures réelles renommés avec « Démo » (« Hub Démo Kivu », « Programme Démo Avenir RDC »).
+
+### Limites
+
+- Les annonces, établissements et profils restent fictifs ; les villes proposées sont celles des exemples.
+- Contact, connexion, publication, favoris et profil restent des démonstrations locales.
+- Les conditions et la politique de confidentialité doivent être complétées et validées juridiquement.
