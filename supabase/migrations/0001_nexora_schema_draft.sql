@@ -1,0 +1,189 @@
+-- NEXORA — brouillon de schéma PostgreSQL pour Neon Data API
+-- À examiner et tester dans une base NEXORA isolée AVANT toute exécution.
+-- Ce fichier n'a pas été exécuté sur un serveur.
+-- Auth: Managed Better Auth + Neon Data API; auth.user_id() lit le claim JWT "sub".
+
+begin;
+
+create table if not exists public.profiles (
+  user_id text primary key default auth.user_id(),
+  display_name text not null check (char_length(display_name) between 1 and 40),
+  province text not null,
+  city text not null,
+  institution text,
+  study text not null,
+  goal text not null,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.institutions (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  province text not null,
+  city text not null,
+  description text,
+  is_verified boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.opportunities (
+  id uuid primary key default gen_random_uuid(),
+  created_by text not null default auth.user_id(),
+  title text not null check (char_length(title) between 5 and 120),
+  organization text not null,
+  kind text not null check (kind in ('emploi','stage','bourse','formation','universite','autre')),
+  province text not null,
+  city text not null,
+  description text not null check (char_length(description) between 30 and 5000),
+  status text not null default 'pending' check (status in ('pending','published','rejected','closed')),
+  deadline date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.favorites (
+  user_id text not null default auth.user_id(),
+  opportunity_id uuid not null references public.opportunities(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, opportunity_id)
+);
+
+create table if not exists public.conversations (
+  id uuid primary key default gen_random_uuid(),
+  created_by text not null default auth.user_id(),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.conversation_members (
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  user_id text not null default auth.user_id(),
+  joined_at timestamptz not null default now(),
+  primary key (conversation_id, user_id)
+);
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  sender_id text not null default auth.user_id(),
+  content text not null check (char_length(content) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id text not null default auth.user_id(),
+  opportunity_id uuid references public.opportunities(id) on delete set null,
+  message_id uuid references public.messages(id) on delete set null,
+  reason text not null check (char_length(reason) between 5 and 1000),
+  created_at timestamptz not null default now(),
+  constraint reports_has_target check (opportunity_id is not null or message_id is not null)
+);
+
+-- Toutes les tables exposées sont protégées par RLS.
+alter table public.profiles enable row level security;
+alter table public.institutions enable row level security;
+alter table public.opportunities enable row level security;
+alter table public.favorites enable row level security;
+alter table public.conversations enable row level security;
+alter table public.conversation_members enable row level security;
+alter table public.messages enable row level security;
+alter table public.reports enable row level security;
+
+-- Accès minimal par rôle. Les politiques ci-dessous filtrent ensuite chaque ligne.
+grant usage on schema public to anonymous, authenticated;
+grant select on public.institutions, public.opportunities to anonymous;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.institutions to authenticated;
+grant select, insert, update on public.opportunities to authenticated;
+grant select, insert, delete on public.favorites to authenticated;
+grant select, insert on public.conversations, public.conversation_members to authenticated;
+grant select, insert on public.messages to authenticated;
+grant select, insert on public.reports to authenticated;
+
+-- Profils : annuaire public uniquement sur opt-in ; compte privé visible par son propriétaire.
+create policy profiles_public_read on public.profiles
+  for select to anonymous, authenticated using (is_public = true);
+create policy profiles_owner_read on public.profiles
+  for select to authenticated using (user_id = (select auth.user_id()));
+create policy profiles_owner_insert on public.profiles
+  for insert to authenticated with check (user_id = (select auth.user_id()));
+create policy profiles_owner_update on public.profiles
+  for update to authenticated
+  using (user_id = (select auth.user_id()))
+  with check (user_id = (select auth.user_id()));
+
+-- Établissements : lecture publique limitée aux fiches vérifiées.
+create policy institutions_verified_read on public.institutions
+  for select to anonymous, authenticated using (is_verified = true);
+
+-- Opportunités : lecture publique des annonces publiées ; propriétaire voit ses brouillons.
+create policy opportunities_published_read on public.opportunities
+  for select to anonymous, authenticated using (status = 'published');
+create policy opportunities_owner_read on public.opportunities
+  for select to authenticated using (created_by = (select auth.user_id()));
+-- Un utilisateur peut créer et corriger ses annonces en attente, mais pas les publier lui-même.
+create policy opportunities_owner_insert_pending on public.opportunities
+  for insert to authenticated
+  with check (created_by = (select auth.user_id()) and status = 'pending');
+create policy opportunities_owner_update_pending on public.opportunities
+  for update to authenticated
+  using (created_by = (select auth.user_id()) and status = 'pending')
+  with check (created_by = (select auth.user_id()) and status = 'pending');
+
+-- Favoris : strictement privés.
+create policy favorites_owner_all on public.favorites
+  for all to authenticated
+  using (user_id = (select auth.user_id()))
+  with check (user_id = (select auth.user_id()));
+
+-- Conversations : seul le créateur peut créer ; chaque membre ne lit que sa propre appartenance.
+create policy conversations_member_read on public.conversations
+  for select to authenticated
+  using (exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = id and cm.user_id = (select auth.user_id())
+  ));
+create policy conversations_creator_insert on public.conversations
+  for insert to authenticated
+  with check (created_by = (select auth.user_id()));
+
+create policy conversation_members_self_read on public.conversation_members
+  for select to authenticated
+  using (user_id = (select auth.user_id()));
+create policy conversation_members_self_insert on public.conversation_members
+  for insert to authenticated
+  with check (user_id = (select auth.user_id()));
+
+-- Messages : lecture et envoi uniquement pour les membres de la conversation.
+create policy messages_member_read on public.messages
+  for select to authenticated
+  using (exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = conversation_id and cm.user_id = (select auth.user_id())
+  ));
+create policy messages_member_insert on public.messages
+  for insert to authenticated
+  with check (
+    sender_id = (select auth.user_id())
+    and exists (
+      select 1 from public.conversation_members cm
+      where cm.conversation_id = conversation_id and cm.user_id = (select auth.user_id())
+    )
+  );
+
+-- Signalements : un utilisateur peut envoyer et relire ses propres signalements.
+create policy reports_owner_read on public.reports
+  for select to authenticated using (reporter_id = (select auth.user_id()));
+create policy reports_owner_insert on public.reports
+  for insert to authenticated with check (reporter_id = (select auth.user_id()));
+
+commit;
+
+-- À compléter avant production :
+-- 1) Flux sécurisé d'invitation/ajout du second membre à une conversation.
+-- 2) Rôle de modération séparé et contrôlé côté serveur pour publier les annonces.
+-- 3) Validation des textes et masquage des numéros dans l'interface, sans remplacer RLS.
+-- 4) Tests d'accès anonyme, utilisateur A/utilisateur B et accès modérateur.
+-- 5) Vérifier les GRANT et policies dans Neon Advisors avant d'exposer la Data API.
