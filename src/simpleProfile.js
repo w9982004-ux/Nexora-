@@ -3,11 +3,28 @@ import { containsPhoneNumber } from './privacy.js'
 /** Short student profile: no CV, no document, no phone number. */
 export const PROFILE_GOALS = Object.freeze(['Stage', 'Emploi', 'Bourse', 'Formation', 'Autre'])
 
+/** Situation actuelle : une information professionnelle simple, sans CV. */
+export const PROFILE_SITUATIONS = Object.freeze(['Élève', 'Étudiant(e)', 'Jeune diplômé(e)', 'En emploi', 'Indépendant(e)', 'En recherche d’emploi', 'Autre'])
+
+/**
+ * Qui peut voir le profil :
+ * - public : toute personne qui consulte NEXORA ;
+ * - membres : uniquement les personnes connectées (quand les comptes existeront) ;
+ * - prive : personne, le profil sert seulement à personnaliser ton espace.
+ */
+export const PROFILE_VISIBILITY = Object.freeze([
+  { id: 'public', label: 'Public', description: 'Visible par toute personne qui consulte NEXORA.' },
+  { id: 'membres', label: 'Membres connectés', description: 'Visible seulement par les personnes ayant un compte.' },
+  { id: 'prive', label: 'Privé', description: 'Visible par toi seul(e) ; sert à personnaliser ton espace.' },
+])
+
 const LIMITS = {
   displayName: [2, 40],
   city: [2, 60],
   institution: [0, 80],
   study: [2, 60],
+  bio: [0, 280],
+  skills: [0, 120],
 }
 
 const LABELS = {
@@ -15,6 +32,8 @@ const LABELS = {
   city: 'La ville',
   institution: 'L’établissement',
   study: 'La filière',
+  bio: 'La présentation',
+  skills: 'Les compétences',
 }
 
 function clean(value) {
@@ -24,7 +43,9 @@ function clean(value) {
 /**
  * @param {Record<string, unknown>} input
  * @param {readonly string[]} provinces
- * @returns {{ profile: null | { displayName: string, province: string, city: string, institution: string, study: string, goal: string }, errors: Record<string, string> }}
+ * Required: displayName, province, city, study, goal. Optional: institution, bio,
+ * situation, skills. Visibility settings default to the most private choice.
+ * No contact field exists: e-mail and phone are never part of the profile.
  */
 export function validateSimpleProfile(input, provinces) {
   const source = input && typeof input === 'object' ? input : {}
@@ -35,6 +56,12 @@ export function validateSimpleProfile(input, provinces) {
     institution: clean(source.institution),
     study: clean(source.study),
     goal: clean(source.goal),
+    bio: typeof source.bio === 'string' ? source.bio.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '',
+    situation: clean(source.situation),
+    skills: clean(source.skills),
+    visibility: clean(source.visibility) || 'prive',
+    showCity: source.showCity === true || source.showCity === 'on' || source.showCity === 'true',
+    showInstitution: source.showInstitution === true || source.showInstitution === 'on' || source.showInstitution === 'true',
   }
   const errors = {}
 
@@ -46,6 +73,35 @@ export function validateSimpleProfile(input, provinces) {
   }
   if (!Array.isArray(provinces) || !provinces.includes(values.province)) errors.province = 'Choisis ta province.'
   if (!PROFILE_GOALS.includes(values.goal)) errors.goal = 'Choisis ce que tu recherches.'
+  if (values.situation && !PROFILE_SITUATIONS.includes(values.situation)) errors.situation = 'Choisis une situation de la liste.'
+  if (!PROFILE_VISIBILITY.some((item) => item.id === values.visibility)) errors.visibility = 'Choisis qui peut voir ton profil.'
 
   return Object.keys(errors).length > 0 ? { profile: null, errors } : { profile: values, errors }
+}
+
+/**
+ * What other people would see, following the visibility settings.
+ * Returns null when the profile is private. Never contains contact details.
+ */
+export function publicProfileView(profile, viewer = 'public') {
+  if (!profile || profile.visibility === 'prive') return null
+  if (profile.visibility === 'membres' && viewer !== 'membre') return null
+  return {
+    displayName: profile.displayName,
+    location: profile.showCity ? `${profile.city}, ${profile.province}` : profile.province,
+    institution: profile.showInstitution && profile.institution ? profile.institution : '',
+    study: profile.study,
+    situation: profile.situation ?? '',
+    goal: profile.goal,
+    bio: profile.bio ?? '',
+    skills: profile.skills ?? '',
+  }
+}
+
+/** Share of optional information filled, to suggest (not require) completing the profile. */
+export function profileCompleteness(profile) {
+  if (!profile) return 0
+  const optional = ['institution', 'bio', 'situation', 'skills']
+  const filled = optional.filter((key) => typeof profile[key] === 'string' && profile[key].trim() !== '').length
+  return Math.round(((5 + filled) / (5 + optional.length)) * 100)
 }

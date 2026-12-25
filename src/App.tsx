@@ -3,13 +3,16 @@ import { filterStudentProfiles } from './studentDirectory.js'
 import { filterOpportunityListings } from './opportunityDirectory.js'
 import { OPPORTUNITY_CATEGORIES } from './opportunityTaxonomy.js'
 import { filterUniversityDirectory } from './universityDirectory.js'
-import { appendDemoMessage, prepareDemoMessage, toggleFavoriteIds, MAX_DEMO_MESSAGE_LENGTH } from './localInteractions.js'
+import { appendDemoMessage, prepareDemoMessage, MAX_DEMO_MESSAGE_LENGTH } from './localInteractions.js'
+import { favoriteIds, isFavorite, toggleFavorite, type FavoriteRecord } from './favorites.js'
+import { recordActivity, type ActivityEntry } from './activity.js'
+import { DashboardPage, NotificationsPage, formatTime } from './pages/PersonalPages'
 import { opportunityHash } from './opportunityNavigation.js'
 import { DEFAULT_PAGE, canonicalPage, pageHash, resolveHash } from './pageRoutes.js'
 import { maskPhoneNumbers } from './privacy.js'
 import { typesForPage } from './publicationTypes.js'
-import { PROFILE_GOALS, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
-import { addNotification, countUnread, markAllNotificationsRead, type AppNotification } from './notifications.js'
+import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
+import { addNotification, countUnread, markAllNotificationsRead, removeNotification, setNotificationRead, type AppNotification, type NotificationType } from './notifications.js'
 import { opportunities, demoUniversities, demoStudents, demoMessages, provinces, type Conversation, type DemoStudent, type DemoUniversity } from './data/demoContent'
 import { DemoNotice, EmptyState, ErrorBoundary, PageIntro } from './components/ui'
 import { OpportunityCards, OpportunityDetail } from './components/OpportunityCards'
@@ -23,7 +26,7 @@ import { validatePublication, type PublicationValue } from './publicationForm.js
 import { todayIso } from './publicationStatus.js'
 import {
   ArrowRight, Bookmark, Building2, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Handshake, Home, House, MapPin, Menu, MessageCircle,
-  Search, X, Plus, Send, UserRound, LogIn, ShieldCheck, LockKeyhole, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail,
+  LayoutDashboard, Search, X, Plus, Send, UserRound, LogIn, ShieldCheck, LockKeyhole, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail,
 } from 'lucide-react'
 
 const opportunityIds = opportunities.map((item) => item.id)
@@ -35,7 +38,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { label: 'Emplois et stages', icon: BriefcaseBusiness }, { label: 'Universités et formations', icon: GraduationCap }, { label: 'Bourses', icon: Award },
     { label: 'Services et ventes', icon: Store }, { label: 'Locations', icon: Home }, { label: 'Partenariats et projets', icon: Handshake }, { label: 'Événements', icon: CalendarDays },
   ] },
-  { title: 'MON ESPACE', items: [{ label: 'Messages', icon: MessageCircle }, { label: 'Mes annonces', icon: PenLine }, { label: 'Favoris', icon: Bookmark }, { label: 'Mon profil', icon: UserRound }] },
+  { title: 'MON ESPACE', items: [{ label: 'Tableau de bord', icon: LayoutDashboard }, { label: 'Messages', icon: MessageCircle }, { label: 'Mes annonces', icon: PenLine }, { label: 'Favoris', icon: Bookmark }, { label: 'Mon profil', icon: UserRound }] },
   { title: 'AIDE', items: [{ label: 'Aide et FAQ', icon: CircleHelp }, { label: 'Contact', icon: Mail }] },
 ]
 
@@ -53,7 +56,8 @@ function App() {
   const [activeNav, setActiveNav] = useState(DEFAULT_PAGE)
   const [missingOpportunity, setMissingOpportunity] = useState(false)
   const [toast, setToast] = useState('')
-  const [notifications, setNotifications] = useState<AppNotification[]>(() => addNotification([], { text: 'Bienvenue sur NEXORA ! Tes notifications de démonstration apparaîtront ici.', page: null }))
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => addNotification(addNotification([], { text: 'Bienvenue sur NEXORA ! Tes notifications de démonstration apparaîtront ici.', page: 'Tableau de bord', type: 'systeme' }), { text: 'Rappel de sécurité : une vraie offre ne demande jamais de payer pour postuler. Ne partage pas ton numéro, échange par la messagerie NEXORA.', page: 'Aide et FAQ', type: 'alerte' }))
+  const [activity, setActivity] = useState<ActivityEntry[]>([])
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profile, setProfile] = useState<SimpleProfile | null>(null)
   const [profileEditing, setProfileEditing] = useState(false)
@@ -61,7 +65,8 @@ function App() {
   const [phoneWarning, setPhoneWarning] = useState('')
   const [studentConversations, setStudentConversations] = useState<Conversation[]>([])
   const [filtersByPage, setFiltersByPage] = useState<Record<string, ListingFilters>>({})
-  const [saved, setSaved] = useState<number[]>([])
+  const [favorites, setFavorites] = useState<FavoriteRecord[]>([])
+  const saved = useMemo(() => favoriteIds(favorites), [favorites])
   const [selectedOpportunityId, setSelectedOpportunityId] = useState<number | null>(null)
   const [savedFeedback, setSavedFeedback] = useState('')
   const [showPublish, setShowPublish] = useState(false)
@@ -188,15 +193,16 @@ function App() {
     return Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b, 'fr'))
   }, [visibleUniversities])
 
-  const notify = (text: string, page: string | null = null) => setNotifications((current) => addNotification(current, { text, page }))
+  const notify = (text: string, page: string | null = null, type: NotificationType = 'systeme') => setNotifications((current) => addNotification(current, { text, page, type }))
+  const logActivity = (text: string, page: string | null = null) => setActivity((current) => recordActivity(current, text, page))
   const toggleSaved = (id: number) => {
-    const alreadySaved = saved.includes(id)
-    setSaved((current) => toggleFavoriteIds(current, id))
+    const alreadySaved = isFavorite(favorites, id)
+    setFavorites((current) => toggleFavorite(current, id))
     const opportunity = opportunities.find((item) => item.id === id)
     const feedback = alreadySaved ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.` : `« ${opportunity?.title ?? 'Cette annonce'} » a été ajoutée à tes favoris.`
     setSavedFeedback(feedback)
     setToast(feedback)
-    if (!alreadySaved) notify(`Favori ajouté : ${opportunity?.title ?? 'une annonce'}.`, 'Favoris')
+    logActivity(alreadySaved ? `Favori retiré : ${opportunity?.title ?? 'une annonce'}` : `Favori ajouté : ${opportunity?.title ?? 'une annonce'}`, 'Favoris')
   }
   const baseUrl = () => `${window.location.pathname}${window.location.search}`
   const openOpportunity = (id: number) => {
@@ -245,7 +251,7 @@ function App() {
     setSentMessages((current) => appendDemoMessage(current, currentConversation.id, text))
     setMessageText('')
     setPhoneWarning(masked ? 'Numéro masqué : NEXORA n’affiche jamais les numéros de téléphone dans la messagerie.' : '')
-    notify(`Message ajouté à la conversation « ${currentConversation.name} ».`, 'Messages')
+    logActivity(`Message écrit dans « ${currentConversation.name} »`, 'Messages')
   }
   const saveProfile = (form: HTMLFormElement) => {
     const data = Object.fromEntries(new FormData(form).entries())
@@ -260,10 +266,11 @@ function App() {
     setProfile(validProfile)
     setProfileEditing(false)
     setToast(isUpdate ? 'Ton profil a été mis à jour dans cet aperçu.' : 'Ton profil simple a été créé dans cet aperçu.')
-    notify(isUpdate ? 'Profil mis à jour.' : `Profil créé : bienvenue ${validProfile.displayName} !`, 'Mon profil')
+    notify(isUpdate ? 'Profil mis à jour dans cette session.' : `Profil créé : bienvenue ${validProfile.displayName} !`, 'Mon profil', 'systeme')
+    logActivity(isUpdate ? 'Profil modifié' : 'Profil créé', 'Mon profil')
   }
   const openNotification = (item: AppNotification) => {
-    setNotifications((current) => current.map((entry) => (entry.id === item.id ? { ...entry, read: true } : entry)))
+    setNotifications((current) => setNotificationRead(current, item.id, true))
     setNotificationsOpen(false)
     if (item.page) goTo(item.page)
   }
@@ -280,7 +287,9 @@ function App() {
     setShowPublish(false)
     setEditingPublicationId(null)
     setToast(submit ? 'Annonce soumise (démo) : elle est « En attente ». Aucune vérification réelle n’a lieu et rien n’est publié.' : 'Brouillon enregistré dans cette session. Il disparaîtra au rechargement de la page.')
-    notify(submit ? `Statut : « ${value.title} » est en attente de vérification (démo).` : `Brouillon « ${value.title} » enregistré dans cette session.`, 'Mes annonces')
+    if (submit) notify(`Statut : « ${value.title} » est en attente de vérification (démo).`, 'Mes annonces', 'statut')
+    else notify(`Publication : brouillon « ${value.title} » enregistré dans cette session.`, 'Mes annonces', 'publication')
+    logActivity(`${editingPublicationId !== null ? 'Annonce modifiée' : 'Annonce créée'}${submit ? ' et soumise' : ' (brouillon)'} : ${value.title}`, 'Mes annonces')
     goTo('Mes annonces')
   }
   const submitPublication = (id: number) => {
@@ -293,7 +302,8 @@ function App() {
     }
     setPublications((current) => changeLocalPublicationStatus(current, id, 'en_attente'))
     setToast('Annonce soumise (démo) : elle reste « En attente », aucune vérification réelle n’a lieu.')
-    notify(`Statut : « ${item.value.title} » est en attente de vérification (démo).`, 'Mes annonces')
+    notify(`Statut : « ${item.value.title} » est en attente de vérification (démo).`, 'Mes annonces', 'statut')
+    logActivity(`Annonce soumise : ${item.value.title}`, 'Mes annonces')
   }
   const selectedOpportunity = opportunities.find((item) => item.id === selectedOpportunityId)
   const cardProps = { saved, onOpen: openOpportunity, onToggleSaved: toggleSaved }
@@ -369,14 +379,18 @@ function App() {
         <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
       </PageIntro>
     )
-    if (activeNav === 'Mes annonces') return <MyPublicationsPage publications={publications} onCreate={openPublish} onEdit={(id) => { setEditingPublicationId(id); setShowPublish(true) }} onSubmit={submitPublication} onWithdraw={(id) => { setPublications((current) => changeLocalPublicationStatus(current, id, 'brouillon')); setToast('Soumission retirée : l’annonce est redevenue un brouillon modifiable.') }} onDelete={(id) => { setPublications((current) => deleteLocalPublication(current, id)); setToast('Annonce supprimée de cette session.') }} onBrowse={goTo} />
-    if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description={`${saved.length} annonce${saved.length > 1 ? 's' : ''} enregistrée${saved.length > 1 ? 's' : ''} dans cet aperçu.`} icon={<Bookmark size={22} />}><OpportunityCards items={opportunities.filter((item) => saved.includes(item.id))} {...cardProps} emptyTitle="Tu n’as pas encore de favoris" emptyDescription="Parcours les annonces et utilise le symbole marque-page pour enregistrer celles que tu souhaites retrouver ici." emptyAction={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Découvrir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} /><DemoNotice text="Aperçu de démonstration : tes favoris sont conservés temporairement dans cette page et disparaîtront au rechargement. Aucun compte ni stockage permanent n’est actif." /></PageIntro>
+    if (activeNav === 'Mes annonces') return <MyPublicationsPage publications={publications} onCreate={openPublish} onEdit={(id) => { setEditingPublicationId(id); setShowPublish(true) }} onSubmit={submitPublication} onWithdraw={(id) => { const title = publications.find((p) => p.id === id)?.value.title ?? ''; setPublications((current) => changeLocalPublicationStatus(current, id, 'brouillon')); setToast('Soumission retirée : l’annonce est redevenue un brouillon modifiable.'); notify(`Statut : « ${title} » est redevenue un brouillon.`, 'Mes annonces', 'statut'); logActivity(`Soumission retirée : ${title}`, 'Mes annonces') }} onDelete={(id) => { const title = publications.find((p) => p.id === id)?.value.title ?? ''; setPublications((current) => deleteLocalPublication(current, id)); setToast('Annonce supprimée de cette session.'); logActivity(`Annonce supprimée : ${title}`, 'Mes annonces') }} onBrowse={goTo} />
+    if (activeNav === 'Tableau de bord') return <DashboardPage profile={profile} publications={publications} favorites={saved.map((id) => opportunities.find((item) => item.id === id)).filter((item): item is (typeof opportunities)[number] => Boolean(item))} notifications={notifications} activity={activity} goTo={goTo} onOpen={openOpportunity} onPublish={openPublish} onOpenNotification={openNotification} onToggleRead={(id, read) => setNotifications((current) => setNotificationRead(current, id, read))} />
+    if (activeNav === 'Notifications') return <NotificationsPage notifications={notifications} onOpen={openNotification} onToggleRead={(id, read) => setNotifications((current) => setNotificationRead(current, id, read))} onMarkAll={() => setNotifications(markAllNotificationsRead)} onRemove={(id) => setNotifications((current) => removeNotification(current, id))} />
+    if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description={`${saved.length} annonce${saved.length > 1 ? 's' : ''} enregistrée${saved.length > 1 ? 's' : ''} dans cet aperçu.`} icon={<Bookmark size={22} />}>{saved.length > 0 && <div className="favorites-toolbar"><span className="results-count">Du plus récent au plus ancien · dernier ajout {formatTime(favorites.reduce((a, b) => (a.savedAt > b.savedAt ? a : b)).savedAt)}</span><button type="button" className="advanced-filter" onClick={() => { setFavorites([]); setToast('Tous les favoris ont été retirés.'); logActivity('Tous les favoris retirés', 'Favoris') }}>Tout retirer</button></div>}<OpportunityCards items={saved.map((id) => opportunities.find((item) => item.id === id)).filter((item): item is (typeof opportunities)[number] => Boolean(item))} {...cardProps} emptyTitle="Tu n’as pas encore de favoris" emptyDescription="Parcours les annonces et utilise le symbole marque-page pour enregistrer celles que tu souhaites retrouver ici." emptyAction={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Découvrir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} /><DemoNotice text="Aperçu de démonstration : tes favoris sont conservés temporairement dans cette page et disparaîtront au rechargement. Aucun compte ni stockage permanent n’est actif." /></PageIntro>
     if (activeNav === 'Mon profil') return (
       <PageIntro eyebrow="TON ESPACE PERSONNEL" title="Mon profil" description="Un profil simple pour présenter ton parcours et recevoir des opportunités pertinentes." icon={<UserRound size={22} />}>
         {profile && !profileEditing ? (
-          <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large" aria-hidden="true">{profile.displayName.charAt(0).toLocaleUpperCase('fr')}</div></div><div className="profile-details"><div><h3>{profile.displayName}</h3><p>Ton profil simple, visible uniquement dans cet aperçu.</p></div><div className="profile-fields"><div><span>Ville et province</span><strong>{profile.city}, {profile.province}</strong></div><div><span>Université ou établissement</span><strong>{profile.institution || 'Non renseigné'}</strong></div><div><span>Domaine ou filière</span><strong>{profile.study}</strong></div><div><span>Ce que tu recherches</span><strong>{profile.goal}</strong></div></div><p className="profile-simple-note">Aucun CV, aucun document et aucun numéro de téléphone ne sont demandés ni affichés.</p><button type="button" className="search-submit" onClick={() => { setProfileErrors({}); setProfileEditing(true) }}><PenLine size={16} aria-hidden="true" /> Modifier mon profil</button></div></div>
+          <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large" aria-hidden="true">{profile.displayName.charAt(0).toLocaleUpperCase('fr')}</div></div><div className="profile-details"><div><h3>{profile.displayName}</h3><p>Ton profil simple, visible uniquement dans cet aperçu.</p></div><div className="profile-fields"><div><span>Ville et province</span><strong>{profile.city}, {profile.province}</strong></div><div><span>Université ou établissement</span><strong>{profile.institution || 'Non renseigné'}</strong></div><div><span>Domaine ou filière</span><strong>{profile.study}</strong></div><div><span>Ce que tu recherches</span><strong>{profile.goal}</strong></div><div><span>Situation actuelle</span><strong>{profile.situation || 'Non renseignée'}</strong></div><div><span>Compétences ou centres d’intérêt</span><strong>{profile.skills || 'Non renseignés'}</strong></div><div><span>Visibilité</span><strong>{PROFILE_VISIBILITY.find((v) => v.id === profile.visibility)?.label}</strong></div></div>{profile.bio && <div className="profile-fields"><div><span>Présentation</span><strong className="profile-bio">{profile.bio}</strong></div></div>}
+            {(() => { const view = publicProfileView(profile, profile.visibility === 'membres' ? 'membre' : 'public'); return <div className="profile-public-preview" aria-label="Aperçu public du profil"><h4>Ce que les autres verraient</h4>{view ? <><p><strong>{view.displayName}</strong> · {view.location}</p>{view.institution && <p>{view.institution}</p>}<p>{[view.situation, view.study].filter(Boolean).join(' · ')} — recherche : {view.goal}</p>{view.bio && <p className="profile-bio">{view.bio}</p>}{view.skills && <p>{view.skills}</p>}{profile.visibility === 'membres' && <p>Visible seulement par les membres connectés.</p>}</> : <p>Profil privé : personne d’autre ne le voit.</p>}<p>Ton e-mail et ton numéro ne sont jamais affichés.</p></div> })()}
+            <p className="profile-simple-note">Aucun CV, aucun document et aucun numéro de téléphone ne sont demandés ni affichés.</p><button type="button" className="search-submit" onClick={() => { setProfileErrors({}); setProfileEditing(true) }}><PenLine size={16} aria-hidden="true" /> Modifier mon profil</button></div></div>
         ) : (
-          <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large" aria-hidden="true">{profile ? profile.displayName.charAt(0).toLocaleUpperCase('fr') : '?'}</div></div><div className="profile-details"><div><h3>{profile ? 'Modifier mon profil' : 'Créer mon profil simple'}</h3><p>Cinq informations suffisent. Aucun CV ni document à téléverser.</p></div>
+          <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large" aria-hidden="true">{profile ? profile.displayName.charAt(0).toLocaleUpperCase('fr') : '?'}</div></div><div className="profile-details"><div><h3>{profile ? 'Modifier mon profil' : 'Créer mon profil simple'}</h3><p>Cinq informations obligatoires suffisent ; le reste est facultatif. Aucun CV ni document à téléverser.</p></div>
             <form className="publish-form profile-form" noValidate onSubmit={(e) => { e.preventDefault(); saveProfile(e.currentTarget) }}>
               <label htmlFor="profile-name">Nom affiché<input id="profile-name" name="displayName" defaultValue={profile?.displayName} maxLength={40} autoComplete="nickname" aria-invalid={Boolean(profileErrors.displayName)} aria-describedby={profileErrors.displayName ? 'profile-name-error' : undefined} placeholder="Ex. Amina K." /></label>{profileErrors.displayName && <span id="profile-name-error" className="field-error">{profileErrors.displayName}</span>}
               <label htmlFor="profile-province">Province<select id="profile-province" name="province" defaultValue={profile?.province ?? ''} aria-invalid={Boolean(profileErrors.province)} aria-describedby={profileErrors.province ? 'profile-province-error' : undefined}><option value="">Choisir une province</option>{provinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></label>{profileErrors.province && <span id="profile-province-error" className="field-error">{profileErrors.province}</span>}
@@ -384,6 +398,13 @@ function App() {
               <label htmlFor="profile-institution">Université ou établissement (facultatif)<input id="profile-institution" name="institution" defaultValue={profile?.institution} maxLength={80} aria-invalid={Boolean(profileErrors.institution)} aria-describedby={profileErrors.institution ? 'profile-institution-error' : undefined} placeholder="Ex. Université Démo de Kinshasa" /></label>{profileErrors.institution && <span id="profile-institution-error" className="field-error">{profileErrors.institution}</span>}
               <label htmlFor="profile-study">Domaine ou filière<input id="profile-study" name="study" defaultValue={profile?.study} maxLength={60} aria-invalid={Boolean(profileErrors.study)} aria-describedby={profileErrors.study ? 'profile-study-error' : undefined} placeholder="Ex. Informatique" /></label>{profileErrors.study && <span id="profile-study-error" className="field-error">{profileErrors.study}</span>}
               <label htmlFor="profile-goal">Ce que tu recherches<select id="profile-goal" name="goal" defaultValue={profile?.goal ?? ''} aria-invalid={Boolean(profileErrors.goal)} aria-describedby={profileErrors.goal ? 'profile-goal-error' : undefined}><option value="">Choisir</option>{PROFILE_GOALS.map((goal) => <option key={goal} value={goal}>{goal}</option>)}</select></label>{profileErrors.goal && <span id="profile-goal-error" className="field-error">{profileErrors.goal}</span>}
+              <label htmlFor="profile-situation">Situation actuelle (facultatif)<select id="profile-situation" name="situation" defaultValue={profile?.situation ?? ''} aria-invalid={Boolean(profileErrors.situation)}><option value="">Ne pas préciser</option>{PROFILE_SITUATIONS.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>{profileErrors.situation && <span className="field-error">{profileErrors.situation}</span>}
+              <label htmlFor="profile-skills">Compétences ou centres d’intérêt (facultatif)<input id="profile-skills" name="skills" defaultValue={profile?.skills} maxLength={120} aria-invalid={Boolean(profileErrors.skills)} aria-describedby={profileErrors.skills ? 'profile-skills-error' : undefined} placeholder="Ex. Excel, rédaction, anglais" /></label>{profileErrors.skills && <span id="profile-skills-error" className="field-error">{profileErrors.skills}</span>}
+              <label htmlFor="profile-bio">Présentation courte (facultatif)<textarea id="profile-bio" name="bio" defaultValue={profile?.bio} maxLength={280} rows={3} aria-invalid={Boolean(profileErrors.bio)} aria-describedby={profileErrors.bio ? 'profile-bio-error' : undefined} placeholder="Quelques mots sur toi et ce que tu cherches (280 caractères max.)" /></label>{profileErrors.bio && <span id="profile-bio-error" className="field-error">{profileErrors.bio}</span>}
+              <fieldset className="visibility-options"><legend>Qui peut voir mon profil ?</legend>{PROFILE_VISIBILITY.map((item) => <label key={item.id}><input type="radio" name="visibility" value={item.id} defaultChecked={(profile?.visibility ?? 'prive') === item.id} /><span>{item.label}<small>{item.description}</small></span></label>)}
+                <label><input type="checkbox" name="showCity" defaultChecked={profile?.showCity ?? false} /><span>Afficher ma ville<small>Sinon, seule la province est visible.</small></span></label>
+                <label><input type="checkbox" name="showInstitution" defaultChecked={profile?.showInstitution ?? false} /><span>Afficher mon établissement</span></label>
+              </fieldset>{profileErrors.visibility && <span className="field-error">{profileErrors.visibility}</span>}
               <p className="publish-form-hint">N’indique pas de numéro de téléphone : il serait refusé. <button type="button" className="inline-link" onClick={() => openAccount('register')}>Créer mon compte (démo)</button></p>
               <div className="profile-form-actions"><button className="search-submit modal-ok" type="submit">{profile ? 'Enregistrer dans l’aperçu' : 'Créer mon profil'} <ArrowRight size={16} aria-hidden="true" /></button>{profile && <button type="button" className="advanced-filter" onClick={() => { setProfileErrors({}); setProfileEditing(false) }}>Annuler</button>}</div>
             </form>
@@ -418,7 +439,7 @@ function App() {
           <button type="button" className="mobile-menu-btn icon-btn" aria-label={mobileMenu ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={mobileMenu} aria-controls="main-navigation" onClick={() => setMobileMenu((open) => !open)}><Menu size={21} aria-hidden="true" /></button>
           <div className="breadcrumb"><span className="breadcrumb-root">NEXORA</span> <span aria-hidden="true">/</span> <strong>{pageLabel}</strong></div>
           <div className="top-actions">
-            <div className="notifications-wrapper"><button type="button" className="icon-btn notification-btn" aria-label={unreadCount > 0 ? `Notifications : ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Notifications'} aria-expanded={notificationsOpen} aria-controls="notifications-panel" onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} aria-hidden="true" />{unreadCount > 0 && <span className="notification-count" aria-hidden="true">{unreadCount}</span>}</button>{notificationsOpen && <div id="notifications-panel" className="notifications-panel" role="region" aria-label="Notifications"><div className="notifications-head"><strong>Notifications</strong><button type="button" onClick={() => setNotifications(markAllNotificationsRead)} disabled={unreadCount === 0}><CheckCheck size={14} aria-hidden="true" /> Tout marquer comme lu</button></div>{notifications.length === 0 ? <p className="notifications-empty">Aucune notification pour le moment.</p> : <ul>{notifications.map((item) => <li key={item.id}><button type="button" className={item.read ? 'is-read' : ''} onClick={() => openNotification(item)}>{!item.read && <span className="unread-dot" aria-label="Non lue" />}<span>{item.text}</span></button></li>)}</ul>}<p className="notifications-note">Notifications locales de démonstration, sans envoi par SMS ni e-mail.</p></div>}</div>
+            <div className="notifications-wrapper"><button type="button" className="icon-btn notification-btn" aria-label={unreadCount > 0 ? `Notifications : ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Notifications'} aria-expanded={notificationsOpen} aria-controls="notifications-panel" onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} aria-hidden="true" />{unreadCount > 0 && <span className="notification-count" aria-hidden="true">{unreadCount}</span>}</button>{notificationsOpen && <div id="notifications-panel" className="notifications-panel" role="region" aria-label="Notifications"><div className="notifications-head"><strong>Notifications</strong><button type="button" onClick={() => setNotifications(markAllNotificationsRead)} disabled={unreadCount === 0}><CheckCheck size={14} aria-hidden="true" /> Tout marquer comme lu</button></div>{notifications.length === 0 ? <p className="notifications-empty">Aucune notification pour le moment.</p> : <ul>{notifications.map((item) => <li key={item.id}><button type="button" className={item.read ? 'is-read' : ''} onClick={() => openNotification(item)}>{!item.read && <span className="unread-dot" aria-label="Non lue" />}<span>{item.text}</span></button></li>)}</ul>}<div className="notifications-foot"><p className="notifications-note">Démonstration : aucun envoi par SMS ni e-mail.</p><button type="button" className="inline-link" onClick={() => goTo('Notifications')}>Tout voir</button></div></div>}</div>
             <button type="button" className="icon-btn help-top-btn" aria-label="Ouvrir l’aide et la FAQ" onClick={() => goTo('Aide et FAQ')}><CircleHelp size={19} aria-hidden="true" /></button>
             <button type="button" className="account-button" onClick={() => openAccount('login')} aria-label="Connexion"><LogIn size={15} aria-hidden="true" /><span>Connexion</span></button>
           </div>
@@ -436,7 +457,7 @@ function App() {
       <nav className="bottom-nav" aria-label="Navigation rapide">
         {[{ label: 'Accueil', icon: House }, { label: 'Découvrir', icon: Compass }].map(({ label, icon: Icon }) => <button type="button" key={label} className={activeNav === label && !selectedOpportunity ? 'active' : ''} aria-current={activeNav === label && !selectedOpportunity ? 'page' : undefined} onClick={() => goTo(label)}><Icon size={20} aria-hidden="true" /><span>{label}</span></button>)}
         <button type="button" className="bottom-publish" onClick={openPublish}><Plus size={22} aria-hidden="true" /><span>Publier</span></button>
-        {[{ label: 'Messages', icon: MessageCircle }, { label: 'Mon profil', icon: UserRound }].map(({ label, icon: Icon }) => <button type="button" key={label} className={activeNav === label && !selectedOpportunity ? 'active' : ''} aria-current={activeNav === label && !selectedOpportunity ? 'page' : undefined} onClick={() => goTo(label)}><Icon size={20} aria-hidden="true" /><span>{label === 'Mon profil' ? 'Profil' : label}</span></button>)}
+        {[{ label: 'Messages', icon: MessageCircle }, { label: 'Tableau de bord', icon: UserRound }].map(({ label, icon: Icon }) => { const active = !selectedOpportunity && (activeNav === label || (label === 'Tableau de bord' && ['Mon profil', 'Mes annonces', 'Favoris', 'Notifications'].includes(activeNav))); return <button type="button" key={label} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => goTo(label)}><Icon size={20} aria-hidden="true" /><span>{label === 'Tableau de bord' ? 'Mon espace' : label}</span></button> })}
       </nav>
       {showPublish && <PublishDialog key={editingPublicationId ?? 'new'} initial={editingPublication?.value ?? null} editing={editingPublication !== null} onClose={() => { setShowPublish(false); setEditingPublicationId(null) }} onSaveDraft={(value) => savePublication(value, false)} onSubmit={(value) => savePublication(value, true)} />}
       {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="account-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol" aria-hidden="true"><LockKeyhole size={22} /></div><h2 id="account-modal-title">{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace.' : 'Crée ton accès avec seulement ton e-mail et un mot de passe. Tu pourras compléter ton profil plus tard, si tu le souhaites.'}</p><form className="account-form" aria-describedby="account-form-disclaimer" onSubmit={(e) => { e.preventDefault(); setAccountFeedback('Démonstration uniquement : aucune connexion ni inscription n’a été effectuée.') }}><label>Adresse e-mail<input type="email" name="email" autoComplete="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" name="password" autoComplete={accountMode === 'login' ? 'current-password' : 'new-password'} required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <p className="form-hint">C’est tout pour commencer. La ville, la province, la filière et ton objectif pourront être ajoutés après la création du compte. Aucun CV ni document n’est demandé.</p>}<button className="search-submit modal-ok" type="submit">Tester le formulaire (démo) <ArrowRight size={16} aria-hidden="true" /></button>{accountFeedback && <p className="form-feedback" role="status">{accountFeedback}</p>}</form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button type="button" onClick={() => { setAccountMode(accountMode === 'login' ? 'register' : 'login'); setAccountFeedback('') }}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p id="account-form-disclaimer" className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}

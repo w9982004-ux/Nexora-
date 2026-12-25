@@ -30,3 +30,22 @@ test('limite le nombre de notifications conservées', () => {
   assert.equal(list.length, MAX_NOTIFICATIONS)
   assert.equal(list[0].text, `n${MAX_NOTIFICATIONS + 4}`)
 })
+
+import { NOTIFICATION_TYPES, filterNotifications, removeNotification, setNotificationRead } from '../src/notifications.js'
+
+test('types de notification et type par défaut', () => {
+  assert.deepEqual(NOTIFICATION_TYPES.map((t) => t.id), ['reponse', 'message', 'publication', 'statut', 'alerte', 'systeme'])
+  const list = addNotification(addNotification([], { text: 'a', type: 'alerte' }), { text: 'b', type: 'inconnu' })
+  assert.deepEqual(list.map((n) => n.type), ['systeme', 'alerte'])
+})
+
+test('lu / non lu individuellement, filtres et suppression', () => {
+  let list = addNotification(addNotification([], { text: 'a', type: 'message' }), { text: 'b', type: 'statut' })
+  list = setNotificationRead(list, 1)
+  assert.equal(countUnread(list), 1)
+  assert.deepEqual(filterNotifications(list, { unreadOnly: true }).map((n) => n.id), [2])
+  assert.deepEqual(filterNotifications(list, { type: 'message' }).map((n) => n.id), [1])
+  list = setNotificationRead(list, 1, false)
+  assert.equal(countUnread(list), 2)
+  assert.deepEqual(removeNotification(list, 2).map((n) => n.id), [1])
+})

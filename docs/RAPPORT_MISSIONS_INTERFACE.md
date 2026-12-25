@@ -72,3 +72,35 @@ Branche : `build/nexora-foundation`. Aucun backend ni service externe n’a ét�
 - Aucune modération réelle : une annonce soumise reste « En attente » ; « Publié » et « Refusé » dépendront du backend.
 - Les villes listées sont un point de départ (chefs-lieux et villes principales) ; la saisie libre d’une autre localité reste possible dans le formulaire.
 - Aucune modification de base de données ni de politique SQL.
+
+## Mission 3 — Profils, favoris, notifications et tableau de bord
+
+### Profils (`src/simpleProfile.js`, page « Mon profil »)
+
+- Obligatoires (5) : nom affiché, province, ville, filière, ce que tu recherches.
+- Facultatifs : établissement, situation actuelle (liste simple), compétences ou centres d’intérêt (120 caractères), présentation courte (280 caractères).
+- Visibilité : Public, Membres connectés ou Privé (par défaut). Ville et établissement masqués par défaut.
+- Aperçu « Ce que les autres verraient » (`publicProfileView`) : aucune coordonnée, jamais d’e-mail ni de numéro. Les numéros sont refusés dans tous les champs.
+- Pas de CV, pas de document, pas d’expérience détaillée.
+
+### Favoris (`src/favorites.js`)
+
+- Enregistrements `{ opportunityId, savedAt }`, prêts pour une future table (utilisateur, annonce, date, couple unique).
+- Ajout sans doublon, retrait, « Tout retirer », tri du plus récent, état vide.
+
+### Notifications (`src/notifications.js`, page `#notifications`)
+
+- Types : Réponses, Messages, Publications, Changements de statut, Alertes importantes, Informations.
+- Lu / non lu pour chaque notification, « Tout marquer comme lu », filtre par type, filtre « non lues seulement », suppression, badge synchronisé.
+- Créées par les actions de la session (profil, brouillon, soumission, retrait). Une alerte de sécurité générale est présente au démarrage. Les réponses et messages reçus dépendront de la messagerie réelle.
+
+### Tableau de bord (`src/pages/PersonalPages.tsx`, page `#tableau-de-bord`)
+
+- Compteurs (annonces, favoris, non lues), accès rapides, profil et taux de remplissage indicatif, annonces par statut, favoris, notifications, activités récentes (`src/activity.js`).
+- Sur Android, l’onglet du bas « Mon espace » ouvre le tableau de bord et reste actif sur Profil, Mes annonces, Favoris et Notifications.
+
+### Limites
+
+- Rien n’est sauvegardé : tout disparaît au rechargement, et chaque page le dit.
+- Pas de notifications push, SMS ni e-mail.
+- « Membres connectés » n’a d’effet réel qu’avec de vrais comptes.
