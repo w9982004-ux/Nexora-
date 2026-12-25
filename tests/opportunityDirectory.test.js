@@ -71,7 +71,7 @@ test('search ignores accents in French words and locations', () => {
 })
 
 test('search covers explicit province and city fields', () => {
-  assert.deepEqual(filterOpportunityListings(listings, { query: 'nord-kivu' }).map((item) => item.id), [])
   const withProvince = [{ ...listings[0], province: 'Nord-Kivu', city: 'Goma' }]
+  assert.deepEqual(filterOpportunityListings(withProvince, { query: 'nord-kivu' }).map((item) => item.id), [1])
   assert.deepEqual(filterOpportunityListings(withProvince, { query: 'goma' }).map((item) => item.id), [1])
 })
