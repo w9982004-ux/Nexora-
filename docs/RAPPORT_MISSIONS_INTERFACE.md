@@ -47,3 +47,28 @@ Branche : `build/nexora-foundation`. Aucun backend ni service externe n’a ét�
 - Les annonces, établissements et profils restent fictifs ; les villes proposées sont celles des exemples.
 - Contact, connexion, publication, favoris et profil restent des démonstrations locales.
 - Les conditions et la politique de confidentialité doivent être complétées et validées juridiquement.
+
+## Mission 2 — Publications, catégories et recherche
+
+### Publications
+
+- 11 types d’annonce, chacun avec ses propres champs (`src/publicationTypes.js`) : Emploi (type de contrat, rémunération, horaires), Stage (domaine, durée, indemnité), Bourse (niveau, couverture, éligibilité, échéance obligatoire), Formation (durée, format, coût), Opportunité universitaire (nature, niveau, établissement obligatoire), Service (type, zone, tarif), Vente (type de produit, prix, état), Location (bien, loyer, durée minimale), Partenariat (type, apport), Projet et collaboration (type, compétences, engagement), Événement (type, date, lieu, participation).
+- Champs communs : je propose / je recherche, titre, description, organisation ou auteur, province, ville, établissement facultatif, échéance, conditions et informations complémentaires. La date de publication est fixée au moment de la publication (côté serveur, plus tard).
+- Pièces jointes : non prévues, le formulaire l’indique.
+- Validation (`src/publicationForm.js`) : mode brouillon (titre seul) ou soumission (tous les champs obligatoires), listes fermées, dates passées refusées, échéance avant la date d’un événement, numéros de téléphone refusés dans tous les textes.
+- Statuts (`src/publicationStatus.js`) : Brouillon, En attente, Publié, Refusé, Expiré, avec transitions contrôlées. Une annonce publiée dont l’échéance est passée devient « Expiré ».
+- Page « Mes annonces » (`#mes-annonces`) : créer, modifier, soumettre, retirer la soumission, prévisualiser, supprimer (avec confirmation). Les annonces restent dans la session (`src/localPublications.js`) ; rien n’est envoyé.
+- Fiche détaillée : statut, échéance passée signalée, informations complémentaires, sections vides masquées.
+
+### Recherche et découverte
+
+- Mots-clés sans accents, plusieurs mots dans n’importe quel ordre, y compris dans les champs propres (prix, lieu…).
+- Filtres combinables : province (26), ville (chef-lieu et villes principales de la province, `src/drcGeography.js`), catégorie, type d’opportunité, université ou établissement, affichage des annonces expirées.
+- Réinitialisation avec nombre de filtres actifs, état sans résultat avec bouton de réinitialisation, lien « n expirées masquées ».
+- Recherche d’établissements et de profils étudiants désormais insensible aux accents.
+
+### Limites
+
+- Aucune modération réelle : une annonce soumise reste « En attente » ; « Publié » et « Refusé » dépendront du backend.
+- Les villes listées sont un point de départ (chefs-lieux et villes principales) ; la saisie libre d’une autre localité reste possible dans le formulaire.
+- Aucune modification de base de données ni de politique SQL.

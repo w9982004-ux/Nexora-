@@ -31,3 +31,9 @@ test('returns no results for conflicting location filters', () => {
 test('preserves original university records', () => {
   assert.equal(filterUniversityDirectory(universities, { query: 'académie' })[0], universities[2])
 })
+
+test('la recherche d’établissement ignore les accents', async () => {
+  const { filterUniversityDirectory } = await import('../src/universityDirectory.js')
+  const list = [{ name: 'Université Démo', city: 'Goma', province: 'Nord-Kivu', domain: 'Économie' }]
+  assert.equal(filterUniversityDirectory(list, { query: 'universite demo economie' }).length, 1)
+})

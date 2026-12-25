@@ -16,6 +16,11 @@ import { OpportunityCards, OpportunityDetail } from './components/OpportunityCar
 import { EMPTY_FILTERS, ListingBrowser, type ListingFilters } from './components/ListingBrowser'
 import { CATEGORY_PAGES, HomePage } from './pages/HomePage'
 import { ContactPage, HelpPage, PrivacyPage, TermsPage } from './pages/InfoPages'
+import { MyPublicationsPage } from './pages/MyPublicationsPage'
+import { PublishDialog } from './components/PublishDialog'
+import { changeLocalPublicationStatus, createLocalPublication, deleteLocalPublication, updateLocalPublication, type LocalPublication } from './localPublications.js'
+import { validatePublication, type PublicationValue } from './publicationForm.js'
+import { todayIso } from './publicationStatus.js'
 import {
   ArrowRight, Bookmark, Building2, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Handshake, Home, House, MapPin, Menu, MessageCircle,
   Search, X, Plus, Send, UserRound, LogIn, ShieldCheck, LockKeyhole, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail,
@@ -30,7 +35,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { label: 'Emplois et stages', icon: BriefcaseBusiness }, { label: 'Universités et formations', icon: GraduationCap }, { label: 'Bourses', icon: Award },
     { label: 'Services et ventes', icon: Store }, { label: 'Locations', icon: Home }, { label: 'Partenariats et projets', icon: Handshake }, { label: 'Événements', icon: CalendarDays },
   ] },
-  { title: 'MON ESPACE', items: [{ label: 'Messages', icon: MessageCircle }, { label: 'Favoris', icon: Bookmark }, { label: 'Mon profil', icon: UserRound }] },
+  { title: 'MON ESPACE', items: [{ label: 'Messages', icon: MessageCircle }, { label: 'Mes annonces', icon: PenLine }, { label: 'Favoris', icon: Bookmark }, { label: 'Mon profil', icon: UserRound }] },
   { title: 'AIDE', items: [{ label: 'Aide et FAQ', icon: CircleHelp }, { label: 'Contact', icon: Mail }] },
 ]
 
@@ -60,10 +65,8 @@ function App() {
   const [selectedOpportunityId, setSelectedOpportunityId] = useState<number | null>(null)
   const [savedFeedback, setSavedFeedback] = useState('')
   const [showPublish, setShowPublish] = useState(false)
-  const [publishFeedback, setPublishFeedback] = useState('')
-  const [publishCategory, setPublishCategory] = useState('emploi')
-  const [publishSubcategory, setPublishSubcategory] = useState('')
-  const [publishDirection, setPublishDirection] = useState('propose')
+  const [publications, setPublications] = useState<LocalPublication[]>([])
+  const [editingPublicationId, setEditingPublicationId] = useState<number | null>(null)
   const [showAccount, setShowAccount] = useState(false)
   const [accountFeedback, setAccountFeedback] = useState('')
   const [accountMode, setAccountMode] = useState<'login' | 'register'>('login')
@@ -265,7 +268,33 @@ function App() {
     if (item.page) goTo(item.page)
   }
   const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setAccountFeedback(''); setShowAccount(true); setMobileMenu(false) }
-  const openPublish = () => { setPublishFeedback(''); setShowPublish(true); setMobileMenu(false) }
+  const openPublish = () => { setEditingPublicationId(null); setShowPublish(true); setMobileMenu(false) }
+  const editingPublication = publications.find((item) => item.id === editingPublicationId) ?? null
+  const savePublication = (value: PublicationValue, submit: boolean) => {
+    let next = publications
+    let id = editingPublicationId
+    if (id !== null) next = updateLocalPublication(next, id, value)
+    else { next = createLocalPublication(next, value); id = next[0].id }
+    if (submit) next = changeLocalPublicationStatus(next, id, 'en_attente')
+    setPublications(next)
+    setShowPublish(false)
+    setEditingPublicationId(null)
+    setToast(submit ? 'Annonce soumise (démo) : elle est « En attente ». Aucune vérification réelle n’a lieu et rien n’est publié.' : 'Brouillon enregistré dans cette session. Il disparaîtra au rechargement de la page.')
+    notify(submit ? `Statut : « ${value.title} » est en attente de vérification (démo).` : `Brouillon « ${value.title} » enregistré dans cette session.`, 'Mes annonces')
+    goTo('Mes annonces')
+  }
+  const submitPublication = (id: number) => {
+    const item = publications.find((entry) => entry.id === id)
+    if (!item) return
+    if (!validatePublication(item.value, { mode: 'submit', today: todayIso() }).ok) {
+      setEditingPublicationId(id); setShowPublish(true)
+      setToast('Complète les champs obligatoires avant de soumettre ce brouillon.')
+      return
+    }
+    setPublications((current) => changeLocalPublicationStatus(current, id, 'en_attente'))
+    setToast('Annonce soumise (démo) : elle reste « En attente », aucune vérification réelle n’a lieu.')
+    notify(`Statut : « ${item.value.title} » est en attente de vérification (démo).`, 'Mes annonces')
+  }
   const selectedOpportunity = opportunities.find((item) => item.id === selectedOpportunityId)
   const cardProps = { saved, onOpen: openOpportunity, onToggleSaved: toggleSaved }
 
@@ -340,6 +369,7 @@ function App() {
         <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
       </PageIntro>
     )
+    if (activeNav === 'Mes annonces') return <MyPublicationsPage publications={publications} onCreate={openPublish} onEdit={(id) => { setEditingPublicationId(id); setShowPublish(true) }} onSubmit={submitPublication} onWithdraw={(id) => { setPublications((current) => changeLocalPublicationStatus(current, id, 'brouillon')); setToast('Soumission retirée : l’annonce est redevenue un brouillon modifiable.') }} onDelete={(id) => { setPublications((current) => deleteLocalPublication(current, id)); setToast('Annonce supprimée de cette session.') }} onBrowse={goTo} />
     if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description={`${saved.length} annonce${saved.length > 1 ? 's' : ''} enregistrée${saved.length > 1 ? 's' : ''} dans cet aperçu.`} icon={<Bookmark size={22} />}><OpportunityCards items={opportunities.filter((item) => saved.includes(item.id))} {...cardProps} emptyTitle="Tu n’as pas encore de favoris" emptyDescription="Parcours les annonces et utilise le symbole marque-page pour enregistrer celles que tu souhaites retrouver ici." emptyAction={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Découvrir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} /><DemoNotice text="Aperçu de démonstration : tes favoris sont conservés temporairement dans cette page et disparaîtront au rechargement. Aucun compte ni stockage permanent n’est actif." /></PageIntro>
     if (activeNav === 'Mon profil') return (
       <PageIntro eyebrow="TON ESPACE PERSONNEL" title="Mon profil" description="Un profil simple pour présenter ton parcours et recevoir des opportunités pertinentes." icon={<UserRound size={22} />}>
@@ -408,7 +438,7 @@ function App() {
         <button type="button" className="bottom-publish" onClick={openPublish}><Plus size={22} aria-hidden="true" /><span>Publier</span></button>
         {[{ label: 'Messages', icon: MessageCircle }, { label: 'Mon profil', icon: UserRound }].map(({ label, icon: Icon }) => <button type="button" key={label} className={activeNav === label && !selectedOpportunity ? 'active' : ''} aria-current={activeNav === label && !selectedOpportunity ? 'page' : undefined} onClick={() => goTo(label)}><Icon size={20} aria-hidden="true" /><span>{label === 'Mon profil' ? 'Profil' : label}</span></button>)}
       </nav>
-      {showPublish && <div className="modal-backdrop" onClick={() => setShowPublish(false)}><div className="publish-modal publish-form-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowPublish(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol" aria-hidden="true"><Plus size={23} /></div><h2 id="publish-modal-title">Préparer une annonce</h2><p>Teste les champs et leur validation. Cette maquette ne publie rien : aucune donnée n’est envoyée ni enregistrée.</p><form className="publish-form" onSubmit={(e) => { e.preventDefault(); setPublishFeedback('Vérification réussie : ton brouillon est complet dans ce formulaire. Il n’a pas été publié ni enregistré.') }}><label htmlFor="publish-direction">Que veux-tu faire ?<select id="publish-direction" name="direction" required value={publishDirection} onChange={(event) => setPublishDirection(event.target.value)}><option value="propose">Je propose une opportunité</option><option value="search">Je recherche une opportunité ou un service</option></select></label><label htmlFor="publish-category">Catégorie<select id="publish-category" name="category" required value={publishCategory} onChange={(event) => { setPublishCategory(event.target.value); setPublishSubcategory('') }}>{OPPORTUNITY_CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label><label htmlFor="publish-subcategory">Précision<select id="publish-subcategory" name="subcategory" required value={publishSubcategory} onChange={(event) => setPublishSubcategory(event.target.value)}><option value="">Choisir une précision</option>{OPPORTUNITY_CATEGORIES.find((item) => item.id === publishCategory)?.subcategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label htmlFor="publish-title">Titre<input id="publish-title" name="title" required minLength={5} maxLength={90} placeholder="Ex. Recherche d’un vendeur à temps partiel" /></label><label htmlFor="publish-organization">Organisation ou nom public<input id="publish-organization" name="organization" required minLength={2} maxLength={80} placeholder="Nom de l’organisation ou du publieur" /></label><label htmlFor="publish-location">Ville et province<input id="publish-location" name="location" required minLength={2} maxLength={100} placeholder="Ex. Goma, Nord-Kivu" /></label><label htmlFor="publish-description">Description<textarea id="publish-description" name="description" required minLength={30} maxLength={1200} rows={4} placeholder="Décris les missions, le besoin, les critères et les informations utiles (30 caractères minimum)." /></label><p className="publish-form-hint">Ne saisis pas de numéro privé, de pièce d’identité ou de donnée personnelle dans cette démonstration.</p><button className="search-submit modal-ok" type="submit">Vérifier le brouillon (démo) <ArrowRight size={16} aria-hidden="true" /></button>{publishFeedback && <p className="form-feedback" role="status">{publishFeedback}</p>}</form><p className="form-disclaimer">La publication réelle nécessitera un compte, une vérification de l’organisateur et une modération avant diffusion.</p></div></div>}
+      {showPublish && <PublishDialog key={editingPublicationId ?? 'new'} initial={editingPublication?.value ?? null} editing={editingPublication !== null} onClose={() => { setShowPublish(false); setEditingPublicationId(null) }} onSaveDraft={(value) => savePublication(value, false)} onSubmit={(value) => savePublication(value, true)} />}
       {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="account-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol" aria-hidden="true"><LockKeyhole size={22} /></div><h2 id="account-modal-title">{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace.' : 'Crée ton accès avec seulement ton e-mail et un mot de passe. Tu pourras compléter ton profil plus tard, si tu le souhaites.'}</p><form className="account-form" aria-describedby="account-form-disclaimer" onSubmit={(e) => { e.preventDefault(); setAccountFeedback('Démonstration uniquement : aucune connexion ni inscription n’a été effectuée.') }}><label>Adresse e-mail<input type="email" name="email" autoComplete="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" name="password" autoComplete={accountMode === 'login' ? 'current-password' : 'new-password'} required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <p className="form-hint">C’est tout pour commencer. La ville, la province, la filière et ton objectif pourront être ajoutés après la création du compte. Aucun CV ni document n’est demandé.</p>}<button className="search-submit modal-ok" type="submit">Tester le formulaire (démo) <ArrowRight size={16} aria-hidden="true" /></button>{accountFeedback && <p className="form-feedback" role="status">{accountFeedback}</p>}</form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button type="button" onClick={() => { setAccountMode(accountMode === 'login' ? 'register' : 'login'); setAccountFeedback('') }}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p id="account-form-disclaimer" className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}
     </div>
   )

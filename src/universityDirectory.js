@@ -1,3 +1,5 @@
+import { matchesSearchQuery } from './searchText.js'
+
 /**
  * Filters the fictional university directory by text and location.
  *
@@ -7,13 +9,8 @@
  * @returns {T[]}
  */
 export function filterUniversityDirectory(universities, filters = {}) {
-  const query = (filters.query ?? '').trim().toLocaleLowerCase('fr')
-
   return universities.filter((item) => {
-    const searchable = [item.name, item.city, item.province, item.domain]
-      .join(' ')
-      .toLocaleLowerCase('fr')
-    return searchable.includes(query)
+    return matchesSearchQuery([item.name, item.city, item.province, item.domain], filters.query)
       && (!filters.province || item.province === filters.province)
       && (!filters.city || item.city === filters.city)
   })

@@ -15,6 +15,7 @@ export const PAGE_ROUTES = Object.freeze([
   { page: 'Partenariats et projets', slug: 'partenariats-projets' },
   { page: 'Événements', slug: 'evenements' },
   { page: 'Messages', slug: 'messages' },
+  { page: 'Mes annonces', slug: 'mes-annonces' },
   { page: 'Favoris', slug: 'favoris' },
   { page: 'Mon profil', slug: 'profil' },
   { page: 'Aide et FAQ', slug: 'aide' },

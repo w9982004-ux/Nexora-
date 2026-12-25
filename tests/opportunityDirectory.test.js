@@ -93,3 +93,37 @@ test('every query word must match, in any order', () => {
   assert.deepEqual(filterOpportunityListings(kindListings, { query: 'goma vendeur' }).map((item) => item.id), [1])
   assert.deepEqual(filterOpportunityListings(kindListings, { query: 'vendeur bukavu' }), [])
 })
+
+import { listingInstitutions } from '../src/opportunityDirectory.js'
+
+const combo = [
+  { id: 1, kind: 'stage', category: 'etudes', type: 'Stage', title: 'Stage en comptabilité', organization: 'Démo A', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', institution: 'Campus Démo du Kivu', description: 'Exemple', tag: 'Stage', status: 'publie', deadline: null },
+  { id: 2, kind: 'bourse', category: 'etudes', type: 'Bourse', title: 'Bourse de master', organization: 'Démo B', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', institution: null, description: 'Exemple', tag: 'Bourse', status: 'publie', deadline: '2026-11-30' },
+  { id: 3, kind: 'vente', category: 'vente', type: 'Vente', title: 'Téléphone', organization: 'Démo C', location: 'Bukavu', province: 'Sud-Kivu', city: 'Bukavu', institution: null, description: 'Exemple', tag: 'Électronique', status: 'publie', deadline: null, fields: { Prix: '100 USD' } },
+  { id: 4, kind: 'stage', category: 'etudes', type: 'Stage', title: 'Stage brouillon', organization: 'Démo D', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', institution: null, description: 'Exemple', tag: 'Stage', status: 'brouillon', deadline: null },
+]
+const today = '2026-12-25'
+
+test('combine catégorie, province, ville et mot-clé', () => {
+  assert.deepEqual(filterOpportunityListings(combo, { today, categoryId: 'etudes', province: 'Nord-Kivu', city: 'Goma', query: 'comptabilite' }).map((i) => i.id), [1])
+})
+
+test('masque les annonces expirées par défaut et les montre sur demande', () => {
+  assert.deepEqual(filterOpportunityListings(combo, { today, categoryId: 'etudes' }).map((i) => i.id), [1])
+  assert.deepEqual(filterOpportunityListings(combo, { today, categoryId: 'etudes', includeExpired: true }).map((i) => i.id), [1, 2])
+})
+
+test('n’affiche jamais les brouillons', () => {
+  assert.ok(!filterOpportunityListings(combo, { today, includeExpired: true }).some((i) => i.id === 4))
+})
+
+test('filtre par établissement et recherche dans les champs propres', () => {
+  assert.deepEqual(filterOpportunityListings(combo, { today, institution: 'Campus Démo du Kivu' }).map((i) => i.id), [1])
+  assert.deepEqual(filterOpportunityListings(combo, { today, query: 'kivu campus' }).map((i) => i.id), [1])
+  assert.deepEqual(filterOpportunityListings(combo, { today, query: '100 usd' }).map((i) => i.id), [3])
+  assert.deepEqual(listingInstitutions(combo), ['Campus Démo du Kivu'])
+})
+
+test('une combinaison sans résultat renvoie une liste vide', () => {
+  assert.deepEqual(filterOpportunityListings(combo, { today, categoryId: 'vente', province: 'Nord-Kivu' }), [])
+})

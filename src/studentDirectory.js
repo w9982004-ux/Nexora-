@@ -1,3 +1,5 @@
+import { matchesSearchQuery } from './searchText.js'
+
 /**
  * Filters the fictional student directory using only fields already displayed
  * in the demo cards. This module is dependency-free so Node's test runner can
@@ -9,18 +11,8 @@
  * @returns {T[]}
  */
 export function filterStudentProfiles(students, filters = {}) {
-  const query = (filters.query ?? '').trim().toLocaleLowerCase('fr')
   return students.filter((student) => {
-    const searchable = [
-      student.name,
-      student.institution,
-      student.study,
-      student.city,
-      student.province,
-      student.goal,
-    ].join(' ').toLocaleLowerCase('fr')
-
-    return searchable.includes(query)
+    return matchesSearchQuery([student.name, student.institution, student.study, student.city, student.province, student.goal], filters.query)
       && (!filters.province || student.province === filters.province)
       && (!filters.city || student.city === filters.city)
       && (!filters.institution || student.institution === filters.institution)
