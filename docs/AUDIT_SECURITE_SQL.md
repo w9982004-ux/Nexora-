@@ -18,6 +18,18 @@ Revue du texte SQL uniquement. Le script n'a pas été exécuté : aucun backend
 - Les profils ne sont publiquement lisibles que si `is_public = true`.
 - L'insertion directe dans `conversation_members` n'est pas accordée : cela évite l'auto-ajout arbitraire à une conversation.
 
+## Écarts avec le plan technique
+
+Le plan `docs/PLAN_TECHNIQUE.md` décrit une cible plus complète que le brouillon SQL actuel. Les éléments suivants ne sont pas encore représentés dans la migration :
+
+- `applications` : candidatures aux annonces ;
+- `notifications` : notifications persistantes ;
+- `institution_memberships` : rattachements et vérification des membres d'un établissement ;
+- rattachement explicite d'une annonce à un établissement, si cette fonction est confirmée dans le produit ;
+- états plus détaillés de vérification, de modération et de candidature.
+
+Ces éléments ne doivent pas être ajoutés à l'aveugle : définir d'abord les parcours exacts, les champs nécessaires, la durée de conservation et les règles RLS. Le modèle SQL actuel est un socle minimal, pas la couverture complète des fonctionnalités prévues.
+
 ## Blocages avant branchement de l'application
 
 ### P0 — Conversations inutilisables tant que l'invitation serveur n'existe pas
@@ -53,4 +65,4 @@ Les tables utilisent `IF NOT EXISTS`, mais les créations de politiques n'ont pa
 
 ## Conclusion
 
-Le brouillon contient de bonnes protections de base, mais il n'est pas prêt à être exécuté en production ni à être branché à l'interface. Les conversations et la modération restent bloquées par conception jusqu'à l'ajout de procédures serveur sûres. Aucune modification du schéma ni aucune migration n'a été effectuée pendant cette revue.
+Le brouillon contient de bonnes protections de base, mais il n'est pas prêt à être exécuté en production ni à être branché à l'interface. Les conversations et la modération restent bloquées par conception jusqu'à l'ajout de procédures serveur sûres. Les tables de candidatures, notifications et rattachements institutionnels restent à concevoir. Aucune modification du schéma ni aucune migration n'a été effectuée pendant cette revue.
