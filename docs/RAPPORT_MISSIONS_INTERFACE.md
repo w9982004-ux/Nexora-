@@ -104,3 +104,43 @@ Branche : `build/nexora-foundation`. Aucun backend ni service externe n’a ét�
 - Rien n’est sauvegardé : tout disparaît au rechargement, et chaque page le dit.
 - Pas de notifications push, SMS ni e-mail.
 - « Membres connectés » n’a d’effet réel qu’avec de vrais comptes.
+
+## Mission 4 — Messagerie et parcours utilisateurs
+
+### Messagerie (`src/messaging.js`, `src/pages/MessagingPage.tsx`)
+
+- Liste triée par activité la plus récente, recherche sans accents, état vide, état « aucune conversation trouvée ».
+- Messages datés, regroupés par jour (« Aujourd’hui », « Hier », date) en ordre chronologique, avec l’heure.
+- États envoyé / reçu / lu **non affichés** : aucun serveur ne les fournit. Les messages de l’utilisateur portent la mention « aperçu local, non envoyé ».
+- Mobile : la liste, puis la discussion en plein écran avec un bouton retour.
+- Blocage avec confirmation (saisie désactivée, déblocage possible). Signalement avec motif obligatoire, précisions facultatives sans numéro, option de blocage, mention claire qu’aucune équipe ne le reçoit encore.
+- Les numéros restent masqués dans les messages et refusés dans les signalements.
+
+### Parcours vérifiés
+
+| Parcours | Résultat |
+| --- | --- |
+| Inscription | E-mail, mot de passe (8 caractères, une lettre, un chiffre), confirmation, acceptation des conditions ; message « aucun compte n’a été créé », lien vers le profil simple |
+| Connexion | Validation, message « aucune connexion n’a lieu » |
+| Mot de passe oublié | Nouveau mode ; réponse identique que l’adresse existe ou non, « aucun e-mail n’est envoyé » |
+| Création du profil | Mission 3 |
+| Publication, modification, suppression d’une annonce | Mission 2, retestés |
+| Candidature ou demande de contact | Bouton sur la fiche (« Préparer ma candidature » pour emploi, stage, bourse, formation, universitaire ; « Contacter l’annonceur » sinon). Ouvre une conversation liée à l’annonce, sans doublon, avec un message clair : rien n’est transmis. Impossible sur une annonce expirée |
+| Réponse à une annonce | Message écrit dans la conversation liée ; aucune réponse simulée |
+| Favoris, notifications | Mission 3, retestés |
+| Signalement et blocage | Voir la messagerie |
+
+### Préparation backend
+
+- `src/services/backendContracts.ts` : interfaces attendues (comptes, profils, annonces, favoris, notifications, messagerie) et `BACKEND_CONNECTED = false`.
+- `docs/PREPARATION_BACKEND.md` : chaque fonction de démonstration et ce qu’il faudra côté serveur.
+
+### Tests
+
+- 116 tests unitaires sur 116 réussissent (+10 : messagerie, comptes).
+- Navigateur, Android 360 px et ordinateur 1280 px : 66 vérifications sur 66 pour la mission 4. Régressions : mission 1 107/107, mission 2 82/82, mission 3 61/61.
+- Compilation TypeScript et build réussis.
+
+### Limites
+
+- Pas d’authentification réelle, pas d’envoi de messages, pas de modération : tout dépend d’un backend qui n’est pas connecté.

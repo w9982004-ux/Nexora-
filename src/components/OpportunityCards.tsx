@@ -58,7 +58,7 @@ const contactHeading: Record<string, string> = {
   emploi: 'Comment postuler ?', stage: 'Comment postuler ?', bourse: 'Comment candidater ?', formation: 'Comment s’inscrire ?', universitaire: 'Comment participer ?', evenement: 'Comment participer ?',
 }
 
-export function OpportunityDetail({ item, saved, onToggleSaved, onBack, onBrowse, hideSave = false }: { item: Opportunity; saved: number[]; onToggleSaved: (id: number) => void; onBack: () => void; onBrowse: (page: string) => void; hideSave?: boolean }) {
+export function OpportunityDetail({ item, saved, onToggleSaved, onBack, onBrowse, onContact, hideSave = false }: { item: Opportunity; saved: number[]; onToggleSaved: (id: number) => void; onBack: () => void; onBrowse: (page: string) => void; onContact?: (item: Opportunity) => void; hideSave?: boolean }) {
   const type = getPublicationType(item.kind)
   const isStudy = item.category === 'etudes'
   const status = effectiveStatus(item)
@@ -97,7 +97,7 @@ export function OpportunityDetail({ item, saved, onToggleSaved, onBack, onBrowse
             <div><span>Date limite</span><strong>{item.deadline ? formatDate(item.deadline) : 'Non précisée'}{status === 'expire' ? ' (passée)' : ''}</strong></div>
             <div><span>Statut</span><strong>{getStatusLabel(status)}</strong></div>
           </div>
-          <div className="detail-apply"><h2>{contactHeading[item.kind] ?? 'Comment prendre contact ?'}</h2><p>{item.details.application}</p><span className="detail-safety"><ShieldCheck size={15} aria-hidden="true" /> Vérifie toujours l’identité du publieur avant de transmettre des informations personnelles ou de payer quoi que ce soit. Aucun frais ne doit être demandé pour accéder à un emploi.</span></div>
+          <div className="detail-apply"><h2>{contactHeading[item.kind] ?? 'Comment prendre contact ?'}</h2><p>{item.details.application}</p>{onContact && !item.localDraft && (status === 'expire' ? <p className="detail-closed">Cette annonce est expirée : il n’est plus possible de candidater ni de contacter l’annonceur.</p> : <button type="button" className="search-submit detail-contact" onClick={() => onContact(item)}>{['emploi', 'stage', 'bourse', 'formation', 'universitaire'].includes(item.kind) ? 'Préparer ma candidature (démo)' : 'Contacter l’annonceur (démo)'}</button>)}{onContact && !item.localDraft && status !== 'expire' && <small className="detail-contact-note">Ouvre une conversation dans la messagerie NEXORA. Rien n’est transmis dans cette démonstration.</small>}<span className="detail-safety"><ShieldCheck size={15} aria-hidden="true" /> Vérifie toujours l’identité du publieur avant de transmettre des informations personnelles ou de payer quoi que ce soit. Aucun frais ne doit être demandé pour accéder à un emploi.</span></div>
           {type && <button type="button" className="advanced-filter detail-more" onClick={() => onBrowse(type.page)}>Voir d’autres annonces : {type.page} <ArrowRight size={14} aria-hidden="true" /></button>}
         </aside>
       </div>

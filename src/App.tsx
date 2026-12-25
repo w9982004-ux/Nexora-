@@ -3,17 +3,18 @@ import { filterStudentProfiles } from './studentDirectory.js'
 import { filterOpportunityListings } from './opportunityDirectory.js'
 import { OPPORTUNITY_CATEGORIES } from './opportunityTaxonomy.js'
 import { filterUniversityDirectory } from './universityDirectory.js'
-import { appendDemoMessage, prepareDemoMessage, MAX_DEMO_MESSAGE_LENGTH } from './localInteractions.js'
+import { addOwnMessage, openConversation, reportConversation, seedConversations, setBlocked, type ChatConversation } from './messaging.js'
+import { MessagingPage } from './pages/MessagingPage'
+import { AccountDialog } from './components/AccountDialog'
 import { favoriteIds, isFavorite, toggleFavorite, type FavoriteRecord } from './favorites.js'
 import { recordActivity, type ActivityEntry } from './activity.js'
 import { DashboardPage, NotificationsPage, formatTime } from './pages/PersonalPages'
 import { opportunityHash } from './opportunityNavigation.js'
 import { DEFAULT_PAGE, canonicalPage, pageHash, resolveHash } from './pageRoutes.js'
-import { maskPhoneNumbers } from './privacy.js'
 import { typesForPage } from './publicationTypes.js'
 import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
 import { addNotification, countUnread, markAllNotificationsRead, removeNotification, setNotificationRead, type AppNotification, type NotificationType } from './notifications.js'
-import { opportunities, demoUniversities, demoStudents, demoMessages, provinces, type Conversation, type DemoStudent, type DemoUniversity } from './data/demoContent'
+import { opportunities, demoUniversities, demoStudents, demoMessages, provinces, type DemoStudent, type DemoUniversity } from './data/demoContent'
 import { DemoNotice, EmptyState, ErrorBoundary, PageIntro } from './components/ui'
 import { OpportunityCards, OpportunityDetail } from './components/OpportunityCards'
 import { EMPTY_FILTERS, ListingBrowser, type ListingFilters } from './components/ListingBrowser'
@@ -26,7 +27,7 @@ import { validatePublication, type PublicationValue } from './publicationForm.js
 import { todayIso } from './publicationStatus.js'
 import {
   ArrowRight, Bookmark, Building2, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Handshake, Home, House, MapPin, Menu, MessageCircle,
-  LayoutDashboard, Search, X, Plus, Send, UserRound, LogIn, ShieldCheck, LockKeyhole, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail,
+  LayoutDashboard, Search, X, Plus, UserRound, LogIn, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail,
 } from 'lucide-react'
 
 const opportunityIds = opportunities.map((item) => item.id)
@@ -62,8 +63,7 @@ function App() {
   const [profile, setProfile] = useState<SimpleProfile | null>(null)
   const [profileEditing, setProfileEditing] = useState(false)
   const [profileErrors, setProfileErrors] = useState<Partial<Record<keyof SimpleProfile, string>>>({})
-  const [phoneWarning, setPhoneWarning] = useState('')
-  const [studentConversations, setStudentConversations] = useState<Conversation[]>([])
+  const [chats, setChats] = useState<ChatConversation[]>(() => seedConversations(demoMessages))
   const [filtersByPage, setFiltersByPage] = useState<Record<string, ListingFilters>>({})
   const [favorites, setFavorites] = useState<FavoriteRecord[]>([])
   const saved = useMemo(() => favoriteIds(favorites), [favorites])
@@ -73,12 +73,9 @@ function App() {
   const [publications, setPublications] = useState<LocalPublication[]>([])
   const [editingPublicationId, setEditingPublicationId] = useState<number | null>(null)
   const [showAccount, setShowAccount] = useState(false)
-  const [accountFeedback, setAccountFeedback] = useState('')
-  const [accountMode, setAccountMode] = useState<'login' | 'register'>('login')
+  const [accountMode, setAccountMode] = useState<'login' | 'register' | 'reset'>('login')
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [selectedMessage, setSelectedMessage] = useState(1)
-  const [messageText, setMessageText] = useState('')
-  const [sentMessages, setSentMessages] = useState<Record<number, string[]>>({})
+  const [selectedMessage, setSelectedMessage] = useState<number | null>(null)
   const [universityQuery, setUniversityQuery] = useState('')
   const [universityProvince, setUniversityProvince] = useState('')
   const [universityCity, setUniversityCity] = useState('')
@@ -180,8 +177,6 @@ function App() {
 
   const visibleUniversities = useMemo(() => filterUniversityDirectory(demoUniversities, { query: universityQuery, province: universityProvince, city: universityCity }), [universityQuery, universityProvince, universityCity])
   const visibleStudyListings = useMemo(() => filterOpportunityListings(opportunities, { kinds: typesForPage('Universités et formations'), query: universityQuery, province: universityProvince, city: universityCity }), [universityQuery, universityProvince, universityCity])
-  const conversations = [...studentConversations, ...demoMessages]
-  const currentConversation = conversations.find((item) => item.id === selectedMessage) ?? conversations[0]
   const unreadCount = countUnread(notifications)
   const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
   const studentCities = [...new Set(demoStudents.filter((item) => !studentProvince || item.province === studentProvince).map((item) => item.city))].sort()
@@ -235,23 +230,54 @@ function App() {
     goTo('Découvrir')
   }
   const startConversation = (student: DemoStudent) => {
-    const id = 1000 + student.id
-    if (!studentConversations.some((item) => item.id === id)) {
-      const firstName = student.name.split(' — ')[0]
-      setStudentConversations((current) => [{ id, name: student.name, initials: student.initials, preview: 'Nouvelle conversation', time: 'Maintenant', tone: student.tone, messages: [`Conversation de démonstration avec ${firstName}. Échangez ici sans partager vos numéros de téléphone.`] }, ...current])
-    }
-    setSelectedMessage(id)
-    setPhoneWarning('')
+    const firstName = student.name.split(' — ')[0]
+    const result = openConversation(chats, { key: `student:${student.id}`, name: student.name, initials: student.initials, tone: student.tone, intro: `Conversation de démonstration avec ${firstName}. Échangez ici sans partager vos numéros de téléphone. Rien n’est transmis tant que la messagerie n’est pas connectée.` })
+    setChats(result.list)
+    setSelectedMessage(result.id)
+    if (result.created) logActivity(`Conversation ouverte avec ${firstName}`, 'Messages')
     goTo('Messages')
   }
-  const sendMessage = () => {
-    const prepared = prepareDemoMessage(messageText)
-    if (!prepared) return
-    const { text, masked } = maskPhoneNumbers(prepared)
-    setSentMessages((current) => appendDemoMessage(current, currentConversation.id, text))
-    setMessageText('')
-    setPhoneWarning(masked ? 'Numéro masqué : NEXORA n’affiche jamais les numéros de téléphone dans la messagerie.' : '')
-    logActivity(`Message écrit dans « ${currentConversation.name} »`, 'Messages')
+  const contactAbout = (item: (typeof opportunities)[number]) => {
+    const intent = ['emploi', 'stage', 'bourse', 'formation', 'universitaire'].includes(item.kind) ? 'candidature' as const : 'contact' as const
+    const result = openConversation(chats, {
+      key: `opportunity:${item.id}`, name: item.organization, initials: item.initials, tone: item.tone,
+      context: { opportunityId: item.id, title: item.title, intent },
+      intro: intent === 'candidature'
+        ? `Candidature de démonstration pour « ${item.title} ». Écris ta motivation en quelques lignes : elle restera dans cette page. Aucune candidature n’est réellement transmise et aucune réponse ne peut arriver tant que la messagerie n’est pas connectée.`
+        : `Demande de contact de démonstration à propos de « ${item.title} ». Ton message restera dans cette page : rien n’est transmis à l’annonceur et aucune réponse ne peut arriver tant que la messagerie n’est pas connectée.`,
+    })
+    setChats(result.list)
+    setSelectedMessage(result.id)
+    if (result.created) {
+      logActivity(`${intent === 'candidature' ? 'Candidature préparée' : 'Demande de contact préparée'} : ${item.title}`, 'Messages')
+      notify(`${intent === 'candidature' ? 'Candidature' : 'Demande de contact'} préparée pour « ${item.title} » (démo, non transmise).`, 'Messages', 'message')
+    }
+    goTo('Messages')
+  }
+  const sendChatMessage = (id: number, text: string) => {
+    const result = addOwnMessage(chats, id, text)
+    if (result.ok) {
+      setChats(result.list)
+      const conv = chats.find((c) => c.id === id)
+      logActivity(`Message écrit dans « ${conv?.name ?? 'une conversation'} »`, 'Messages')
+    }
+    return result
+  }
+  const blockChat = (id: number, blocked: boolean) => {
+    const conv = chats.find((c) => c.id === id)
+    setChats((current) => setBlocked(current, id, blocked))
+    setToast(blocked ? `${conv?.name ?? 'Cette personne'} est bloquée dans cet aperçu.` : `${conv?.name ?? 'Cette personne'} est débloquée.`)
+    logActivity(`${blocked ? 'Blocage' : 'Déblocage'} : ${conv?.name ?? ''}`, 'Messages')
+  }
+  const reportChat = (id: number, input: { reason: string; details: string; block: boolean }) => {
+    const result = reportConversation(chats, id, input)
+    if (result.ok) {
+      setChats(result.list)
+      setToast('Signalement enregistré dans cette session (démo) : aucune équipe de modération ne le reçoit encore.')
+      notify('Alerte : ton signalement est noté dans cette session. En version réelle, l’équipe de modération l’examinera.', 'Messages', 'alerte')
+      logActivity('Conversation signalée', 'Messages')
+    }
+    return result
   }
   const saveProfile = (form: HTMLFormElement) => {
     const data = Object.fromEntries(new FormData(form).entries())
@@ -274,7 +300,7 @@ function App() {
     setNotificationsOpen(false)
     if (item.page) goTo(item.page)
   }
-  const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setAccountFeedback(''); setShowAccount(true); setMobileMenu(false) }
+  const openAccount = (mode: 'login' | 'register') => { setAccountMode(mode); setShowAccount(true); setMobileMenu(false) }
   const openPublish = () => { setEditingPublicationId(null); setShowPublish(true); setMobileMenu(false) }
   const editingPublication = publications.find((item) => item.id === editingPublicationId) ?? null
   const savePublication = (value: PublicationValue, submit: boolean) => {
@@ -364,21 +390,13 @@ function App() {
   )
 
   const renderPage = () => {
-    if (selectedOpportunity) return <OpportunityDetail item={selectedOpportunity} saved={saved} onToggleSaved={toggleSaved} onBack={closeOpportunity} onBrowse={goTo} />
+    if (selectedOpportunity) return <OpportunityDetail item={selectedOpportunity} saved={saved} onToggleSaved={toggleSaved} onContact={contactAbout} onBack={closeOpportunity} onBrowse={goTo} />
     if (missingOpportunity) return <section className="opportunity-detail"><EmptyState title="Cette fiche n’existe pas ou n’est plus disponible" description="Le lien est peut-être incorrect ou l’annonce a été retirée." action={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Voir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} /></section>
     if (activeNav === 'Accueil') return <HomePage items={opportunities} saved={saved} goTo={goTo} onSearch={searchFromHome} onOpen={openOpportunity} onToggleSaved={toggleSaved} onPublish={openPublish} />
     if (activeNav === 'Découvrir') return renderDiscover()
     if (activeNav === 'Universités et formations') return renderUniversities()
     if (PAGE_INTROS[activeNav]) return renderCategoryPage(activeNav)
-    if (activeNav === 'Messages') return (
-      <PageIntro eyebrow="ÉCHANGE EN TOUTE SIMPLICITÉ" title="Messagerie" description="Discute avec les personnes et les organisations depuis NEXORA, sans afficher ton numéro de téléphone." icon={<MessageCircle size={22} />}>
-        <div className="messaging-layout">
-          <div className="conversation-list" role="list" aria-label="Conversations">{conversations.map((item) => <button type="button" role="listitem" key={item.id} className={`conversation-item ${currentConversation.id === item.id ? 'chosen' : ''}`} aria-current={currentConversation.id === item.id ? 'true' : undefined} onClick={() => { setSelectedMessage(item.id); setPhoneWarning('') }}><div className={`org-avatar ${item.tone}`} aria-hidden="true">{item.initials}</div><div><strong>{item.name}</strong><p>{(sentMessages[item.id] ?? []).slice(-1)[0] ?? item.preview}</p></div><small>{item.time}</small></button>)}</div>
-          <div className="chat-panel"><div className="chat-header"><div className={`org-avatar ${currentConversation.tone}`} aria-hidden="true">{currentConversation.initials}</div><div><strong>{currentConversation.name}</strong><span>Conversation de démonstration · numéros de téléphone masqués</span></div></div><div className="chat-content" role="log" aria-live="polite" aria-relevant="additions">{currentConversation.messages.map((message, index) => <div className="chat-bubble received" key={`r${index}`}>{maskPhoneNumbers(message).text}</div>)}{(sentMessages[currentConversation.id] ?? []).map((message, index) => <div className="chat-bubble sent" key={`s${index}`}>{message}</div>)}<span className="chat-disclaimer">Aperçu local : les messages ne sont pas envoyés ni enregistrés sur un serveur.</span></div>{phoneWarning && <p className="phone-warning" role="status"><ShieldCheck size={14} aria-hidden="true" /> {phoneWarning}</p>}<form className="chat-compose" onSubmit={(e) => { e.preventDefault(); sendMessage() }}><input value={messageText} maxLength={MAX_DEMO_MESSAGE_LENGTH} onChange={(e) => setMessageText(e.target.value)} placeholder="Écris un message de démonstration…" aria-label="Écrire un message de démonstration (1000 caractères maximum)" /><button type="submit" aria-label="Ajouter le message à l’aperçu" disabled={!messageText.trim()}><Send size={17} aria-hidden="true" /></button></form></div>
-        </div>
-        <DemoNotice text="La messagerie est uniquement une maquette interactive. Elle devra être reliée à un système sécurisé avant tout échange réel." />
-      </PageIntro>
-    )
+    if (activeNav === 'Messages') return <MessagingPage conversations={chats} selectedId={selectedMessage} onSelect={setSelectedMessage} onSend={sendChatMessage} onBlock={blockChat} onReport={reportChat} onOpenOpportunity={openOpportunity} goTo={goTo} />
     if (activeNav === 'Mes annonces') return <MyPublicationsPage publications={publications} onCreate={openPublish} onEdit={(id) => { setEditingPublicationId(id); setShowPublish(true) }} onSubmit={submitPublication} onWithdraw={(id) => { const title = publications.find((p) => p.id === id)?.value.title ?? ''; setPublications((current) => changeLocalPublicationStatus(current, id, 'brouillon')); setToast('Soumission retirée : l’annonce est redevenue un brouillon modifiable.'); notify(`Statut : « ${title} » est redevenue un brouillon.`, 'Mes annonces', 'statut'); logActivity(`Soumission retirée : ${title}`, 'Mes annonces') }} onDelete={(id) => { const title = publications.find((p) => p.id === id)?.value.title ?? ''; setPublications((current) => deleteLocalPublication(current, id)); setToast('Annonce supprimée de cette session.'); logActivity(`Annonce supprimée : ${title}`, 'Mes annonces') }} onBrowse={goTo} />
     if (activeNav === 'Tableau de bord') return <DashboardPage profile={profile} publications={publications} favorites={saved.map((id) => opportunities.find((item) => item.id === id)).filter((item): item is (typeof opportunities)[number] => Boolean(item))} notifications={notifications} activity={activity} goTo={goTo} onOpen={openOpportunity} onPublish={openPublish} onOpenNotification={openNotification} onToggleRead={(id, read) => setNotifications((current) => setNotificationRead(current, id, read))} />
     if (activeNav === 'Notifications') return <NotificationsPage notifications={notifications} onOpen={openNotification} onToggleRead={(id, read) => setNotifications((current) => setNotificationRead(current, id, read))} onMarkAll={() => setNotifications(markAllNotificationsRead)} onRemove={(id) => setNotifications((current) => removeNotification(current, id))} />
@@ -460,7 +478,7 @@ function App() {
         {[{ label: 'Messages', icon: MessageCircle }, { label: 'Tableau de bord', icon: UserRound }].map(({ label, icon: Icon }) => { const active = !selectedOpportunity && (activeNav === label || (label === 'Tableau de bord' && ['Mon profil', 'Mes annonces', 'Favoris', 'Notifications'].includes(activeNav))); return <button type="button" key={label} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => goTo(label)}><Icon size={20} aria-hidden="true" /><span>{label === 'Tableau de bord' ? 'Mon espace' : label}</span></button> })}
       </nav>
       {showPublish && <PublishDialog key={editingPublicationId ?? 'new'} initial={editingPublication?.value ?? null} editing={editingPublication !== null} onClose={() => { setShowPublish(false); setEditingPublicationId(null) }} onSaveDraft={(value) => savePublication(value, false)} onSubmit={(value) => savePublication(value, true)} />}
-      {showAccount && <div className="modal-backdrop" onClick={() => setShowAccount(false)}><div className="publish-modal account-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="account-modal-title" onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowAccount(false)} aria-label="Fermer"><X size={20} /></button><div className="modal-symbol" aria-hidden="true"><LockKeyhole size={22} /></div><h2 id="account-modal-title">{accountMode === 'login' ? 'Content de te revoir' : 'Rejoins NEXORA'}</h2><p>{accountMode === 'login' ? 'Connecte-toi pour retrouver ton espace.' : 'Crée ton accès avec seulement ton e-mail et un mot de passe. Tu pourras compléter ton profil plus tard, si tu le souhaites.'}</p><form className="account-form" aria-describedby="account-form-disclaimer" onSubmit={(e) => { e.preventDefault(); setAccountFeedback('Démonstration uniquement : aucune connexion ni inscription n’a été effectuée.') }}><label>Adresse e-mail<input type="email" name="email" autoComplete="email" required placeholder="exemple@email.com" /></label><label>Mot de passe<input type="password" name="password" autoComplete={accountMode === 'login' ? 'current-password' : 'new-password'} required minLength={8} placeholder="Au moins 8 caractères" /></label>{accountMode === 'register' && <p className="form-hint">C’est tout pour commencer. La ville, la province, la filière et ton objectif pourront être ajoutés après la création du compte. Aucun CV ni document n’est demandé.</p>}<button className="search-submit modal-ok" type="submit">Tester le formulaire (démo) <ArrowRight size={16} aria-hidden="true" /></button>{accountFeedback && <p className="form-feedback" role="status">{accountFeedback}</p>}</form><div className="account-switch">{accountMode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button type="button" onClick={() => { setAccountMode(accountMode === 'login' ? 'register' : 'login'); setAccountFeedback('') }}>{accountMode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></div><p id="account-form-disclaimer" className="form-disclaimer">Formulaire de démonstration uniquement : aucune connexion ni inscription réelle n’est effectuée.</p></div></div>}
+      {showAccount && <AccountDialog key={accountMode} mode={accountMode} onModeChange={setAccountMode} onClose={() => setShowAccount(false)} onCreateProfile={() => { setShowAccount(false); goTo('Mon profil') }} />}
     </div>
   )
 }
