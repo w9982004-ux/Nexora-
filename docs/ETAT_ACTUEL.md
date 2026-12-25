@@ -12,12 +12,14 @@ Date de vérification : 25 décembre 2026
 
 ## Vérification automatisée la plus récente
 
-Le commit `afe58e556a6a50fe857906c3d1e65bcbecdfef9e` (rapport d'audit SQL) a ses deux workflows terminés avec succès :
+Le commit `ac0aa79c6650baab374ccc071bd0205d4b4cb715` (rapport d'audit SQL complété) a ses deux workflows terminés avec succès :
 
-- **Verify NEXORA**, exécution n°127, run ID `51826252239` : installation, tests automatisés, vérification TypeScript et build réussis.
-- **Preview GitHub Pages**, exécution n°8, run ID `51826252294` : tests, TypeScript, build, artefact et déploiement réussis.
+- **Verify NEXORA**, exécution n°129, run ID `51827968514` : installation, tests automatisés, vérification TypeScript et build réussis.
+- **Preview GitHub Pages**, exécution n°10, run ID `51827968459` : tests, vérification TypeScript, build, création de l'artefact et déploiement réussis.
 
-Cela valide le code et la construction de l'aperçu sur ce commit. Cela ne valide pas l'authentification réelle, le SQL contre un serveur PostgreSQL, ni les accès RLS.
+Les étapes de chaque job ont été vérifiées. Cela valide le code et la construction de l'aperçu sur ce commit. Cela ne valide pas l'authentification réelle, le SQL contre un serveur PostgreSQL, ni les accès RLS.
+
+Le commit de documentation `ad25b0e11ecb53af1e2882ea4c5a269eafcaa9f9` a également passé Verify NEXORA (exécution n°128). Son job Pages a été annulé lorsqu'un nouveau déploiement a pris le relais ; le commit suivant `ac0aa79` dispose bien d'un déploiement Pages réussi.
 
 ## État technique constaté
 
@@ -43,7 +45,7 @@ Parcours vérifiés dans un navigateur Chromium réel, en 360 × 740 (Android) e
 Corrections :
 - **Recherche** : la recherche de l'accueil reste sur Découvrir et affiche toutes les catégories ; elle couvre aussi l'étiquette et la catégorie.
 - **Emplois & offres** : filtres province et ville visibles, filtres par type, bouton Réinitialiser, compteur de résultats.
-- **Universités** : section « Bourses et programmes » filtrée par la même recherche et la même localisation.
+- **Universités** : section « Bourses et programmes » filtrée avec la même recherche et la même localisation.
 - **Navigation** : chaque page a son adresse ; Retour et rechargement fonctionnent ; fiche détaillée, fiche inexistante et retour en haut de page gérés.
 - **Favoris** : confirmation visible à l'écran.
 - **Messagerie** : les numéros de téléphone détectés sont masqués ; les années universitaires ne sont pas masquées. Le bouton « Écrire un message » est présent sur les profils étudiants.
@@ -55,12 +57,13 @@ Limites inchangées : profils, favoris, messages et notifications restent en mé
 
 ## Revue statique de sécurité SQL — 25 décembre 2026
 
-Le rapport `docs/AUDIT_SECURITE_SQL.md` consigne les contrôles et blocages repérés. Points à résoudre avant toute connexion :
+Le rapport `docs/AUDIT_SECURITE_SQL.md` consigne les contrôles et blocages repérés, y compris les écarts entre le schéma minimal et le plan fonctionnel. Points à résoudre avant toute connexion :
 - procédure serveur sécurisée pour inviter le second membre d'une conversation ;
 - procédure de modération côté serveur ;
 - mise à jour automatique des champs `updated_at` ;
 - index à déterminer à partir des requêtes réelles ;
-- stratégie de migrations versionnées et tests RLS avec deux comptes distincts.
+- stratégie de migrations versionnées et tests RLS avec deux comptes distincts ;
+- conception des tables de candidatures, notifications persistantes et rattachements institutionnels.
 
 Aucune migration n'a été exécutée et aucun projet Supabase de NAKAMA n'a été réutilisé.
 
