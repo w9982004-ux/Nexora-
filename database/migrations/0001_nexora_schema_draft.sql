@@ -153,9 +153,8 @@ create policy conversations_creator_insert on public.conversations
 create policy conversation_members_self_read on public.conversation_members
   for select to authenticated
   using (user_id = (select auth.user_id()));
-create policy conversation_members_self_insert on public.conversation_members
-  for insert to authenticated
-  with check (user_id = (select auth.user_id()));
+-- Aucun INSERT direct sur les membres : l'ajout d'un correspondant devra passer
+-- par une procédure serveur d'invitation vérifiant le créateur et le destinataire.
 
 -- Messages : lecture et envoi uniquement pour les membres de la conversation.
 create policy messages_member_read on public.messages
