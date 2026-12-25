@@ -1,0 +1,56 @@
+# NEXORA — revue statique du schéma SQL
+
+Date : 25 décembre 2026
+Branche : `build/nexora-foundation`
+Fichier examiné : `database/migrations/0001_nexora_schema_draft.sql`
+
+## Portée et limites
+
+Revue du texte SQL uniquement. Le script n'a pas été exécuté : aucun backend NEXORA isolé n'est connecté. Cette revue ne constitue donc ni un test PostgreSQL/Neon, ni une validation effective des politiques RLS.
+
+## Points positifs observés
+
+- RLS est activé sur les huit tables.
+- Les privilèges SQL sont limités par table et par rôle.
+- Les favoris sont limités au propriétaire.
+- Les annonces publiques sont lisibles uniquement lorsqu'elles sont publiées.
+- La création d'annonce est limitée au statut `pending` ; le propriétaire ne peut pas la publier par son propre UPDATE.
+- Les profils ne sont publiquement lisibles que si `is_public = true`.
+- L'insertion directe dans `conversation_members` n'est pas accordée : cela évite l'auto-ajout arbitraire à une conversation.
+
+## Blocages avant branchement de l'application
+
+### P0 — Conversations inutilisables tant que l'invitation serveur n'existe pas
+
+Le créateur peut insérer une ligne dans `conversations`, mais aucun INSERT direct n'est accordé sur `conversation_members`. Les règles de lecture et d'envoi de messages exigent pourtant une appartenance à cette table. C'est une bonne barrière de sécurité, mais le parcours est volontairement incomplet.
+
+À faire dans un backend isolé : créer une procédure serveur d'invitation qui vérifie l'identité du créateur, l'existence de la conversation, le destinataire authentifié/autorisé et empêche les ajouts arbitraires. Tester ensuite deux comptes distincts. Ne pas réintroduire un INSERT direct ouvert aux utilisateurs.
+
+### P1 — Horodatage de mise à jour non automatisé
+
+Les colonnes `updated_at` de `profiles` et `opportunities` reçoivent une valeur initiale, mais le script ne définit aucun trigger pour les actualiser lors d'un UPDATE. Ajouter un trigger contrôlé côté base ou gérer explicitement cette valeur côté serveur, puis le tester.
+
+### P1 — Index à prévoir pour les filtres et relations
+
+Le script ne définit pas d'index dédiés aux recherches fréquentes par statut, type, province, ville, date limite, ni aux recherches de messages par conversation et date. Les clés primaires et contraintes uniques créent certains index, mais pas tous ceux nécessaires aux écrans de recherche et de messagerie. Déterminer les index à partir des requêtes réelles et de mesures, avant une montée en charge.
+
+### P1 — Procédure de modération absente
+
+Aucun rôle ou mécanisme serveur de modération n'est défini pour passer une annonce de `pending` à `published` ou `rejected`. Ne pas accorder cette capacité aux utilisateurs ordinaires. Définir une identité de service ou une procédure serveur avec contrôle strict, puis tester les permissions.
+
+### P2 — Script non garanti relançable
+
+Les tables utilisent `IF NOT EXISTS`, mais les créations de politiques n'ont pas de garde contre les doublons. Une seconde exécution complète peut donc échouer sur les politiques déjà créées. Prévoir une stratégie de migration versionnée plutôt que de relancer ce brouillon tel quel.
+
+## Tests obligatoires dans une base de test dédiée
+
+1. Requêtes anonymes : seuls établissements vérifiés et annonces publiées visibles ; aucun profil privé.
+2. Deux comptes A et B : chacun ne lit/modifie que son profil privé et ses favoris.
+3. Annonces : A ne peut ni publier ni modifier les annonces de B ; un mécanisme de modération autorisé peut traiter une annonce.
+4. Conversations : A ne peut lire ni écrire dans une conversation dont il n'est pas membre ; B ne peut pas s'ajouter lui-même.
+5. Signalements : un compte ne peut relire que ses propres signalements.
+6. Vérifier les privilèges SQL effectifs, les politiques RLS, les fonctions JWT et les avertissements de l'outil d'analyse du fournisseur.
+
+## Conclusion
+
+Le brouillon contient de bonnes protections de base, mais il n'est pas prêt à être exécuté en production ni à être branché à l'interface. Les conversations et la modération restent bloquées par conception jusqu'à l'ajout de procédures serveur sûres. Aucune modification du schéma ni aucune migration n'a été effectuée pendant cette revue.
