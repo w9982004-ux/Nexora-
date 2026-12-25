@@ -41,12 +41,13 @@ Cette réussite valide le commit associé à cette exécution. Elle ne constitue
 
 ## Prochaines étapes sûres
 
-1. Tester visuellement la branche de travail dans une Preview Lovable, si une URL Preview est disponible, sans publier en production.
-2. Générer un fichier de verrouillage réel depuis un environnement Node/npm, puis vérifier une installation propre, les tests et le build avant d'adapter le workflow.
-3. Clarifier le backend réellement configuré dans Lovable avant toute connexion, migration ou création de tables.
-4. Continuer les améliorations de l'interface et des tests indépendamment du backend.
+1. Continuer les corrections et tests directement sur `build/nexora-foundation`, sans utiliser Lovable jusqu'à nouvel ordre.
+2. Choisir et connecter un backend NEXORA isolé, sans réutiliser les projets Supabase de NAKAMA.
+3. Avant toute migration, tester le schéma SQL dans une base de test dédiée et vérifier les politiques RLS avec des utilisateurs distincts.
+4. Ajouter une procédure serveur d'invitation aux conversations, puis tester les accès privés et publics.
+5. Brancher progressivement l'authentification et les données persistantes après validation du backend.
 
-Aucune étape ci-dessus n'autorise une fusion dans `main`, un changement de production, l'activation d'un service payant ou une migration de base de données.
+Aucune étape ci-dessus n'autorise une fusion dans `main`, un changement de production, l'activation d'un service payant ou une migration non validée.
 
 
 ## Navigation des fiches d'opportunités — tests ajoutés
@@ -82,3 +83,14 @@ Corrections :
 Limites inchangées : profils, favoris, messages et notifications restent en mémoire dans la page, sans compte ni serveur. Les annonces ne sont pas reliées à une université précise : le filtre par université s'applique aux profils étudiants et à l'annuaire des établissements.
 
 Nouveaux modules testés : `src/pageRoutes.js`, `src/privacy.js`, `src/simpleProfile.js`, `src/notifications.js` ; `src/opportunityDirectory.js` étendu. `npm test` : 55 tests réussis. `npm run build` : réussi.
+
+
+## Vérification et sécurité — 25 décembre 2026
+
+- Dernier commit vérifié : `fdf7b34d43f3c393d42db8befc8212a2c9d8cd74`.
+- CI `Verify NEXORA` n°125 : succès ; installation, tests automatisés, TypeScript et build réussis.
+- Preview GitHub Pages n°6 : build et déploiement terminés avec succès.
+- La branche `build/nexora-foundation` est en avance de 138 commits sur `main`, sans retard ; aucune fusion n'a été faite.
+- Le brouillon SQL `database/migrations/0001_nexora_schema_draft.sql` n'a pas été exécuté sur un serveur.
+- L'insertion directe d'un membre dans une conversation a été retirée. L'ajout d'un correspondant attend une procédure serveur d'invitation sécurisée.
+- L'authentification, les annonces, profils, favoris et messages restent des démonstrations locales ; aucun backend NEXORA n'est connecté.
