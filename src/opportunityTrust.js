@@ -28,7 +28,10 @@ function isPublicWebAddress(value) {
 
 export function isPubliclyVerifiedOpportunity(item, { backendConnected = false } = {}) {
   if (backendConnected !== true || !item || item.verificationStatus !== 'verified') return false
-  if (item.verifiedBy !== 'serveur') return false
+  // Le backend SQL conserve l'identifiant authentifié du modérateur (verified_by),
+  // pas une chaîne fixe comme « serveur ». Le backendConnected doit être fourni
+  // uniquement par le futur adaptateur connecté à la source serveur de confiance.
+  if (typeof item.verifiedBy !== 'string' || item.verifiedBy.trim().length === 0) return false
   if (typeof item.verifiedAt !== 'string' || !Number.isFinite(Date.parse(item.verifiedAt))) return false
   return isPublicWebAddress(item.sourceUrl)
 }
