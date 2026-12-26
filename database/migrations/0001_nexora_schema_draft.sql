@@ -290,6 +290,32 @@ BEGIN
   IF p_recipient_id IS NULL OR pg_catalog.btrim(p_recipient_id) = '''' OR p_recipient_id = v_actor THEN
     RAISE EXCEPTION ''invalid recipient'';
   END IF;
+
+  -- Sérialise les créations pour cette paire, afin d'éviter les doublons concurrents.
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtext(pg_catalog.least(v_actor, p_recipient_id) || ':' ||
+                        pg_catalog.greatest(v_actor, p_recipient_id))::bigint
+  );
+
+  -- Réutilise la conversation privée existante entre ces deux membres.
+  SELECT c.id INTO v_conversation_id
+  FROM public.conversations c
+  WHERE EXISTS (
+    SELECT 1 FROM public.conversation_members cm
+    WHERE cm.conversation_id = c.id AND cm.user_id = v_actor
+  )
+  AND EXISTS (
+    SELECT 1 FROM public.conversation_members cm
+    WHERE cm.conversation_id = c.id AND cm.user_id = p_recipient_id
+  )
+  AND (SELECT pg_catalog.count(*) FROM public.conversation_members cm
+       WHERE cm.conversation_id = c.id) = 2
+  ORDER BY c.created_at
+  LIMIT 1;
+
+  IF v_conversation_id IS NOT NULL THEN
+    RETURN v_conversation_id;
+  END IF;
   IF NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id = v_actor) THEN
     RAISE EXCEPTION ''sender profile required'';
   END IF;
