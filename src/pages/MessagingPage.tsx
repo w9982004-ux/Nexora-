@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Ban, Flag, MessageCircle, Search, Send, ShieldCheck, X } from 'lucide-react'
 import { DemoNotice, EmptyState, PageIntro } from '../components/ui'
+import { useDialogAccessibility } from '../useDialogAccessibility'
 import { MAX_MESSAGE_LENGTH, REPORT_REASONS, filterConversations, groupMessagesByDay, lastMessage, sortConversations, type ChatConversation } from '../messaging.js'
 
 type Props = {
@@ -23,7 +24,7 @@ const shortWhen = (iso: string) => {
 function ReportDialog({ conversation, onClose, onReport }: { conversation: ChatConversation; onClose: () => void; onReport: Props['onReport'] }) {
   const [errors, setErrors] = useState<{ reason?: string; details?: string }>({})
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { ref.current?.focus(); const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [onClose])
+  useDialogAccessibility(ref, onClose)
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div ref={ref} className="publish-modal" role="dialog" aria-modal="true" aria-labelledby="report-title" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
@@ -38,7 +39,7 @@ function ReportDialog({ conversation, onClose, onReport }: { conversation: ChatC
           setErrors(result.errors)
           if (result.ok) onClose()
         }}>
-          <div className="form-field"><label htmlFor="report-reason">Motif *</label><select id="report-reason" name="reason" defaultValue="" aria-invalid={Boolean(errors.reason)} aria-describedby={errors.reason ? 'report-reason-error' : undefined}><option value="">Choisir un motif</option>{REPORT_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}</select>{errors.reason && <span id="report-reason-error" className="field-error">{errors.reason}</span>}</div>
+          <div className="form-field"><label htmlFor="report-reason">Motif *</label><select id="report-reason" name="reason" defaultValue="" required aria-invalid={Boolean(errors.reason)} aria-describedby={errors.reason ? 'report-reason-error' : undefined}><option value="">Choisir un motif</option>{REPORT_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}</select>{errors.reason && <span id="report-reason-error" className="field-error">{errors.reason}</span>}</div>
           <div className="form-field"><label htmlFor="report-details">Précisions (facultatif)</label><textarea id="report-details" name="details" rows={3} maxLength={500} placeholder="Décris brièvement le problème, sans numéro de téléphone." aria-invalid={Boolean(errors.details)} aria-describedby={errors.details ? 'report-details-error' : undefined} />{errors.details && <span id="report-details-error" className="field-error">{errors.details}</span>}</div>
           <label className="check-inline"><input type="checkbox" name="block" defaultChecked /> Bloquer aussi cette personne</label>
           <div className="form-actions"><button type="button" className="advanced-filter" onClick={onClose}>Annuler</button><button type="submit" className="search-submit">Envoyer le signalement (démo)</button></div>
