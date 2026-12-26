@@ -76,3 +76,25 @@ Aucune migration n'a été exécutée et aucun projet Supabase de NAKAMA n'a ét
 5. Brancher progressivement l'authentification et les données persistantes après validation.
 
 Aucune étape ci-dessus n'autorise une fusion dans `main`, un changement de production, l'activation d'un service payant ou une migration non validée.
+
+
+## Mise à jour de vérification — 26 décembre 2026
+
+État confirmé sur la branche autorisée :
+
+- HEAD vérifié : `7e29c6afaf0ebb87b2c4bb5eec6d9f6e4ffea33f` (`Clarify public listing verification status`).
+- Workflow **Verify NEXORA**, run `51956420017` : terminé avec succès. Installation, tests automatisés, contrôle TypeScript et build réussis.
+- Workflow **Preview GitHub Pages**, run `51956420077` : terminé avec succès. Tests, TypeScript, build, artefact et déploiement réussis.
+- La barrière d'affichage public a été clarifiée : les exemples fictifs ne sont pas présentés comme des offres réelles. Les résultats publics restent vides tant qu'une vérification serveur traçable n'existe pas.
+- Les favoris sont encore uniquement conservés dans l'état React de la page. Ils disparaissent au rechargement ; aucune persistance par compte n'est disponible.
+- Les formulaires d'inscription/connexion, profils, annonces, organisations, conversations, messages, notifications et modération restent des démonstrations locales.
+- Aucun backend NEXORA n'est connecté ; aucun SQL n'a été exécuté ; aucun service payant n'a été activé.
+
+### Prochaine séquence de travail
+
+1. Poursuivre l'audit frontend mobile et clavier sans prétendre rendre les données persistantes.
+2. Préparer le branchement backend uniquement après création/autorisation explicite d'un environnement NEXORA isolé et gratuit.
+3. Valider le schéma et les procédures serveur (conversation, modération) avant d'activer les parcours correspondants.
+4. Refaire les tests automatisés et le build sur chaque commit.
+
+Cette mise à jour ne change aucune règle de protection : pas de modification de `main`, pas de fusion, pas de production, pas de service payant, pas de Lovable et aucune réutilisation de NAKAMA.
