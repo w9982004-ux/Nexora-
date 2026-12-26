@@ -127,3 +127,19 @@ Le brouillon impose désormais qu'un signalement cible exactement une annonce ou
 **Tests à ajouter dans la base isolée :** annonces expirées/valides/sans échéance ; signalement d'une annonce publique ; rejet d'une annonce non publique ; signalement d'un message d'une conversation membre ; rejet d'un message d'une conversation tierce ; rejet d'un signalement contenant deux cibles ou aucune cible.
 
 Ces changements restent des modifications du brouillon. Ils ne sont pas considérés comme validés par PostgreSQL tant qu'une base de test NEXORA isolée n'existe pas et que les tests RLS ne sont pas exécutés.
+
+
+## Mise à jour de cohérence — 26 décembre 2026
+
+Une comparaison ligne par ligne avec la migration actuelle corrige plusieurs constats historiques de ce rapport. Les constats ci-dessous prévalent sur les paragraphes plus anciens lorsqu'ils se contredisent.
+
+- **Horodatage updated_at : corrigé dans le brouillon.** La migration contient maintenant la fonction public.set_updated_at() et les triggers profiles_set_updated_at et opportunities_set_updated_at. Ce point n'est plus une absence dans le fichier ; il reste à tester sur le moteur PostgreSQL cible.
+- **Index de recherche et messagerie : ajoutés dans le brouillon.** Les index initiaux sont présents pour les filtres d'opportunités, les échéances, le propriétaire, les messages par conversation/date, les membres par utilisateur et les signalements par auteur. Leur pertinence devra être confirmée avec les requêtes et des plans EXPLAIN.
+- **Expiration publique : déjà filtrée dans la politique actuelle.** opportunities_published_read exige maintenant status = 'published' et (deadline IS NULL ou deadline >= current_date). Le constat antérieur indiquant que cette politique ignorait entièrement la date limite est donc dépassé. La convention actuelle rend les annonces sans échéance publiques si elles sont publiées.
+- **Point de vigilance restant sur l'expiration (P1).** current_date dépend du fuseau horaire de la session/base. Pour une plateforme RDC, il faut fixer explicitement la règle métier au jour civil Africa/Kinshasa et la tester autour du changement de date, plutôt que dépendre du fuseau par défaut du serveur.
+
+### Blocages toujours présents
+
+Les points suivants ne sont pas corrigés par cette mise à jour documentaire : procédure sécurisée d'invitation des membres, rôle/procédure serveur de modération, preuve de vérification des annonces, validation de la cible des signalements, tables de candidatures/notifications/rattachements institutionnels et stratégie de migration versionnée.
+
+**Aucune migration n'a été exécutée.** Cette mise à jour ne change ni le schéma SQL ni le comportement de l'application ; elle rend seulement l'audit cohérent avec le contenu actuel du brouillon.
