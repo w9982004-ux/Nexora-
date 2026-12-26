@@ -39,6 +39,20 @@ test('masque aussi les numéros dans le message automatique de bienvenue', () =>
   assert.ok(result.list[0].messages[0].text.includes('[numéro masqué]'))
 })
 
+test('masque aussi les numéros dans les noms et titres de conversation', () => {
+  const base = seedConversations(demo, NOW)
+  const result = openConversation(base, {
+    key: 'opportunity:phone-name-test',
+    name: 'Organisation 0812345678',
+    initials: 'O',
+    context: { opportunityId: 9, title: 'Stage à Kinshasa 0991234567', intent: 'candidature' },
+  }, '2026-12-25T12:30:00Z')
+  assert.ok(!result.list[0].name.includes('0812345678'))
+  assert.ok(result.list[0].name.includes('[numéro masqué]'))
+  assert.ok(!result.list[0].context.title.includes('0991234567'))
+  assert.ok(result.list[0].context.title.includes('[numéro masqué]'))
+})
+
 test('ajoute un message local, masque les numéros, refuse vide et trop long', () => {
   const base = seedConversations(demo, NOW)
   const r = addOwnMessage(base, 2, ' Mon numéro : +243 812 345 678 ', '2026-12-25T13:00:00Z')
