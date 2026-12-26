@@ -66,3 +66,14 @@ Les tables utilisent `IF NOT EXISTS`, mais les créations de politiques n'ont pa
 ## Conclusion
 
 Le brouillon contient de bonnes protections de base, mais il n'est pas prêt à être exécuté en production ni à être branché à l'interface. Les conversations et la modération restent bloquées par conception jusqu'à l'ajout de procédures serveur sûres. Les tables de candidatures, notifications et rattachements institutionnels restent à concevoir. Aucune modification du schéma ni aucune migration n'a été effectuée pendant cette revue.
+
+
+## Correctif statique — portée des politiques de lecture des messages
+
+Une revue complémentaire du brouillon a identifié une référence de colonne non qualifiée dans les deux sous-requêtes RLS de `messages`. Dans ces sous-requêtes, `conversation_id` pouvait être résolu sur la table interne `conversation_members` au lieu de la ligne externe de `messages`, rendant le test d'appartenance tautologique.
+
+Le brouillon a été corrigé en qualifiant explicitement la colonne externe : `messages.conversation_id`. Le contrôle compare maintenant l'appartenance au salon exact du message.
+
+**Limite importante :** ce correctif est une correction statique du fichier SQL uniquement. Il n'a pas été exécuté sur PostgreSQL/Neon et ne prouve pas que le moteur RLS, les rôles ou les claims JWT sont correctement configurés. Avant tout branchement, il faut exécuter des tests négatifs avec deux comptes : un membre doit lire les messages de sa conversation, tandis qu'un compte non membre ne doit lire ni les messages ni les métadonnées de cette conversation.
+
+Le blocage P0 relatif à l'invitation sécurisée des membres reste présent. Aucun INSERT direct sur `conversation_members` ne doit être accordé aux utilisateurs ordinaires.
