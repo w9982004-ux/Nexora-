@@ -114,3 +114,11 @@ Cette mise à jour ne change aucune règle de protection : pas de modification d
 Les profils, annonces, organisations, conversations, messages et notifications ne sont pas encore persistés côté serveur. Les formulaires de compte ne créent pas encore de véritables comptes. Les exemples d'opportunités ne doivent pas être présentés comme des annonces vérifiées. Aucun backend NEXORA n'est connecté et aucun SQL n'a été exécuté.
 
 La suite reste : audit des parcours de profil et de publication, puis backend NEXORA isolé et gratuit uniquement lorsqu'un environnement dédié sera autorisé. Pas de changement de `main`, pas de fusion, pas de production, pas de service payant, pas de Lovable et aucune réutilisation de NAKAMA.
+
+
+## Mise à jour sécurité — 26 décembre 2026 (barrière des annonces publiques)
+
+- L'audit a trouvé une faiblesse dans le contrôle frontend : un objet pouvait se déclarer « vérifié » avec une simple chaîne `verifiedBy`, même si aucun backend de confiance n'était connecté.
+- Le contrôle est désormais fermé par défaut : sans backend connecté, aucune annonce ne passe. Avec un backend connecté, le marqueur réservé `verifiedBy: "serveur"`, le statut vérifié, une date d'audit valide et une source HTTPS sont requis.
+- Les tests couvrent explicitement le refus des données fictives, en attente, non vérifiées, des métadonnées de modération auto-déclarées et des URL invalides.
+- Cette barrière frontend complète mais ne remplace pas les contrôles serveur : le futur backend devra écrire lui-même les champs de vérification et interdire leur modification par les comptes ordinaires.
