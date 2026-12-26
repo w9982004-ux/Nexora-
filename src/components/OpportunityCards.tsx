@@ -1,3 +1,5 @@
+import { VerificationBadge } from './Verification'
+import type { Organization } from '../organizations.js'
 import { ArrowRight, Bookmark, Building2, CalendarClock, Clock3, MapPin, School, ShieldCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Opportunity } from '../data/demoContent'
@@ -58,7 +60,7 @@ const contactHeading: Record<string, string> = {
   emploi: 'Comment postuler ?', stage: 'Comment postuler ?', bourse: 'Comment candidater ?', formation: 'Comment s’inscrire ?', universitaire: 'Comment participer ?', evenement: 'Comment participer ?',
 }
 
-export function OpportunityDetail({ item, saved, onToggleSaved, onBack, onBrowse, onContact, hideSave = false }: { item: Opportunity; saved: number[]; onToggleSaved: (id: number) => void; onBack: () => void; onBrowse: (page: string) => void; onContact?: (item: Opportunity) => void; hideSave?: boolean }) {
+export function OpportunityDetail({ item, saved, onToggleSaved, onBack, onBrowse, onContact, hideSave = false, organization = null, onOpenOrganization }: { organization?: { id: number; verification: Organization['verification'] } | null; onOpenOrganization?: (id: number) => void; item: Opportunity; saved: number[]; onToggleSaved: (id: number) => void; onBack: () => void; onBrowse: (page: string) => void; onContact?: (item: Opportunity) => void; hideSave?: boolean }) {
   const type = getPublicationType(item.kind)
   const isStudy = item.category === 'etudes'
   const status = effectiveStatus(item)
@@ -71,7 +73,7 @@ export function OpportunityDetail({ item, saved, onToggleSaved, onBack, onBrowse
         <div className="detail-heading-copy">
           <div className="card-meta"><TypeTag item={item} />{item.direction === 'search' && <span className="direction-tag">Je recherche</span>}<StatusTags item={item} /><span className="posted"><Clock3 size={12} aria-hidden="true" /> {item.localDraft ? 'Préparée le' : 'Publié le'} {formatDate(item.publishedAt)}</span></div>
           <h1 id="detail-title">{item.title}</h1>
-          <div className="org-name"><Building2 size={14} aria-hidden="true" /> {item.organization}</div>
+          <div className="org-name"><Building2 size={14} aria-hidden="true" /> {organization && onOpenOrganization ? <button type="button" className="inline-link org-link" onClick={() => onOpenOrganization(organization.id)}>{item.organization}</button> : item.organization}{organization && <VerificationBadge org={organization} />}</div>
           <div className="detail-location"><MapPin size={14} aria-hidden="true" /> {item.location}</div>
           {item.institution && <div className="detail-location"><School size={14} aria-hidden="true" /> {item.institution}</div>}
         </div>

@@ -37,7 +37,9 @@ export function validateRegister(input = {}) {
   if (input.confirm !== input.password) errors.confirm = 'Les deux mots de passe ne correspondent pas.'
   const accepted = input.acceptTerms === true || input.acceptTerms === 'on'
   if (!accepted) errors.acceptTerms = 'Accepte les conditions d’utilisation pour continuer.'
-  return { ok: Object.keys(errors).length === 0, errors, value: { email } }
+  const accountKind = input.accountKind === undefined || input.accountKind === '' ? 'personnel' : input.accountKind
+  if (accountKind !== 'personnel' && accountKind !== 'organisation') errors.accountKind = 'Choisis un compte personnel ou organisationnel.'
+  return { ok: Object.keys(errors).length === 0, errors, value: { email, accountKind } }
 }
 
 export function validateResetRequest(input = {}) {

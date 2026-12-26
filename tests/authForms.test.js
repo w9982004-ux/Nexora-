@@ -21,3 +21,12 @@ test('récupération : e-mail valide requis', () => {
   assert.equal(validateResetRequest({ email: '' }).ok, false)
   assert.equal(validateResetRequest({ email: 'a@b.cd' }).ok, true)
 })
+
+test('inscription : compte personnel par défaut, organisationnel possible, autre valeur refusée', () => {
+  const base = { email: 'amina@exemple.cd', password: 'motdepasse1', confirm: 'motdepasse1', acceptTerms: 'on' }
+  assert.equal(validateRegister(base).value.accountKind, 'personnel')
+  assert.equal(validateRegister({ ...base, accountKind: 'organisation' }).value.accountKind, 'organisation')
+  const admin = validateRegister({ ...base, accountKind: 'administrateur' })
+  assert.equal(admin.ok, false)
+  assert.ok(admin.errors.accountKind)
+})

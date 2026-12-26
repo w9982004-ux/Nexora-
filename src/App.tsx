@@ -10,7 +10,12 @@ import { favoriteIds, isFavorite, toggleFavorite, type FavoriteRecord } from './
 import { recordActivity, type ActivityEntry } from './activity.js'
 import { DashboardPage, NotificationsPage, formatTime } from './pages/PersonalPages'
 import { opportunityHash } from './opportunityNavigation.js'
-import { DEFAULT_PAGE, canonicalPage, pageHash, resolveHash } from './pageRoutes.js'
+import { DEFAULT_PAGE, canonicalPage, organizationHash, pageHash, resolveHash } from './pageRoutes.js'
+import { AdminPage } from './pages/AdminPage'
+import { OrganizationsPage, type MyOrganization } from './pages/OrganizationsPage'
+import { demoModerationHistory, demoOrganizations } from './data/demoAdmin'
+import { ACCOUNT_KINDS } from './organizations.js'
+import type { ModerationHistoryEntry } from './moderation.js'
 import { typesForPage } from './publicationTypes.js'
 import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
 import { addNotification, countUnread, markAllNotificationsRead, removeNotification, setNotificationRead, type AppNotification, type NotificationType } from './notifications.js'
@@ -27,20 +32,22 @@ import { validatePublication, type PublicationValue } from './publicationForm.js
 import { todayIso } from './publicationStatus.js'
 import {
   ArrowRight, Bookmark, Building2, CalendarDays, ChevronDown, CircleHelp, Compass, GraduationCap, Handshake, Home, House, MapPin, Menu, MessageCircle,
-  LayoutDashboard, Search, X, Plus, UserRound, LogIn, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail,
+  LayoutDashboard, Search, X, Plus, UserRound, LogIn, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail, ShieldCheck,
 } from 'lucide-react'
 
 const opportunityIds = opportunities.map((item) => item.id)
+const organizationIds = demoOrganizations.map((item) => item.id)
 
 type NavItem = { label: string; icon: typeof Compass }
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: 'ESPACE PRINCIPAL', items: [{ label: 'Accueil', icon: House }, { label: 'Découvrir', icon: Compass }] },
+  { title: 'ESPACE PRINCIPAL', items: [{ label: 'Accueil', icon: House }, { label: 'Découvrir', icon: Compass }, { label: 'Organisations', icon: Building2 }] },
   { title: 'RUBRIQUES', items: [
     { label: 'Emplois et stages', icon: BriefcaseBusiness }, { label: 'Universités et formations', icon: GraduationCap }, { label: 'Bourses', icon: Award },
     { label: 'Services et ventes', icon: Store }, { label: 'Locations', icon: Home }, { label: 'Partenariats et projets', icon: Handshake }, { label: 'Événements', icon: CalendarDays },
   ] },
   { title: 'MON ESPACE', items: [{ label: 'Tableau de bord', icon: LayoutDashboard }, { label: 'Messages', icon: MessageCircle }, { label: 'Mes annonces', icon: PenLine }, { label: 'Favoris', icon: Bookmark }, { label: 'Mon profil', icon: UserRound }] },
   { title: 'AIDE', items: [{ label: 'Aide et FAQ', icon: CircleHelp }, { label: 'Contact', icon: Mail }] },
+  { title: 'GESTION (APERÇU)', items: [{ label: 'Administration', icon: ShieldCheck }] },
 ]
 
 const PAGE_INTROS: Record<string, { eyebrow: string; description: string; placeholder: string }> = {
@@ -57,6 +64,11 @@ function App() {
   const [activeNav, setActiveNav] = useState(DEFAULT_PAGE)
   const [missingOpportunity, setMissingOpportunity] = useState(false)
   const [missingPage, setMissingPage] = useState(false)
+  const [selectedOrganizationId, setSelectedOrganizationId] = useState<number | null>(null)
+  const [missingOrganization, setMissingOrganization] = useState(false)
+  const [myOrganization, setMyOrganization] = useState<MyOrganization | null>(null)
+  const [organizationFormOpen, setOrganizationFormOpen] = useState(false)
+  const [moderationHistory, setModerationHistory] = useState<ModerationHistoryEntry[]>(demoModerationHistory)
   const [toast, setToast] = useState('')
   const [notifications, setNotifications] = useState<AppNotification[]>(() => addNotification(addNotification([], { text: 'Bienvenue sur NEXORA ! Tes notifications de démonstration apparaîtront ici.', page: 'Tableau de bord', type: 'systeme' }), { text: 'Rappel de sécurité : une vraie offre ne demande jamais de payer pour postuler. Ne partage pas ton numéro, échange par la messagerie NEXORA.', page: 'Aide et FAQ', type: 'alerte' }))
   const [activity, setActivity] = useState<ActivityEntry[]>([])
@@ -87,7 +99,7 @@ function App() {
 
   useEffect(() => {
     const syncFromUrl = () => {
-      const target = resolveHash(window.location.hash, opportunityIds)
+      const target = resolveHash(window.location.hash, opportunityIds, organizationIds)
       if (target.kind === 'opportunity') {
         setSelectedOpportunityId(target.id)
         setMissingOpportunity(target.id === null)
@@ -96,8 +108,10 @@ function App() {
       }
       setSelectedOpportunityId(null)
       setMissingOpportunity(false)
-    setMissingPage(false)
+      setSelectedOrganizationId(target.kind === 'organization' ? target.id : null)
+      setMissingOrganization(target.kind === 'organization' && target.id === null)
       setMissingPage(target.kind === 'unknown')
+      if (target.kind === 'organization') { setActiveNav('Organisations'); return }
       setActiveNav(target.kind === 'page' ? target.page : DEFAULT_PAGE)
     }
     syncFromUrl()
@@ -110,9 +124,9 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const title = selectedOpportunityId ? opportunities.find((item) => item.id === selectedOpportunityId)?.title : missingOpportunity ? 'Fiche introuvable' : missingPage ? 'Page introuvable' : activeNav
+    const title = selectedOpportunityId ? opportunities.find((item) => item.id === selectedOpportunityId)?.title : missingOpportunity || missingOrganization ? 'Fiche introuvable' : missingPage ? 'Page introuvable' : selectedOrganizationId ? demoOrganizations.find((item) => item.id === selectedOrganizationId)?.name : activeNav
     document.title = `${title ?? 'NEXORA'} — NEXORA`
-  }, [activeNav, selectedOpportunityId, missingOpportunity, missingPage])
+  }, [activeNav, selectedOpportunityId, missingOpportunity, missingPage, selectedOrganizationId, missingOrganization])
 
   useEffect(() => {
     if (!showPublish && !showAccount) return
@@ -225,11 +239,26 @@ function App() {
     setSelectedOpportunityId(null)
     setMissingOpportunity(false)
     setMissingPage(false)
+    setSelectedOrganizationId(null)
+    setMissingOrganization(false)
     setActiveNav(page)
     setMobileMenu(false)
     setNotificationsOpen(false)
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
+  const openOrganization = (id: number | null) => {
+    if (id === null) { goTo('Organisations'); return }
+    window.history.pushState({}, '', `${baseUrl()}${organizationHash(id)}`)
+    setSelectedOpportunityId(null)
+    setMissingOpportunity(false)
+    setMissingPage(false)
+    setMissingOrganization(false)
+    setSelectedOrganizationId(id)
+    setActiveNav('Organisations')
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  const organizationFor = (name: string) => demoOrganizations.find((item) => item.name === name) ?? null
+  const startOrganizationProfile = () => { setOrganizationFormOpen(true); goTo('Organisations') }
   const filtersFor = (page: string) => filtersByPage[page] ?? EMPTY_FILTERS
   const setFiltersFor = (page: string) => (next: ListingFilters) => setFiltersByPage((current) => ({ ...current, [page]: next }))
   const searchFromHome = (query: string, province: string) => {
@@ -397,8 +426,9 @@ function App() {
   )
 
   const renderPage = () => {
-    if (selectedOpportunity) return <OpportunityDetail item={selectedOpportunity} saved={saved} onToggleSaved={toggleSaved} onContact={contactAbout} onBack={closeOpportunity} onBrowse={goTo} />
+    if (selectedOpportunity) return <OpportunityDetail organization={organizationFor(selectedOpportunity.organization)} onOpenOrganization={openOrganization} item={selectedOpportunity} saved={saved} onToggleSaved={toggleSaved} onContact={contactAbout} onBack={closeOpportunity} onBrowse={goTo} />
     if (missingOpportunity) return <NotFoundState title="Cette fiche n’existe pas ou n’est plus disponible" description="Le lien est peut-être incorrect ou l’annonce a été retirée." primary={{ label: 'Voir les annonces', onClick: () => goTo('Découvrir') }} secondary={{ label: 'Retour à l’accueil', onClick: () => goTo('Accueil') }} />
+    if (missingOrganization) return <NotFoundState title="Ce profil d’organisation n’existe pas" description="Le lien est peut-être incorrect ou le profil a été retiré." primary={{ label: 'Voir les organisations', onClick: () => goTo('Organisations') }} secondary={{ label: 'Retour à l’accueil', onClick: () => goTo('Accueil') }} />
     if (missingPage) return <NotFoundState title="Cette page n’existe pas" description="L’adresse est peut-être mal saisie ou la page a été déplacée. Tu peux revenir à l’accueil ou parcourir les annonces." primary={{ label: 'Retour à l’accueil', onClick: () => goTo('Accueil') }} secondary={{ label: 'Aide et FAQ', onClick: () => goTo('Aide et FAQ') }} />
     if (activeNav === 'Accueil') return <HomePage items={opportunities} saved={saved} goTo={goTo} onSearch={searchFromHome} onOpen={openOpportunity} onToggleSaved={toggleSaved} onPublish={openPublish} />
     if (activeNav === 'Découvrir') return renderDiscover()
@@ -411,6 +441,7 @@ function App() {
     if (activeNav === 'Favoris') return <PageIntro eyebrow="TES ANNONCES ENREGISTRÉES" title="Mes favoris" description={`${saved.length} annonce${saved.length > 1 ? 's' : ''} enregistrée${saved.length > 1 ? 's' : ''} dans cet aperçu.`} icon={<Bookmark size={22} />}>{saved.length > 0 && <div className="favorites-toolbar"><span className="results-count">Du plus récent au plus ancien · dernier ajout {formatTime(favorites.reduce((a, b) => (a.savedAt > b.savedAt ? a : b)).savedAt)}</span><button type="button" className="advanced-filter" onClick={() => { setFavorites([]); setToast('Tous les favoris ont été retirés.'); logActivity('Tous les favoris retirés', 'Favoris') }}>Tout retirer</button></div>}<OpportunityCards items={saved.map((id) => opportunities.find((item) => item.id === id)).filter((item): item is (typeof opportunities)[number] => Boolean(item))} {...cardProps} emptyTitle="Tu n’as pas encore de favoris" emptyDescription="Parcours les annonces et utilise le symbole marque-page pour enregistrer celles que tu souhaites retrouver ici." emptyAction={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Découvrir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} /><DemoNotice text="Aperçu de démonstration : tes favoris sont conservés temporairement dans cette page et disparaîtront au rechargement. Aucun compte ni stockage permanent n’est actif." /></PageIntro>
     if (activeNav === 'Mon profil') return (
       <PageIntro eyebrow="TON ESPACE PERSONNEL" title="Mon profil" description="Un profil simple pour présenter ton parcours et recevoir des opportunités pertinentes." icon={<UserRound size={22} />}>
+        <section className="account-kind" aria-label="Type de compte"><div><span className="eyebrow muted">TYPE DE COMPTE</span><strong>{ACCOUNT_KINDS[0].label}</strong><p>{ACCOUNT_KINDS[0].description}</p></div><div><p>{myOrganization ? <>Profil d’organisation préparé : <strong>{myOrganization.name}</strong>. Il reste distinct de ton profil personnel.</> : ACCOUNT_KINDS[1].description}</p><button type="button" className="advanced-filter" onClick={() => myOrganization ? goTo('Organisations') : startOrganizationProfile()}><Building2 size={15} aria-hidden="true" /> {myOrganization ? 'Voir mon organisation' : 'Préparer un profil d’organisation'}</button></div></section>
         {profile && !profileEditing ? (
           <div className="profile-panel"><div className="profile-cover"><div className="profile-avatar-large" aria-hidden="true">{profile.displayName.charAt(0).toLocaleUpperCase('fr')}</div></div><div className="profile-details"><div><h3>{profile.displayName}</h3><p>Ton profil simple, visible uniquement dans cet aperçu.</p></div><div className="profile-fields"><div><span>Ville et province</span><strong>{profile.city}, {profile.province}</strong></div><div><span>Université ou établissement</span><strong>{profile.institution || 'Non renseigné'}</strong></div><div><span>Domaine ou filière</span><strong>{profile.study}</strong></div><div><span>Ce que tu recherches</span><strong>{profile.goal}</strong></div><div><span>Situation actuelle</span><strong>{profile.situation || 'Non renseignée'}</strong></div><div><span>Compétences ou centres d’intérêt</span><strong>{profile.skills || 'Non renseignés'}</strong></div><div><span>Visibilité</span><strong>{PROFILE_VISIBILITY.find((v) => v.id === profile.visibility)?.label}</strong></div></div>{profile.bio && <div className="profile-fields"><div><span>Présentation</span><strong className="profile-bio">{profile.bio}</strong></div></div>}
             {(() => { const view = publicProfileView(profile, profile.visibility === 'membres' ? 'membre' : 'public'); return <div className="profile-public-preview" aria-label="Aperçu public du profil"><h4>Ce que les autres verraient</h4>{view ? <><p><strong>{view.displayName}</strong> · {view.location}</p>{view.institution && <p>{view.institution}</p>}<p>{[view.situation, view.study].filter(Boolean).join(' · ')} — recherche : {view.goal}</p>{view.bio && <p className="profile-bio">{view.bio}</p>}{view.skills && <p>{view.skills}</p>}{profile.visibility === 'membres' && <p>Visible seulement par les membres connectés.</p>}</> : <p>Profil privé : personne d’autre ne le voit.</p>}<p>Ton e-mail et ton numéro ne sont jamais affichés.</p></div> })()}
@@ -439,13 +470,20 @@ function App() {
         <DemoNotice text="Profil de démonstration : il reste dans cette page et disparaît au rechargement. Aucune donnée n’est envoyée à un serveur." />
       </PageIntro>
     )
+    if (activeNav === 'Organisations') return <OrganizationsPage key={organizationFormOpen ? 'form' : 'list'} organizations={demoOrganizations} listings={opportunities} provinces={provinces} selectedId={selectedOrganizationId} onSelect={openOrganization} mine={myOrganization} startEditing={organizationFormOpen}
+      onSaveMine={(org) => { const isUpdate = myOrganization !== null; setMyOrganization(org); setOrganizationFormOpen(false); setToast(isUpdate ? 'Profil d’organisation mis à jour dans cet aperçu.' : 'Profil d’organisation préparé dans cet aperçu : statut « Non vérifié ».'); logActivity(`${isUpdate ? 'Profil d’organisation modifié' : 'Profil d’organisation préparé'} : ${org.name}`, 'Organisations') }}
+      onPrepareRequest={() => { setMyOrganization((current) => current && { ...current, requestPrepared: true }); setToast('Demande de vérification préparée, non transmise : le statut reste « Non vérifié ».'); notify('Statut : ta demande de vérification est préparée mais non transmise (aucun serveur). Le profil reste « Non vérifié ».', 'Organisations', 'statut'); logActivity('Demande de vérification préparée (non transmise)', 'Organisations') }}
+      {...cardProps} />
+    if (activeNav === 'Administration') return <AdminPage listings={opportunities} localPublications={publications} organizations={demoOrganizations} history={moderationHistory}
+      sessionReports={chats.filter((c) => c.report).map((c) => ({ id: 500 + c.id, target: `Conversation avec « ${c.name} »`, reason: c.report!.reason, details: c.report!.details, at: c.report!.at }))}
+      onAttempt={(entry, message) => { setModerationHistory((current) => [entry, ...current]); setToast(message) }} />
     if (activeNav === 'Contact') return <ContactPage goTo={goTo} />
     if (activeNav === 'Conditions d’utilisation') return <TermsPage goTo={goTo} />
     if (activeNav === 'Politique de confidentialité') return <PrivacyPage goTo={goTo} />
     return <HelpPage goTo={goTo} />
   }
 
-  const pageLabel = selectedOpportunity || missingOpportunity ? 'Fiche détaillée' : missingPage ? 'Page introuvable' : activeNav
+  const pageLabel = selectedOpportunity || missingOpportunity ? 'Fiche détaillée' : missingPage || missingOrganization ? 'Page introuvable' : activeNav
   const navButton = ({ label, icon: Icon }: NavItem) => <button type="button" key={label} aria-current={activeNav === label && !selectedOpportunity ? 'page' : undefined} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>{label === 'Favoris' && saved.length > 0 && <span className="nav-count">{saved.length}</span>}</button>
 
   return (
@@ -486,7 +524,7 @@ function App() {
         {[{ label: 'Messages', icon: MessageCircle }, { label: 'Tableau de bord', icon: UserRound }].map(({ label, icon: Icon }) => { const active = !selectedOpportunity && (activeNav === label || (label === 'Tableau de bord' && ['Mon profil', 'Mes annonces', 'Favoris', 'Notifications'].includes(activeNav))); return <button type="button" key={label} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined} onClick={() => goTo(label)}><Icon size={20} aria-hidden="true" /><span>{label === 'Tableau de bord' ? 'Mon espace' : label}</span></button> })}
       </nav>
       {showPublish && <PublishDialog key={editingPublicationId ?? 'new'} initial={editingPublication?.value ?? null} editing={editingPublication !== null} onClose={() => { setShowPublish(false); setEditingPublicationId(null) }} onSaveDraft={(value) => savePublication(value, false)} onSubmit={(value) => savePublication(value, true)} />}
-      {showAccount && <AccountDialog key={accountMode} mode={accountMode} onModeChange={setAccountMode} onClose={() => setShowAccount(false)} onCreateProfile={() => { setShowAccount(false); goTo('Mon profil') }} />}
+      {showAccount && <AccountDialog key={accountMode} mode={accountMode} onModeChange={setAccountMode} onClose={() => setShowAccount(false)} onCreateProfile={() => { setShowAccount(false); goTo('Mon profil') }} onCreateOrganization={() => { setShowAccount(false); startOrganizationProfile() }} />}
     </div>
   )
 }

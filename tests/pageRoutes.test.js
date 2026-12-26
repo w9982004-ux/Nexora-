@@ -62,3 +62,15 @@ test('distingue pages, fiches valides, fiches introuvables et fragments inconnus
   assert.deepEqual(resolveHash('#opportunite/abc', [1, 2]), { kind: 'opportunity', id: null })
   assert.deepEqual(resolveHash('#autre', [1, 2]), { kind: 'unknown' })
 })
+
+test('adresses des organisations et de l’administration', async () => {
+  const { resolveHash, organizationHash, pageHash } = await import('../src/pageRoutes.js')
+  assert.equal(pageHash('Organisations'), '#organisations')
+  assert.equal(pageHash('Administration'), '#administration')
+  assert.equal(organizationHash(3), '#organisation/3')
+  assert.deepEqual(resolveHash('#organisation/3', [], [1, 3]), { kind: 'organization', id: 3 })
+  assert.deepEqual(resolveHash('#organisation/9', [], [1, 3]), { kind: 'organization', id: null })
+  assert.deepEqual(resolveHash('#organisation/abc', [], [1]), { kind: 'organization', id: null })
+  assert.deepEqual(resolveHash('#organisation/1', []), { kind: 'organization', id: null })
+  assert.throws(() => organizationHash(0))
+})

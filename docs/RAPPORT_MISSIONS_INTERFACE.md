@@ -144,3 +144,28 @@ Branche : `build/nexora-foundation`. Aucun backend ni service externe n’a ét�
 ### Limites
 
 - Pas d’authentification réelle, pas d’envoi de messages, pas de modération : tout dépend d’un backend qui n’est pas connecté.
+
+## Mission 5 — Administration, modération et organisations
+
+Détails et décisions : `docs/ADMINISTRATION.md`.
+
+**Réalisé (interface uniquement)**
+- `#administration` : tableau de bord et statistiques de base, publications en attente /
+  approuvées / refusées, signalements (dont ceux faits pendant la session), gestion des
+  utilisateurs (pseudonymes, sans coordonnées), vérifications, historique des actions.
+- Approbation, refus (motif 10–300 caractères, numéro refusé), classement, suspension,
+  vérification : toujours avec confirmation, jamais exécutés.
+- `#organisations` et `#organisation/<id>` : annuaire filtrable (type, statut, province,
+  recherche sans accents), profils avec nom, description, localisation, domaine, informations
+  publiques, publications associées et statut de vérification ; profil inconnu → page 404.
+- Préparation du profil de « Mon organisation », distinct du profil personnel, toujours
+  « Non vérifié » ; demande de vérification préparée et non transmise.
+- Choix compte personnel / organisationnel à l’inscription (démo) et rappel sur « Mon profil ».
+- Lien vers l’organisation et son statut depuis la fiche d’annonce.
+
+**Tests** : 132/132 unitaires ; TypeScript et compilation sans erreur ni avertissement ;
+E2E mission 5 117/117 (Android 360 px, tablette 768 px, ordinateur 1280 px) ; non-régression
+fonctionnelle 80/80 et parcours 64/64 ; audit d’affichage 156 pages × écrans, axe-core 0 violation.
+
+**Limites** : aucun rôle réel, aucune décision appliquée, aucune vérification possible,
+rien n’est conservé après rechargement. Tout dépend du futur backend.

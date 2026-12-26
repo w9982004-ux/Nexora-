@@ -10,6 +10,8 @@ import type { PublicationStatusId } from '../publicationStatus.js'
 import type { FavoriteRecord } from '../favorites.js'
 import type { AppNotification } from '../notifications.js'
 import type { ChatConversation, ChatMessage } from '../messaging.js'
+import type { Organization } from '../organizations.js'
+import type { ModerationDecision, ModerationHistoryEntry } from '../moderation.js'
 
 /** Single switch the UI can read to keep its wording honest. */
 export const BACKEND_CONNECTED = false as const
@@ -58,4 +60,31 @@ export interface MessagingService {
   send(conversationId: number, text: string): Promise<ChatMessage>
   block(userId: string, blocked: boolean): Promise<void>
   report(conversationId: number, reason: string, details: string): Promise<void>
+}
+
+/**
+ * Organisations. Le statut de vérification est en lecture seule pour le client :
+ * le serveur seul écrit verification.status et confirmedBy.
+ */
+export interface OrganizationService {
+  list(filters?: { query?: string; type?: string }): Promise<(Organization & { id: number })[]>
+  get(id: number): Promise<(Organization & { id: number }) | null>
+  saveMine(profile: Omit<Organization, 'verification'>): Promise<Organization & { id: number }>
+  /** Crée une demande « en_attente » ; les justificatifs passent par un stockage privé. */
+  requestVerification(organizationId: number): Promise<void>
+}
+
+/**
+ * Modération. Chaque appel doit être refusé par le serveur si la session n’a pas
+ * le rôle modérateur (rôle stocké dans une table dédiée, jamais dans le profil
+ * ni dans le navigateur) ; chaque décision est journalisée côté serveur.
+ */
+export interface ModerationService {
+  /** Indique seulement s’il faut afficher l’interface : le serveur revérifie à chaque action. */
+  canModerate(): Promise<boolean>
+  queue(status: 'en_attente' | 'publie' | 'refuse'): Promise<{ id: number; title: string; status: PublicationStatusId }[]>
+  reports(state?: 'ouvert' | 'classe' | 'traite'): Promise<{ id: number; target: string; reason: string; state: string }[]>
+  users(): Promise<{ id: number; pseudonym: string; accountKind: 'personnel' | 'organisation'; state: 'actif' | 'suspendu' }[]>
+  decide(decision: ModerationDecision): Promise<void>
+  history(): Promise<ModerationHistoryEntry[]>
 }
