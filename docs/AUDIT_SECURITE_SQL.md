@@ -230,3 +230,14 @@ La fonction actuelle ne reçoit pas de motif et ne produit pas d'événement d'a
 **Tests requis dans une base NEXORA isolée :** utilisateur ordinaire refusé ; modérateur actif autorisé ; modérateur désactivé refusé ; motif obligatoire ; échec d'insertion du journal entraînant l'annulation de la modification de l'annonce ; impossibilité pour un compte ordinaire de modifier/supprimer le journal ; cohérence des états avant/après et de l'identité serveur.
 
 **Portée :** constat statique du brouillon uniquement. Aucun SQL exécuté, aucune base connectée et aucune donnée modifiée.
+
+
+## Correctif frontend — compatibilité avec l'identité réelle du modérateur (26 décembre 2026)
+
+La fonction `src/opportunityTrust.js` exige toujours que la source de données soit explicitement marquée comme provenant du backend connecté, que l'annonce porte le statut `verified`, qu'une date valide soit fournie et qu'une source HTTPS publique soit présente.
+
+Le contrôle de l'identité de vérification a été aligné sur la migration SQL : `verified_by` contient l'identifiant authentifié du modérateur, et non la chaîne fixe `serveur`. Le frontend accepte maintenant un identifiant de vérificateur non vide, sous réserve du contrôle `backendConnected === true`. Le futur adaptateur devra mapper explicitement les champs SQL `verification_status`, `verified_by`, `verified_at` et `source_url` vers les propriétés frontend correspondantes et ne devra activer ce marqueur que pour des données effectivement lues depuis le backend protégé.
+
+Des tests natifs couvrent l'identifiant du modérateur, l'absence de connexion backend, les métadonnées manquantes, les dates invalides et les URL non publiques.
+
+**Limite importante :** le dépôt ne contient toujours pas d'adaptateur backend connecté. L'interface ne doit donc pas activer `backendConnected` sur la seule base d'une variable locale ou d'un champ fourni par un formulaire. Ce correctif aligne le contrat de données ; il ne rend pas les annonces de démonstration réelles et ne permet pas encore de publier des annonces vérifiées.
