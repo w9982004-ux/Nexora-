@@ -20,6 +20,12 @@ Statut : **interfaces préparées, aucune fonction réelle**. `BACKEND_CONNECTED
   « Vérifié » ne peut apparaître, sauf dans la légende explicative des statuts.
 - Aucun changement de base de données, de SQL, de RLS ni de secret n’a été fait.
 
+## Vérification des annonces et des bourses
+
+- Une annonce de bourse doit fournir un lien HTTPS vers la source officielle de l’organisateur ; le formulaire rejette les liens HTTP et les URL mal formées.
+- Ce contrôle de format ne prouve pas l’authenticité du site ni l’existence du financement. Une personne habilitée doit vérifier l’organisateur, la source, les critères, la couverture, la date limite et le canal de candidature avant toute approbation.
+- Les annonces soumises restent « En attente » et ne doivent jamais être présentées comme des bourses confirmées. Aucun exemple fictif ne doit être converti en annonce réelle.
+
 ## À faire côté serveur avant toute mise en service
 
 1. Table de rôles séparée (jamais dans le profil), vérifiée par le serveur à chaque action.
