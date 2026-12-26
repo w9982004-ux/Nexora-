@@ -34,6 +34,7 @@ test('aucune action n’est exécutée par le navigateur, même avec un rôle pr
 test('historique : une tentative est marquée non exécutée', () => {
   const entry = attemptHistoryEntry({ action: 'approuver', targetId: 2, reason: '' }, 'Annonce test', '2026-12-26T08:00:00.000Z')
   assert.equal(entry.executed, false)
+  assert.equal(entry.demo, true, 'une tentative locale doit être explicitement identifiée comme aperçu')
   assert.equal(entry.label, 'Approuver la publication')
 })
 
