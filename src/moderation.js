@@ -54,7 +54,7 @@ export function requestModerationAction(decision, { backendConnected = false } =
 
 /** Entrée d’historique pour une tentative faite dans l’aperçu (jamais exécutée). */
 export function attemptHistoryEntry(decision, targetLabel, now = new Date().toISOString()) {
-  return { id: `tentative-${now}-${decision.action}-${decision.targetId}`, at: now, action: decision.action, label: MODERATION_ACTIONS[decision.action]?.label ?? decision.action, target: targetLabel, reason: decision.reason, executed: false, demo: false }
+  return { id: `tentative-${now}-${decision.action}-${decision.targetId}`, at: now, action: decision.action, label: MODERATION_ACTIONS[decision.action]?.label ?? decision.action, target: targetLabel, reason: decision.reason, executed: false, demo: true }
 }
 
 /** Statistiques simples calculées à partir des listes fournies. */
