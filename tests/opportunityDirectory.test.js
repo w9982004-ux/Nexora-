@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { filterOpportunityListings } from '../src/opportunityDirectory.js'
 
 const listings = [
-  { id: 1, type: 'Emploi', title: 'Assistant administratif', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Stage administratif à temps partiel.' },
-  { id: 2, type: 'Université', title: 'Bourse d’excellence', organization: 'Programme Avenir RDC', location: 'Candidature nationale', province: null, city: null, description: 'Accompagnement des étudiants.' },
-  { id: 3, type: 'Emploi', title: 'Stage en communication', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Projets créatifs et communication digitale.' },
-  { id: 4, type: 'Emploi', title: 'Assistant en classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', province: 'Kongo-Central', city: 'Matadi', description: 'Mission administrative.' },
+  { id: 1, status: 'publie', type: 'Emploi', title: 'Assistant administratif', organization: 'Kivu Innovation Hub', location: 'Gombe, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Stage administratif à temps partiel.' },
+  { id: 2, status: 'publie', type: 'Université', title: 'Bourse d’excellence', organization: 'Programme Avenir RDC', location: 'Candidature nationale', province: null, city: null, description: 'Accompagnement des étudiants.' },
+  { id: 3, status: 'publie', type: 'Emploi', title: 'Stage en communication', organization: 'Studio Démo Mosaïque', location: 'Lingwala, Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Projets créatifs et communication digitale.' },
+  { id: 4, status: 'publie', type: 'Emploi', title: 'Assistant en classement', organization: 'Bureau Démo Horizon', location: 'Matadi, Kongo Central', province: 'Kongo-Central', city: 'Matadi', description: 'Mission administrative.' },
 ]
 
 test('returns every listing when no filters are selected', () => {
@@ -43,9 +43,9 @@ test('returns an empty array for conflicting filters and preserves original reco
 })
 
 const taggedListings = [
-  { id: 1, type: 'Emploi', tag: 'Temps partiel', title: 'Assistant administratif', organization: 'Hub', location: 'Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Mission.' },
-  { id: 2, type: 'Université', tag: 'Bourse', title: 'Programme d’excellence', organization: 'Avenir', location: 'National', province: null, city: null, description: 'Accompagnement.' },
-  { id: 3, type: 'Emploi', tag: 'Stage', title: 'Communication digitale', organization: 'Studio', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Projets créatifs.' },
+  { id: 1, status: 'publie', type: 'Emploi', tag: 'Temps partiel', title: 'Assistant administratif', organization: 'Hub', location: 'Kinshasa', province: 'Kinshasa', city: 'Kinshasa', description: 'Mission.' },
+  { id: 2, status: 'publie', type: 'Université', tag: 'Bourse', title: 'Programme d’excellence', organization: 'Avenir', location: 'National', province: null, city: null, description: 'Accompagnement.' },
+  { id: 3, status: 'publie', type: 'Emploi', tag: 'Stage', title: 'Communication digitale', organization: 'Studio', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Projets créatifs.' },
 ]
 
 test('finds a listing by its tag or category label', () => {
@@ -77,9 +77,9 @@ test('search covers explicit province and city fields', () => {
 })
 
 const kindListings = [
-  { id: 1, kind: 'emploi', type: 'Emploi', title: 'Vendeur en boutique', organization: 'Démo', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Temps partiel.' },
-  { id: 2, kind: 'stage', type: 'Stage', title: 'Stage comptable', organization: 'Démo', location: 'Bukavu', province: 'Sud-Kivu', city: 'Bukavu', description: 'Trois mois.' },
-  { id: 3, kind: 'vente', type: 'Vente', title: 'Téléphone d’occasion', organization: 'Démo', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Bon état.' },
+  { id: 1, status: 'publie', kind: 'emploi', type: 'Emploi', title: 'Vendeur en boutique', organization: 'Démo', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Temps partiel.' },
+  { id: 2, status: 'publie', kind: 'stage', type: 'Stage', title: 'Stage comptable', organization: 'Démo', location: 'Bukavu', province: 'Sud-Kivu', city: 'Bukavu', description: 'Trois mois.' },
+  { id: 3, status: 'publie', kind: 'vente', type: 'Vente', title: 'Téléphone d’occasion', organization: 'Démo', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', description: 'Bon état.' },
 ]
 
 test('filters a page by its list of publication types', () => {
@@ -95,6 +95,12 @@ test('every query word must match, in any order', () => {
 })
 
 import { listingInstitutions } from '../src/opportunityDirectory.js'
+
+
+test('refuse les annonces sans statut explicite ou avec un statut inconnu', () => {
+  const unverified = [{ ...listings[0], status: undefined }, { ...listings[1], status: 'verified-by-user' }]
+  assert.deepEqual(filterOpportunityListings(unverified), [])
+})
 
 const combo = [
   { id: 1, kind: 'stage', category: 'etudes', type: 'Stage', title: 'Stage en comptabilité', organization: 'Démo A', location: 'Goma', province: 'Nord-Kivu', city: 'Goma', institution: 'Campus Démo du Kivu', description: 'Exemple', tag: 'Stage', status: 'publie', deadline: null },
