@@ -3,7 +3,7 @@
  *
  * A client-side status string is not proof of moderation. Public results are
  * enabled only when the app is connected to the trusted backend and the
- * backend returns its reserved verification marker plus audit metadata.
+ * backend returns a non-empty authenticated moderator ID plus audit metadata.
  * The server must enforce the same rule and must never accept these fields
  * from a publication form or ordinary user update.
  */
