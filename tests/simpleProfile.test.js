@@ -63,6 +63,8 @@ test('visibilité : privé par défaut, ville et établissement masqués par dé
   assert.equal(publicProfileView(members, 'public'), null)
   assert.ok(publicProfileView(members, 'membre'))
   assert.ok(validateSimpleProfile({ ...valid, visibility: 'tout le monde' }, provinces).errors.visibility)
+  const corruptedVisibility = { ...members, visibility: 'unexpected-value' }
+  assert.equal(publicProfileView(corruptedVisibility, 'membre'), null, 'une visibilité inconnue doit rester privée')
 })
 
 test('la vue publique ne contient aucune coordonnée', () => {
