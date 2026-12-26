@@ -402,7 +402,7 @@ function App() {
       <PageIntro eyebrow={intro.eyebrow} title={page} description={intro.description} icon={PAGE_ICONS[page]}>
         {page === 'Bourses' && <ScholarshipSources />}
         <ListingBrowser id={`page-${pageHash(page).slice(1)}`} items={verifiedOpportunities} kinds={typesForPage(page)} filters={filtersFor(page)} onChange={setFiltersFor(page)} placeholder={intro.placeholder} {...cardProps} />
-        <DemoNotice text="Les annonces visibles sont des exemples fictifs. Les annonces réelles seront ajoutées après la mise en place de la publication et de la vérification." />
+        <DemoNotice text="Les annonces fictives ne sont pas affichées dans les résultats publics. Les annonces réelles apparaîtront après la mise en place d’une vérification côté serveur." />
       </PageIntro>
     )
   }
