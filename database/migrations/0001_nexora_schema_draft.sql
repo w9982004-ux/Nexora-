@@ -81,6 +81,41 @@ create table if not exists public.reports (
   constraint reports_has_target check (opportunity_id is not null or message_id is not null)
 );
 
+-- Horodatage et index : à valider sur la version PostgreSQL cible.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $
+begin
+  new.updated_at := pg_catalog.now();
+  return new;
+end;
+$;
+
+drop trigger if exists profiles_set_updated_at on public.profiles;
+create trigger profiles_set_updated_at
+before update on public.profiles
+for each row execute function public.set_updated_at();
+
+drop trigger if exists opportunities_set_updated_at on public.opportunities;
+create trigger opportunities_set_updated_at
+before update on public.opportunities
+for each row execute function public.set_updated_at();
+
+create index if not exists opportunities_public_search_idx
+  on public.opportunities (status, province, city, kind);
+create index if not exists opportunities_deadline_idx
+  on public.opportunities (deadline);
+create index if not exists opportunities_owner_idx
+  on public.opportunities (created_by);
+create index if not exists messages_conversation_created_idx
+  on public.messages (conversation_id, created_at desc);
+create index if not exists conversation_members_user_idx
+  on public.conversation_members (user_id);
+create index if not exists reports_reporter_idx
+  on public.reports (reporter_id);
+
 -- Toutes les tables exposées sont protégées par RLS.
 alter table public.profiles enable row level security;
 alter table public.institutions enable row level security;
