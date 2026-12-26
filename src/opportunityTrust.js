@@ -27,7 +27,7 @@ function isPublicWebAddress(value) {
 }
 
 export function isPubliclyVerifiedOpportunity(item, { backendConnected = false } = {}) {
-  if (backendConnected !== true || !item || item.status !== 'publie' || item.verificationStatus !== 'verified') return false
+  if (backendConnected !== true || !item || item.localDraft === true || item.status !== 'publie' || item.verificationStatus !== 'verified') return false
   // Le backend SQL conserve l'identifiant authentifié du modérateur (verified_by),
   // pas une chaîne fixe comme « serveur ». Le backendConnected doit être fourni
   // uniquement par le futur adaptateur connecté à la source serveur de confiance.
