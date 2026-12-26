@@ -4,88 +4,103 @@ Date : 26 décembre 2026 · Dépôt `w9982004-ux/Nexora-` · Branche `build/nexo
 
 ## Verdict
 
-**NEXORA n’est pas prêt pour la production.** L’interface est complète et testée, mais il n’y a ni authentification réelle, ni base de données connectée, ni envoi de messages, ni modération. Toutes les données sont des démonstrations en mémoire, effacées au rechargement. La version actuelle convient à une **préversion de démonstration** clairement signalée comme telle.
+**NEXORA n’est pas prêt pour la production.** Les interfaces principales, y compris Administration et Organisations, sont présentes. En revanche, il n’y a ni authentification réelle, ni base de données connectée, ni envoi de messages, ni modération réelle. Les données restent des démonstrations en mémoire, effacées au rechargement. La version actuelle convient uniquement à une **préversion de démonstration** clairement signalée comme telle.
 
 ## 1. Les 14 lots examinés
 
 | # | Lot | État |
 | --- | --- | --- |
-| 1 | Navigation et menus (latéral, mobile, barre du bas, pied de page, retour arrière) | Terminé (interface) |
-| 2 | Boutons et formulaires | Terminé (interface) |
-| 3 | Publications (11 types, brouillon, soumission, modification, suppression) | Interface terminée, sauvegarde non |
-| 4 | Catégories et statuts | Interface terminée, modération non |
+| 1 | Navigation et menus (latéral, mobile, barre du bas, pied de page, retour arrière) | Terminé côté interface |
+| 2 | Boutons et formulaires | Terminé côté interface |
+| 3 | Publications (11 types, brouillon, soumission, modification, suppression) | Interface terminée, sauvegarde serveur absente |
+| 4 | Catégories et statuts | Interface terminée, modération serveur absente |
 | 5 | Recherche et filtres (accents, 26 provinces, villes, établissements, combinaison) | Terminé sur données de démonstration |
-| 6 | Profils | Interface terminée, sauvegarde non |
-| 7 | Favoris | Interface terminée, sauvegarde non |
-| 8 | Notifications | Interface terminée, envoi réel non |
-| 9 | Messagerie | Interface terminée, envoi réel non |
-| 10 | Parcours utilisateurs (inscription, connexion, mot de passe, candidature) | Interface terminée, authentification non |
-| 11 | Interfaces d’administration | **Non commencé** |
-| 12 | Profils organisationnels | **Non commencé** (seul un champ « Organisation » existe dans les annonces) |
-| 13 | Affichage et accessibilité | Terminé |
-| 14 | Qualité technique et préparation à la mise en ligne | Terminé côté interface ; dépendances backend ouvertes |
+| 6 | Profils | Interface terminée, sauvegarde serveur absente |
+| 7 | Favoris | Interface terminée, sauvegarde serveur absente |
+| 8 | Notifications | Interface terminée, envoi et stockage réels absents |
+| 9 | Messagerie | Interface terminée, envoi et stockage réels absents |
+| 10 | Parcours utilisateurs (inscription, connexion, mot de passe, candidature) | Interface de démonstration terminée, authentification et candidatures serveur absentes |
+| 11 | Interfaces d’administration | **Interface présente** : tableau de bord, files de modération, signalements, utilisateurs, vérifications et historique. Aucune action réelle ; aucun rôle administrateur serveur |
+| 12 | Profils organisationnels | **Interface présente** : annuaire, filtres, fiche, création/modification locale et préparation d’une demande de vérification. Aucun profil ni statut persisté côté serveur |
+| 13 | Affichage et accessibilité | Contrôles d’audit documentés comme réussis ; à revalider sur le commit courant |
+| 14 | Qualité technique et préparation à la mise en ligne | Préparation frontend effectuée ; backend, tests RLS et validation de lancement restent ouverts |
 
 ## 2. Corrections de cet audit
 
-- Contraste insuffisant (WCAG AA) sur environ 50 couleurs de texte gris, violet, vert, orange et beige : corrigé. Plus aucune violation axe-core.
+- Contraste insuffisant (WCAG AA) sur environ 50 couleurs de texte gris, violet, vert, orange et beige : corrigé selon le rapport d’audit.
 - Textes de 9 à 10 px : portés à 11 px minimum.
-- Fiche détaillée : débordement horizontal de 15 px sur tablette portrait et 5 px sur tablette paysage. La fiche passe sur une colonne sous 1100 px.
-- Adresse inconnue : affichait l’accueil sans rien dire. Nouvelle page « Erreur 404 » avec retour à l’accueil et accès à l’aide.
-- Fiche introuvable : pas de titre principal (h1). Corrigé avec le même écran d’état.
-- Liens du pied de page (30 px) et liens « Tout voir » ou « Créer » du tableau de bord (18 px) : zones tactiles agrandies.
-- Champ de recherche (21 px de haut) : 40 px.
-- Mode maintenance préparé : `VITE_NEXORA_MAINTENANCE=true npx vite build` produit un site qui n’affiche qu’un écran de maintenance (message personnalisable avec `VITE_NEXORA_MAINTENANCE_MESSAGE`).
-- Métadonnées : Open Graph (titre, description, langue `fr_CD`) et `noindex, nofollow` pour que les moteurs n’indexent pas une préversion aux contenus fictifs.
+- Fiche détaillée : débordement horizontal sur tablette corrigé par une mise en page sur une colonne sous 1100 px.
+- Adresse inconnue : nouvelle page « Erreur 404 » avec retour à l’accueil et accès à l’aide.
+- Fiche introuvable : titre principal (h1) ajouté à l’écran d’état.
+- Liens du pied de page et liens « Tout voir » ou « Créer » : zones tactiles agrandies.
+- Champ de recherche : hauteur augmentée.
+- Mode maintenance préparé avec `VITE_NEXORA_MAINTENANCE=true`.
+- Métadonnées Open Graph et `noindex, nofollow` prévues pour éviter l’indexation d’une préversion fictive.
 
-## 3. Fichiers modifiés
+## 3. Interfaces Administration et Organisations vérifiées dans le code
 
-`index.html`, `src/App.tsx`, `src/main.tsx`, `src/components/ui.tsx`, `src/styles.css`, `src/siteStatus.js`, `src/siteStatus.d.ts`, `src/vite-env.d.ts`, `tests/siteStatus.test.js`, `docs/RAPPORT_FINAL.md`.
+Les fichiers suivants existent sur la branche :
 
-## 4. Tests réellement exécutés
+- `src/pages/AdminPage.tsx` : huit sections (tableau de bord, annonces en attente, approuvées, refusées, signalements, utilisateurs, vérifications, historique). La page affiche explicitement qu’il s’agit d’un aperçu sans privilège ; les décisions ne sont pas exécutées.
+- `src/pages/OrganizationsPage.tsx` : annuaire, recherche et filtres, fiche de structure, formulaire de profil, préparation locale d’une demande de vérification. Les données sont fictives ou locales.
+- `src/services/backendContracts.ts` : contrats prévus pour les services d’organisation et de modération ; `BACKEND_CONNECTED = false`.
+- `docs/ADMINISTRATION.md` : règles de sécurité et limites de la démonstration.
+- `tests/organizations.test.js` : tests de validation, types, statuts et filtres organisationnels.
 
-| Test | Résultat |
+**Correction importante :** l’affirmation « Administration et profils organisationnels absents » dans une précédente version de ce rapport était fausse. Les interfaces sont présentes ; ce sont leurs services backend qui manquent.
+
+## 4. Tests rapportés
+
+Les rapports de mission indiquent les résultats suivants sur les commits audités précédemment. Ils ne constituent pas une nouvelle exécution sur le commit de cette correction :
+
+| Contrôle rapporté | Résultat rapporté |
 | --- | --- |
-| Tests unitaires `npm test` | 119 / 119 |
-| `npx tsc --noEmit` | 0 erreur |
-| `npm run build` et build Pages `--base=/Nexora-/` | Réussis, aucun avertissement |
-| `npm audit` | 0 vulnérabilité |
-| Audit d’affichage : 22 adresses × 6 écrans (320, 360, 393, 768, 1024, 1280 px) | 132 contrôles : aucun débordement, un seul h1 par page, aucune erreur ni avertissement console, aucun lien externe |
-| Accessibilité axe-core (WCAG 2 A et AA), 360 et 1280 px | 0 violation après correction (44 violations de contraste avant) |
-| Tests fonctionnels (Android 360, tablette 768, ordinateur 1280) | 80 / 80 : menus, pied de page, retour arrière, 404, recherche sans accents, 26 provinces, filtres combinés et réinitialisation, favoris, 11 types d’annonce, profil et refus du numéro, notifications, tableau de bord, contact |
-| Parcours (mêmes écrans) | 64 / 64 : connexion, inscription, mot de passe oublié, focus et Échap des fenêtres, messagerie, blocage, signalement, candidature, annonce expirée, modification et suppression |
-| Build en mode maintenance | Écran de maintenance seul, application non chargée |
+| Tests unitaires | 119 / 119 |
+| TypeScript et build | Réussis |
+| Audit d’affichage multi-écrans | 132 contrôles sans débordement signalé |
+| Accessibilité axe-core WCAG 2 A/AA | 0 violation après correction |
+| Parcours fonctionnels | 80 / 80 |
+| Parcours utilisateurs | 64 / 64 |
+| Build en mode maintenance | Écran de maintenance seul |
 
-Les scripts de navigateur des missions 1 à 4 ont été perdus avec l’ancien environnement de test. Ceux de cet audit ont été réécrits et couvrent les mêmes parcours.
+Une nouvelle exécution CI doit confirmer ces résultats sur le dernier commit.
 
 ## 5. Problèmes restants
 
-- Uniquement des données fictives ; rien n’est enregistré durablement.
-- Les pages Conditions et Confidentialité sont des projets : elles doivent être validées par un juriste (droit de la RDC, données personnelles) et compléter l’éditeur, l’adresse et le contact officiels.
-- Aucune adresse de contact réelle : le formulaire de contact n’envoie rien.
-- Pas d’image de partage (`og:image`), pas d’adresse canonique ni de sitemap tant qu’aucun domaine définitif n’existe.
-- Pas de fichier de verrouillage des dépendances (`package-lock.json`) dans le dépôt.
-- Administration et profils organisationnels absents.
+- Données fictives ou locales ; rien n’est persisté dans une base.
+- Aucun fournisseur d’authentification ni SDK backend dans `package.json`.
+- Les pages Conditions et Confidentialité doivent être validées et complétées avec les coordonnées officielles.
+- Le formulaire de contact n’envoie aucun message.
+- Pas de domaine définitif, d’adresse canonique, de sitemap ni d’image de partage.
+- Pas de fichier de verrouillage des dépendances (`package-lock.json`).
+- Les interfaces Administration et Organisations existent, mais leurs opérations sensibles sont volontairement inactives.
+- Les établissements, organisations et annonces de démonstration ne sont pas des offres réelles vérifiées.
 
 ## 6. Dépendances backend
 
-Détail dans `docs/PREPARATION_BACKEND.md` et `src/services/backendContracts.ts`. Le backend retenu sous réserve dans `docs/DECISION_BACKEND.md` (Neon) n’est ni créé ni relié. Le schéma `database/migrations/0001_nexora_schema_draft.sql` reste un brouillon non appliqué.
+Le backend envisagé est décrit dans `docs/DECISION_BACKEND.md`, sous réserve de validation. Aucun projet backend NEXORA n’est créé ou relié. Le fichier SQL `database/migrations/0001_nexora_schema_draft.sql` est un brouillon non appliqué.
 
-- Authentification (inscription, connexion, session, réinitialisation par e-mail).
-- Base de données : profils, annonces, favoris, notifications, conversations, signalements, blocages.
-- Règles d’accès par utilisateur (Row-Level Security) et validation serveur de chaque formulaire.
-- Modération : statuts Publié / Refusé, traitement des signalements, expiration automatique.
-- Messagerie réelle et états envoyé / reçu / lu.
-- Envoi d’e-mails (réinitialisation, contact, notifications), avec consentement.
-- Administration (modérateurs, rôles) et comptes d’organisation vérifiés.
+À réaliser dans un environnement NEXORA isolé avant toute mise en service :
+
+- Authentification : inscription, confirmation e-mail, connexion, session, déconnexion et réinitialisation.
+- Persistance : profils, annonces, favoris, notifications, organisations, conversations, messages, candidatures, signalements et blocages.
+- Accès : politiques RLS et tests avec utilisateur anonyme, utilisateur A, utilisateur B et modérateur.
+- Messagerie : invitation sécurisée du destinataire, contrôle d’appartenance, envoi et états réels.
+- Modération : rôle serveur séparé, approbation/refus, traitement des signalements, suspension et journal d’audit.
+- Organisations : création persistante, rattachement des annonces, demande de vérification et confirmation exclusivement côté serveur.
+- Notifications et e-mails : stockage serveur et envoi avec consentement.
 
 ## 7. Recommandations avant lancement
 
-1. Créer le backend après validation, appliquer le schéma et tester les règles d’accès avec plusieurs comptes.
-2. Brancher les services un par un sur les contrats existants, en gardant les messages « démonstration » tant qu’un service n’est pas réel.
-3. Construire l’administration (modération des annonces et des signalements) avant d’ouvrir la publication au public.
-4. Définir les profils organisationnels et leur vérification, pour limiter les fausses offres.
-5. Faire valider les pages légales et publier une adresse de contact officielle.
-6. Remplacer les données fictives par de vraies annonces vérifiées, ou afficher un état vide.
-7. Choisir le domaine, puis retirer `noindex`, ajouter l’adresse canonique, le sitemap et l’image de partage.
-8. Ajouter un fichier de verrouillage des dépendances et des tests de navigateur dans la CI.
-9. Faire un test avec de vrais utilisateurs sur des téléphones Android d’entrée de gamme et une connexion lente.
+1. Valider et créer un backend NEXORA isolé, sans réutiliser de projet NAKAMA.
+2. Compléter et tester le schéma SQL avant toute migration.
+3. Mettre en place l’authentification et les règles d’accès, puis les tester avec plusieurs comptes.
+4. Brancher progressivement les profils, annonces, favoris et organisations.
+5. Ajouter les procédures sécurisées de conversation et de modération avant d’activer les boutons correspondants.
+6. Ajouter candidatures et notifications persistantes.
+7. Faire valider les pages légales et publier un contact officiel.
+8. Générer et vérifier un fichier de verrouillage des dépendances.
+9. Refaire les tests navigateur et sécurité sur le commit final.
+10. Choisir un domaine avant de retirer `noindex`, puis ajouter canonique, sitemap et image de partage.
+
+Aucune étape de ce rapport n’autorise une fusion dans `main`, une modification de production, l’activation d’un service payant ou l’exécution du SQL sans validation explicite.
