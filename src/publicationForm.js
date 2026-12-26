@@ -14,6 +14,15 @@ function isValidCalendarDate(value) {
     && date.getUTCMonth() === month - 1
     && date.getUTCDate() === day
 }
+function isOfficialHttpsUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && Boolean(url.hostname.includes('.')) && !url.username && !url.password
+  } catch {
+    return false
+  }
+}
+
 const clean = (value) => (typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '')
 const cleanMultiline = (value) => (typeof value === 'string' ? value.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '')
 
@@ -77,6 +86,7 @@ export function validatePublication(input = {}, { mode = 'submit', today } = {})
     else if (field.kind === 'select' && !field.options.includes(raw)) errors[key] = 'Choisis une option de la liste.'
     else if (field.kind === 'date' && !isValidCalendarDate(raw)) errors[key] = 'Date invalide.'
     else if (field.kind === 'date' && today && raw < today) errors[key] = 'Cette date est déjà passée.'
+    else if (type?.id === 'bourse' && field.id === 'officialSource' && !isOfficialHttpsUrl(raw)) errors[key] = 'Ajoute un lien officiel valide commençant par https://.'
   }
   if (type?.id === 'universitaire' && submit && !value.institution) errors.institution = 'Indique l’université ou l’établissement concerné.'
   if (type?.id === 'evenement' && value.deadline && value.fields.eventDate && value.deadline > value.fields.eventDate) errors.deadline = 'L’échéance d’inscription doit précéder la date de l’événement.'
