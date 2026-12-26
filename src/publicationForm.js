@@ -17,7 +17,10 @@ function isValidCalendarDate(value) {
 function isPublicHttpsUrl(value) {
   try {
     const url = new URL(value)
-    const hostname = url.hostname.toLowerCase()\n    const isIpAddress = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(hostname) || hostname.includes(':')\n    const isLocalHost = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')\n    return url.protocol === 'https:' && hostname.includes('.') && !isIpAddress && !isLocalHost && !url.username && !url.password
+    const hostname = url.hostname.toLowerCase()
+    const isIpAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) || hostname.includes(':')
+    const isLocalHost = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')
+    return url.protocol === 'https:' && hostname.includes('.') && !isIpAddress && !isLocalHost && !url.username && !url.password
   } catch {
     return false
   }
