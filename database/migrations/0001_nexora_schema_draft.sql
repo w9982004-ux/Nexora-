@@ -86,12 +86,10 @@ create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = pg_catalog
-as $
-begin
-  new.updated_at := pg_catalog.now();
-  return new;
-end;
-$;
+as 'BEGIN
+  NEW.updated_at := pg_catalog.now();
+  RETURN NEW;
+END;';
 
 drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at
