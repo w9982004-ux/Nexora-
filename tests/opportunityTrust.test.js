@@ -30,3 +30,15 @@ test('rejects HTTP, malformed URLs and URLs containing credentials', () => {
     assert.equal(isPubliclyVerifiedOpportunity({ ...verified, sourceUrl }, { backendConnected: true }), false, sourceUrl)
   }
 })
+
+test('rejects local hostnames and IP addresses even over HTTPS', () => {
+  for (const sourceUrl of [
+    'https://localhost/opportunities',
+    'https://service.local/opportunities',
+    'https://127.0.0.1/opportunities',
+    'https://192.168.1.10/opportunities',
+    'https://[::1]/opportunities',
+  ]) {
+    assert.equal(isPubliclyVerifiedOpportunity({ ...verified, sourceUrl }, { backendConnected: true }), false, sourceUrl)
+  }
+})
