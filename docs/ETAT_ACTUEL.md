@@ -152,3 +152,14 @@ Les protections restent inchangées : branche `build/nexora-foundation` uniqueme
 - Les publications et profils d'organisation créés dans l'aperçu restent locaux à la session ; aucune annonce utilisateur n'est publiée ni vérifiée réellement.
 
 La correction est enregistrée sur `build/nexora-foundation`. Les workflows de tests et d'aperçu doivent être vérifiés avant de considérer cette étape comme validée.
+
+
+## Audit sécurité complémentaire — 26 décembre 2026 (organisations et sources de bourses)
+
+- **Rattachement des annonces aux organisations** : le frontend associe encore les publications au nom exact de la structure. Ce mécanisme sert uniquement à l’affichage de la maquette ; il ne prouve ni l’identité de l’organisation ni le droit d’un compte à publier en son nom. Des noms identiques peuvent créer une association ambiguë.
+- **Contrôle requis avant activation réelle** : le backend devra attribuer un identifiant stable à chaque organisation, enregistrer les membres autorisés dans une relation dédiée et vérifier côté serveur les droits à chaque création, modification, soumission ou retrait d’annonce. Les changements sensibles devront être journalisés. Une valeur envoyée par le navigateur ne constitue jamais une preuve d’appartenance.
+- **Profils d’organisation** : le formulaire actuel prépare un profil dans la session locale. La demande de vérification n’est pas transmise et aucun compte organisationnel réel n’est créé.
+- **Bourses et liens sources** : le formulaire accepte uniquement une adresse web publique en HTTPS (et refuse notamment les adresses locales, IP et URL avec identifiants). Cette validation vérifie le format et la sécurité de base du lien ; elle ne confirme ni l’identité du domaine, ni l’existence, ni l’actualité de la bourse. Une vérification humaine et serveur de la provenance reste obligatoire avant publication.
+- **État de l’infrastructure** : aucun backend NEXORA n’est connecté. Il est donc impossible de mettre en place honnêtement une authentification, des rôles organisationnels, une modération ou une publication persistante côté serveur dans cette étape. Ne pas simuler ces garanties dans le frontend.
+
+Ces limites doivent rester visibles jusqu’à l’implémentation et aux tests d’un backend dédié. Les protections du projet restent inchangées : branche `build/nexora-foundation` uniquement, pas de modification de `main`, pas de fusion ni de production, pas de service payant, pas de Lovable et aucune réutilisation de NAKAMA.
