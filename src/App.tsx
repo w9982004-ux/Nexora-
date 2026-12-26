@@ -23,6 +23,7 @@ import { addNotification, countUnread, markAllNotificationsRead, removeNotificat
 import { opportunities, demoUniversities, demoStudents, demoMessages, provinces, type DemoStudent, type DemoUniversity } from './data/demoContent'
 import { DemoNotice, EmptyState, ErrorBoundary, NotFoundState, PageIntro } from './components/ui'
 import { OpportunityCards, OpportunityDetail } from './components/OpportunityCards'
+import { ScholarshipSources } from './components/ScholarshipSources'
 import { EMPTY_FILTERS, ListingBrowser, type ListingFilters } from './components/ListingBrowser'
 import { CATEGORY_PAGES, HomePage } from './pages/HomePage'
 import { ContactPage, HelpPage, PrivacyPage, TermsPage } from './pages/InfoPages'
@@ -399,6 +400,7 @@ function App() {
     const intro = PAGE_INTROS[page]
     return (
       <PageIntro eyebrow={intro.eyebrow} title={page} description={intro.description} icon={PAGE_ICONS[page]}>
+        {page === 'Bourses' && <ScholarshipSources />}
         <ListingBrowser id={`page-${pageHash(page).slice(1)}`} items={verifiedOpportunities} kinds={typesForPage(page)} filters={filtersFor(page)} onChange={setFiltersFor(page)} placeholder={intro.placeholder} {...cardProps} />
         <DemoNotice text="Les annonces visibles sont des exemples fictifs. Les annonces réelles seront ajoutées après la mise en place de la publication et de la vérification." />
       </PageIntro>
