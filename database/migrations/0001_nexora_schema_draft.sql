@@ -38,7 +38,16 @@ create table if not exists public.opportunities (
   city text not null,
   description text not null check (char_length(description) between 30 and 5000),
   status text not null default 'pending' check (status in ('pending','published','rejected','closed')),
+  source_url text,
+  verification_status text not null default 'unverified'
+    check (verification_status in ('unverified','verified','rejected')),
+  verified_by text,
+  verified_at timestamptz,
   deadline date,
+  constraint opportunities_verified_evidence_check check (
+    verification_status <> 'verified'
+    or (source_url is not null and verified_by is not null and verified_at is not null)
+  ),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -129,7 +138,14 @@ grant usage on schema public to anonymous, authenticated;
 grant select on public.institutions, public.opportunities to anonymous;
 grant select, insert, update on public.profiles to authenticated;
 grant select on public.institutions to authenticated;
-grant select, insert, update on public.opportunities to authenticated;
+-- Les utilisateurs ordinaires ne peuvent ni écrire le statut, ni la preuve de vérification.
+-- Les privilèges au niveau colonne remplacent les anciens privilèges globaux INSERT/UPDATE.
+revoke insert, update on public.opportunities from authenticated;
+grant select on public.opportunities to authenticated;
+grant insert (title, organization, kind, province, city, description, deadline)
+  on public.opportunities to authenticated;
+grant update (title, organization, kind, province, city, description, deadline)
+  on public.opportunities to authenticated;
 grant select, insert, delete on public.favorites to authenticated;
 grant select, insert on public.conversations to authenticated;
 grant select on public.conversation_members to authenticated;
@@ -155,7 +171,14 @@ create policy institutions_verified_read on public.institutions
 -- Opportunités : lecture publique des annonces publiées ; propriétaire voit ses brouillons.
 create policy opportunities_published_read on public.opportunities
   for select to anonymous, authenticated
-  using (status = 'published' and (deadline is null or deadline >= current_date));
+  using (
+    status = 'published'
+    and verification_status = 'verified'
+    and source_url is not null
+    and verified_by is not null
+    and verified_at is not null
+    and (deadline is null or deadline >= current_date)
+  );
 create policy opportunities_owner_read on public.opportunities
   for select to authenticated using (created_by = (select auth.user_id()));
 -- Un utilisateur peut créer et corriger ses annonces en attente, mais pas les publier lui-même.
