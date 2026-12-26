@@ -78,7 +78,7 @@ create table if not exists public.reports (
   message_id uuid references public.messages(id) on delete set null,
   reason text not null check (char_length(reason) between 5 and 1000),
   created_at timestamptz not null default now(),
-  constraint reports_has_target check (opportunity_id is not null or message_id is not null)
+  constraint reports_exactly_one_target check ((opportunity_id is not null) <> (message_id is not null))
 );
 
 -- Horodatage et index : à valider sur la version PostgreSQL cible.
@@ -213,7 +213,33 @@ create policy messages_member_insert on public.messages
 create policy reports_owner_read on public.reports
   for select to authenticated using (reporter_id = (select auth.user_id()));
 create policy reports_owner_insert on public.reports
-  for insert to authenticated with check (reporter_id = (select auth.user_id()));
+  for insert to authenticated
+  with check (
+    reporter_id = (select auth.user_id())
+    and (
+      (
+        opportunity_id is not null
+        and exists (
+          select 1 from public.opportunities o
+          where o.id = reports.opportunity_id
+            and o.status = 'published'
+            and (o.deadline is null or o.deadline >= current_date)
+        )
+      )
+      or
+      (
+        message_id is not null
+        and exists (
+          select 1
+          from public.messages m
+          join public.conversation_members cm
+            on cm.conversation_id = m.conversation_id
+          where m.id = reports.message_id
+            and cm.user_id = (select auth.user_id())
+        )
+      )
+    )
+  );
 
 commit;
 
