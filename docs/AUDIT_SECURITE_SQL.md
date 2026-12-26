@@ -122,7 +122,7 @@ La politique publique `opportunities_published_read` filtre maintenant les annon
 
 Le brouillon impose désormais qu'un signalement cible exactement une annonce ou exactement un message. Lorsqu'il vise une annonce, celle-ci doit être publiée et non expirée. Lorsqu'il vise un message, le déclarant doit être membre de la conversation correspondante. La lecture des signalements reste privée. La file de traitement des signalements et les droits de modération ne sont toujours pas définis.
 
-**Correction de syntaxe :** le corps de la fonction `set_updated_at()` utilise les délimiteurs dollar PostgreSQL `$$` autour du bloc PL/pgSQL. Cette correction a été faite après relecture du fichier écrit sur la branche.
+**Correction de syntaxe :** le corps de la fonction `set_updated_at()` utilise maintenant une chaîne SQL entre apostrophes simples, afin d'éviter toute altération des délimiteurs dollar lors de l'écriture du fichier. La fonction doit toujours être validée sur la version PostgreSQL cible.
 
 **Tests à ajouter dans la base isolée :** annonces expirées/valides/sans échéance ; signalement d'une annonce publique ; rejet d'une annonce non publique ; signalement d'un message d'une conversation membre ; rejet d'un message d'une conversation tierce ; rejet d'un signalement contenant deux cibles ou aucune cible.
 
