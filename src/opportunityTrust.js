@@ -7,14 +7,28 @@
  * The server must enforce the same rule and must never accept these fields
  * from a publication form or ordinary user update.
  */
+function isPublicWebAddress(value) {
+  try {
+    const url = new URL(value)
+    const hostname = url.hostname.toLowerCase()
+    const isIpv4 = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(hostname)
+    const isIpv6 = hostname.includes(':') || hostname.startsWith('[')
+    const isLocal = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')
+    return url.protocol === 'https:'
+      && hostname.includes('.')
+      && !isIpv4
+      && !isIpv6
+      && !isLocal
+      && !url.username
+      && !url.password
+  } catch {
+    return false
+  }
+}
+
 export function isPubliclyVerifiedOpportunity(item, { backendConnected = false } = {}) {
   if (backendConnected !== true || !item || item.verificationStatus !== 'verified') return false
   if (item.verifiedBy !== 'serveur') return false
   if (typeof item.verifiedAt !== 'string' || !Number.isFinite(Date.parse(item.verifiedAt))) return false
-  try {
-    const source = new URL(item.sourceUrl)
-    return source.protocol === 'https:' && Boolean(source.hostname.includes('.')) && !source.username && !source.password
-  } catch {
-    return false
-  }
+  return isPublicWebAddress(item.sourceUrl)
 }
