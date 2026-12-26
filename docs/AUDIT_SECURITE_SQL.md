@@ -262,3 +262,13 @@ Ces protections sont uniquement écrites dans le fichier de migration ; elles ne
 6. Un compte non membre ne doit ni lire ni envoyer de message dans la conversation.
 
 **Limite :** aucune base NEXORA isolée n'est connectée à ce dépôt. Le SQL n'a pas été exécuté et n'est donc pas validé par PostgreSQL/Neon. Le branchement du backend et les tests réels restent bloquants.
+
+
+## Rectification des constats historiques — état au 26 décembre 2026
+
+Les passages antérieurs qui indiquent que la création transactionnelle des conversations ou la prévention des doublons/spams sont absentes décrivent l'état du schéma à la date de leur rédaction. Ils sont désormais dépassés par les correctifs ajoutés plus haut :
+
+- La fonction `start_conversation(text)` crée les deux appartenances de manière transactionnelle ; elle réutilise maintenant la conversation existante de la même paire et sérialise les appels concurrents.
+- Le déclencheur `messages_rate_limit_before_insert` ajoute un plafond serveur de 10 messages par minute et par compte.
+- Ces protections ne sont **pas validées en exécution** : les tests PostgreSQL/Neon avec comptes distincts et appels concurrents restent obligatoires.
+- Le blocage relatif au journal d'audit indépendant des décisions de modération demeure ouvert. La procédure de publication ne doit pas être considérée prête pour de vraies annonces tant que ce journal et ses tests ne sont pas ajoutés.
