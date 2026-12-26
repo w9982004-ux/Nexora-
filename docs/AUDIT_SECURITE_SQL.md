@@ -241,3 +241,24 @@ Le contrôle de l'identité de vérification a été aligné sur la migration SQ
 Des tests natifs couvrent l'identifiant du modérateur, l'absence de connexion backend, les métadonnées manquantes, les dates invalides et les URL non publiques.
 
 **Limite importante :** le dépôt ne contient toujours pas d'adaptateur backend connecté. L'interface ne doit donc pas activer `backendConnected` sur la seule base d'une variable locale ou d'un champ fourni par un formulaire. Ce correctif aligne le contrat de données ; il ne rend pas les annonces de démonstration réelles et ne permet pas encore de publier des annonces vérifiées.
+
+
+## Complément — protections de la messagerie (26 décembre 2026)
+
+Deux protections ont été ajoutées au brouillon SQL :
+
+- **Conversations privées en double :** `start_conversation` prend un verrou transactionnel par paire de comptes, recherche une conversation existante avec exactement ces deux membres et la réutilise. Cela évite les doublons, y compris lorsque les deux comptes lancent la création presque simultanément.
+- **Limitation d'envoi :** le déclencheur `messages_rate_limit_before_insert` limite chaque compte à 10 messages par fenêtre d'une minute côté base. Le compteur est mis à jour de manière atomique et la table de compteur n'est pas accessible aux rôles applicatifs.
+
+### Vérifications encore obligatoires
+
+Ces protections sont uniquement écrites dans le fichier de migration ; elles ne sont pas exécutées. Avant connexion de l'interface, tester dans une base NEXORA isolée :
+
+1. Deux appels simultanés à `start_conversation` pour la même paire doivent retourner le même identifiant.
+2. Deux conversations distinctes doivent rester possibles pour des paires différentes.
+3. Un compte ne doit pas pouvoir envoyer un message avec le `sender_id` d'un autre compte.
+4. Le 11e message dans une fenêtre d'une minute doit être refusé ; l'envoi doit redevenir possible après expiration de la fenêtre.
+5. Deux envois simultanés proches de la limite ne doivent pas dépasser le plafond.
+6. Un compte non membre ne doit ni lire ni envoyer de message dans la conversation.
+
+**Limite :** aucune base NEXORA isolée n'est connectée à ce dépôt. Le SQL n'a pas été exécuté et n'est donc pas validé par PostgreSQL/Neon. Le branchement du backend et les tests réels restent bloquants.
