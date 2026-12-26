@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight, KeyRound, LockKeyhole, UserPlus, X } from 'lucide-react'
 import { validateLogin, validateRegister, validateResetRequest } from '../authForms.js'
 import { ACCOUNT_KINDS } from '../organizations.js'
+import { useDialogAccessibility } from '../useDialogAccessibility.js'
 
 type Mode = 'login' | 'register' | 'reset'
 type Props = { mode: Mode; onModeChange: (mode: Mode) => void; onClose: () => void; onCreateProfile: () => void; onCreateOrganization: () => void }
@@ -23,7 +24,7 @@ export function AccountDialog({ mode, onModeChange, onClose, onCreateProfile, on
   const [done, setDone] = useState(false)
   const [kind, setKind] = useState('personnel')
   const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { ref.current?.focus(); const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey) }, [onClose])
+  useDialogAccessibility(ref, onClose)
   const copy = COPY[mode]
   const Icon = copy.icon
   const err = (name: string) => errors[name] && <span id={`account-${name}-error`} className="field-error">{errors[name]}</span>
