@@ -77,3 +77,17 @@ Le brouillon a été corrigé en qualifiant explicitement la colonne externe : `
 **Limite importante :** ce correctif est une correction statique du fichier SQL uniquement. Il n'a pas été exécuté sur PostgreSQL/Neon et ne prouve pas que le moteur RLS, les rôles ou les claims JWT sont correctement configurés. Avant tout branchement, il faut exécuter des tests négatifs avec deux comptes : un membre doit lire les messages de sa conversation, tandis qu'un compte non membre ne doit lire ni les messages ni les métadonnées de cette conversation.
 
 Le blocage P0 relatif à l'invitation sécurisée des membres reste présent. Aucun INSERT direct sur `conversation_members` ne doit être accordé aux utilisateurs ordinaires.
+
+## Correctif statique — horodatage et index
+
+Le brouillon SQL ajoute maintenant une fonction de trigger `public.set_updated_at()` avec un `search_path` fixé à `pg_catalog`, puis des triggers `BEFORE UPDATE` sur `profiles` et `opportunities`. Les colonnes `updated_at` sont ainsi actualisées par la base lors des modifications, au lieu de dépendre du client.
+
+Des index initiaux sont également ajoutés pour les filtres d'opportunités (statut, province, ville, type), les dates limites, le propriétaire d'une annonce, les messages par conversation/date, les appartenances par utilisateur et les signalements par auteur. Ils devront être confirmés avec les requêtes réelles et les plans `EXPLAIN` ; ils ne remplacent pas une mesure de charge.
+
+## P0 — preuve de provenance des annonces absente du schéma
+
+Le modèle `opportunities` ne contient actuellement aucun champ de source documentaire ni aucune preuve de vérification serveur. Le statut `published` suffit à rendre une annonce publique. La règle RLS empêche un utilisateur ordinaire de se publier lui-même, mais le brouillon ne définit pas encore le processus qui garantit qu'un modérateur ne publie qu'une offre authentique, actuelle et traçable.
+
+Avant de connecter les annonces réelles, définir une piste d'audit de vérification (URL source, date de contrôle, identité serveur du vérificateur, décision et historique), avec écriture réservée à un service/modérateur autorisé. Les utilisateurs ne doivent jamais pouvoir écrire eux-mêmes les attributs de vérification. Une URL HTTPS ou un champ booléen déclaré par l'auteur ne constitue pas une preuve d'authenticité. Tant que ce mécanisme n'existe pas, conserver la publication réelle bloquée et ne pas présenter les données de démonstration comme des offres confirmées.
+
+**Limite de validation :** les triggers et index sont ajoutés au fichier de migration uniquement. Aucun SQL n'a été exécuté sur PostgreSQL/Neon ; la syntaxe, les privilèges effectifs, les performances et les politiques doivent encore être testés dans une base NEXORA isolée.
