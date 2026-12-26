@@ -34,10 +34,17 @@ test('chaque type a des champs propres et les exige', () => {
 })
 
 test('la bourse exige une échéance et refuse une date passée', () => {
-  const bourse = { ...base, kind: 'bourse', fields: { level: 'Master', coverage: 'Frais académiques', eligibility: 'Étudiants inscrits en master.' } }
+  const bourse = { ...base, kind: 'bourse', fields: { level: 'Master', coverage: 'Frais académiques', eligibility: 'Étudiants inscrits en master.', officialSource: 'https://universite.example.org/bourses' } }
   assert.ok(validatePublication(bourse, { today }).errors.deadline)
   assert.ok(validatePublication({ ...bourse, deadline: '2026-12-01' }, { today }).errors.deadline)
   assert.equal(validatePublication({ ...bourse, deadline: '2027-02-01' }, { today }).ok, true)
+})
+
+test('une bourse exige un lien HTTPS officiel et refuse les liens non sécurisés ou invalides', () => {
+  const bourse = { ...base, kind: 'bourse', deadline: '2027-02-01', fields: { level: 'Master', coverage: 'Frais académiques', eligibility: 'Étudiants inscrits en master.', officialSource: 'http://site.example.org/bourse' } }
+  assert.match(validatePublication(bourse, { today }).errors['field.officialSource'], /https/i)
+  assert.match(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource: 'javascript:alert(1)' } }, { today }).errors['field.officialSource'], /https/i)
+  assert.equal(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource: 'https://site.example.org/bourse' } }, { today }).ok, true)
 })
 
 test('l’opportunité universitaire exige un établissement', () => {
