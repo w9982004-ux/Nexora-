@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Info, Plus, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { useDialogAccessibility } from '../useDialogAccessibility.js'
 import { citiesFor, provinces } from '../data/demoContent'
 import { PUBLICATION_LIMITS, validatePublication, type PublicationInput, type PublicationValue } from '../publicationForm.js'
 import { todayIso } from '../publicationStatus.js'
@@ -16,6 +17,8 @@ type Props = {
 const EMPTY: PublicationInput = { kind: '', direction: 'propose', title: '', description: '', organization: '', province: '', city: '', institution: '', deadline: '', conditions: '', fields: {} }
 
 export function PublishDialog({ initial, editing = false, onClose, onSaveDraft, onSubmit }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useDialogAccessibility(dialogRef, onClose)
   const [input, setInput] = useState<PublicationInput>(() => (initial ? { ...initial, fields: { ...initial.fields } } : EMPTY))
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [summary, setSummary] = useState('')
@@ -58,7 +61,7 @@ export function PublishDialog({ initial, editing = false, onClose, onSaveDraft, 
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="publish-modal publish-form-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="publish-modal publish-form-modal" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="publish-modal-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Fermer"><X size={20} /></button>
         <div className="modal-symbol" aria-hidden="true"><Plus size={23} /></div>
         <h2 id="publish-modal-title">{editing ? 'Modifier mon annonce' : type ? `Nouvelle annonce : ${type.label}` : 'Que veux-tu publier ?'}</h2>
