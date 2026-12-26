@@ -24,3 +24,30 @@ Aucun backend n’est connecté. Toutes les données ci-dessous vivent en mémoi
 - Toutes les validations du navigateur sont refaites côté serveur.
 - Les règles d’accès sont définies par utilisateur pour les profils, annonces, messages, favoris et notifications.
 - Les mots de passe ne transitent qu’en HTTPS et ne sont jamais stockés en clair.
+
+
+## Administration et organisations — état précis
+
+Les écrans existent déjà, mais ils ne doivent pas être confondus avec des fonctions serveur :
+
+- `src/pages/AdminPage.tsx` affiche des exemples fictifs et des éléments soumis dans la session. Les décisions de modération ne sont jamais exécutées.
+- `src/pages/OrganizationsPage.tsx` gère un annuaire et un profil local. La demande de vérification est seulement préparée dans le navigateur.
+- `BACKEND_CONNECTED` reste volontairement à `false`. Ne pas le passer à `true` avant que tous les services serveur et tests d'accès soient réellement opérationnels.
+
+### Travaux backend nécessaires
+
+1. Créer une table de rôles de modération séparée des profils. Le client ne peut ni s'attribuer un rôle ni modifier les rôles.
+2. Exposer des opérations serveur de modération qui vérifient le rôle à chaque appel, imposent un motif lorsque requis et écrivent un journal d'audit immuable.
+3. Ajouter les tables de candidatures et de notifications persistantes, avec politiques RLS par propriétaire et destinataire.
+4. Ajouter les rattachements entre organisations, membres autorisés et opportunités. Le rattachement doit être vérifié côté serveur ; ne pas se fier au nom d'organisation fourni par le navigateur.
+5. Ajouter un flux serveur de demande de vérification. Le statut « vérifié » et l'identité du vérificateur sont écrits uniquement par le serveur ; les justificatifs restent dans un stockage privé.
+6. Ajouter une invitation sécurisée au second membre d'une conversation. Aucun utilisateur ne doit pouvoir s'ajouter lui-même à une conversation arbitraire.
+7. Ajouter les procédures de blocage, signalement, traitement des signalements et notification du résultat.
+8. Tester les accès avec un visiteur anonyme, deux comptes distincts et un compte modérateur ; vérifier les tentatives d'accès croisé et les changements de rôle falsifiés.
+
+### Garde-fous
+
+- Ne pas créer de projet, base, compte ou secret externe sans accord explicite.
+- Ne pas utiliser les projets Supabase de NAKAMA.
+- Ne pas activer de service payant.
+- Ne pas activer les actions d'administration ou le badge « Vérifié » en mode démonstration.
