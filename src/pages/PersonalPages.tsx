@@ -38,7 +38,6 @@ export function NotificationsPage({ notifications, onOpen, onToggleRead, onMarkA
   const [unreadOnly, setUnreadOnly] = useState(false)
   const visible = filterNotifications(notifications, { type, unreadOnly })
   const unread = notifications.filter((item) => !item.read).length
-  const applications = getLocalApplications(conversations)
   return (
     <PageIntro eyebrow="MON ESPACE" title="Notifications" description="Réponses, messages, activité de tes annonces, changements de statut et alertes importantes." icon={<Bell size={22} />}>
       <div className="notification-filters" role="group" aria-label="Filtrer les notifications">
@@ -71,6 +70,7 @@ type DashboardProps = {
 
 export function DashboardPage({ profile, publications, conversations, favorites, notifications, activity, goTo, onOpen, onPublish, onOpenNotification, onToggleRead }: DashboardProps) {
   const unread = notifications.filter((item) => !item.read).length
+  const applications = getLocalApplications(conversations)
   const counts = publications.reduce<Record<string, number>>((acc, item) => ({ ...acc, [item.status]: (acc[item.status] ?? 0) + 1 }), {})
   const completeness = profileCompleteness(profile)
   const quick = [
