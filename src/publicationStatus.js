@@ -41,7 +41,9 @@ export function todayIso(now = new Date()) {
 
 /** A published listing whose deadline is before today is shown as expired. */
 export function effectiveStatus(item, today = todayIso()) {
-  const status = item?.status ?? 'publie'
+  // Fail closed: a missing or unknown status is never treated as public.
+  const status = item?.status
+  if (!PUBLICATION_STATUSES.some((entry) => entry.id === status)) return 'inconnu'
   if (status === 'publie' && typeof item?.deadline === 'string' && item.deadline && item.deadline < today) return 'expire'
   return status
 }
