@@ -80,7 +80,7 @@ test('la vue publique masque aussi les numéros présents dans d’anciennes don
     skills: 'Excel 0811223344',
   }
   const view = publicProfileView(legacy)
-  for (const value of Object.values(view)) assert.doesNotMatch(value, /\\d{8,}/)
+  for (const value of Object.values(view)) assert.doesNotMatch(value, /\d{8,}/)
   assert.match(view.displayName, /numéro masqué/)
   assert.match(view.location, /numéro masqué/)
 })
