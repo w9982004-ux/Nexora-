@@ -19,7 +19,9 @@ test('transitions autorisées et interdites', () => {
 test('une annonce publiée dont l’échéance est passée est expirée', () => {
   assert.equal(effectiveStatus({ status: 'publie', deadline: '2026-12-01' }, '2026-12-25'), 'expire')
   assert.equal(effectiveStatus({ status: 'publie', deadline: '2026-12-25' }, '2026-12-25'), 'publie')
-  assert.equal(effectiveStatus({ deadline: null }, '2026-12-25'), 'publie')
+  assert.equal(effectiveStatus({ deadline: null }, '2026-12-25'), 'inconnu', 'une annonce sans statut explicite ne doit jamais devenir publique')
+  assert.equal(effectiveStatus({}, '2026-12-25'), 'inconnu')
+  assert.equal(effectiveStatus({ status: 'publie-par-moi' }, '2026-12-25'), 'inconnu')
   assert.equal(effectiveStatus({ status: 'brouillon', deadline: '2026-01-01' }, '2026-12-25'), 'brouillon')
 })
 
