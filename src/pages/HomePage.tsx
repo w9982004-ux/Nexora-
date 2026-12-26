@@ -51,7 +51,7 @@ export function HomePage({ items, saved, goTo, onSearch, onOpen, onToggleSaved, 
       <nav className="category-grid" aria-label="Rubriques">
         {CATEGORY_PAGES.map((item) => {
           const count = items.filter((entry) => typesForPage(item.page).includes(entry.kind)).length
-          return <button type="button" className="category-tile" key={item.page} onClick={() => goTo(item.page)}><span className={`stat-icon ${item.tone}`} aria-hidden="true">{item.icon}</span><span className="category-tile-text"><strong>{item.page}</strong><small>{item.description}</small></span><span className="category-count">{count} exemple{count > 1 ? 's' : ''}</span></button>
+          return <button type="button" className="category-tile" key={item.page} onClick={() => goTo(item.page)}><span className={`stat-icon ${item.tone}`} aria-hidden="true">{item.icon}</span><span className="category-tile-text"><strong>{item.page}</strong><small>{item.description}</small></span><span className="category-count">{count} annonce{count > 1 ? 's' : ''}</span></button>
         })}
       </nav>
       <div className="section-heading home-latest"><div><div className="eyebrow muted">À NE PAS MANQUER</div><h2>Dernières annonces</h2><p>Annonces publiées après vérification.</p></div><span className="demo-label">SOURCES VÉRIFIÉES</span></div>
