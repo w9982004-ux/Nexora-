@@ -98,3 +98,19 @@ Aucune étape ci-dessus n'autorise une fusion dans `main`, un changement de prod
 4. Refaire les tests automatisés et le build sur chaque commit.
 
 Cette mise à jour ne change aucune règle de protection : pas de modification de `main`, pas de fusion, pas de production, pas de service payant, pas de Lovable et aucune réutilisation de NAKAMA.
+
+## Mise à jour — 26 décembre 2026 (favoris persistants sur l'appareil)
+
+- HEAD de la branche `build/nexora-foundation` : `71f8d36f2bb270c62a6f65d1bf77022fcc3a42c1`.
+- Les favoris sont désormais enregistrés dans le stockage local du navigateur et restaurés après actualisation.
+- Les données invalides et les doublons sont ignorés ; une erreur d'accès au stockage ne doit pas faire planter l'application.
+- Cette persistance est limitée à l'appareil et au navigateur. Elle n'est **pas synchronisée avec un compte**, ne constitue pas une sauvegarde serveur et peut être effacée avec les données du navigateur.
+- Tests dédiés ajoutés pour la restauration, l'écriture, les données malformées et les erreurs de stockage.
+- **Verify NEXORA**, run `51957128917` : succès. Installation, tests automatisés, TypeScript et build réussis.
+- **Preview GitHub Pages**, run `51957128924` : succès. Build, artefact et déploiement réussis sur le même commit.
+
+### Limites toujours présentes
+
+Les profils, annonces, organisations, conversations, messages et notifications ne sont pas encore persistés côté serveur. Les formulaires de compte ne créent pas encore de véritables comptes. Les exemples d'opportunités ne doivent pas être présentés comme des annonces vérifiées. Aucun backend NEXORA n'est connecté et aucun SQL n'a été exécuté.
+
+La suite reste : audit des parcours de profil et de publication, puis backend NEXORA isolé et gratuit uniquement lorsqu'un environnement dédié sera autorisé. Pas de changement de `main`, pas de fusion, pas de production, pas de service payant, pas de Lovable et aucune réutilisation de NAKAMA.
