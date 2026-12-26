@@ -60,6 +60,18 @@ create table if not exists public.moderator_accounts (
   created_at timestamptz not null default now()
 );
 
+-- Journal append-only des décisions de modération ; réservé au propriétaire DB.
+create table if not exists public.moderation_audit_log (
+  id bigint generated always as identity primary key,
+  opportunity_id uuid not null references public.opportunities(id) on delete restrict,
+  moderator_id text not null,
+  decision text not null check (decision in ('publish','reject')),
+  reason text not null check (char_length(reason) between 5 and 1000),
+  previous_status text not null,
+  new_status text not null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.favorites (
   user_id text not null default auth.user_id(),
   opportunity_id uuid not null references public.opportunities(id) on delete cascade,
@@ -187,7 +199,8 @@ for each row execute function public.enforce_message_rate_limit();
 -- La vérification de la source doit être effectuée humainement avant l'appel.
 create or replace function public.moderate_opportunity(
   p_opportunity_id uuid,
-  p_decision text
+  p_decision text,
+  p_reason text
 )
 returns void
 language plpgsql
@@ -196,6 +209,7 @@ set search_path = pg_catalog, public
 as 'DECLARE
   v_actor text;
   v_source text;
+  v_previous_status text;
 BEGIN
   v_actor := auth.user_id();
   IF v_actor IS NULL THEN
@@ -213,7 +227,11 @@ BEGIN
     RAISE EXCEPTION ''unsupported moderation decision'';
   END IF;
 
-  SELECT o.source_url INTO v_source
+  IF p_reason IS NULL OR pg_catalog.char_length(pg_catalog.btrim(p_reason)) NOT BETWEEN 5 AND 1000 THEN
+    RAISE EXCEPTION ''moderation reason must contain 5 to 1000 characters'';
+  END IF;
+
+  SELECT o.source_url, o.status INTO v_source, v_previous_status
   FROM public.opportunities o
   WHERE o.id = p_opportunity_id AND o.status = ''pending''
   FOR UPDATE;
@@ -241,10 +259,17 @@ BEGIN
         verified_at = pg_catalog.now()
     WHERE id = p_opportunity_id AND status = ''pending'';
   END IF;
+
+  INSERT INTO public.moderation_audit_log
+    (opportunity_id, moderator_id, decision, reason, previous_status, new_status)
+  VALUES (
+    p_opportunity_id, v_actor, p_decision, pg_catalog.btrim(p_reason),
+    v_previous_status, CASE WHEN p_decision = ''publish'' THEN ''published'' ELSE ''rejected'' END
+  );
 END;';
-revoke all on function public.moderate_opportunity(uuid, text) from public;
-revoke all on function public.moderate_opportunity(uuid, text) from anonymous;
-grant execute on function public.moderate_opportunity(uuid, text) to authenticated;
+revoke all on function public.moderate_opportunity(uuid, text, text) from public;
+revoke all on function public.moderate_opportunity(uuid, text, text) from anonymous;
+grant execute on function public.moderate_opportunity(uuid, text, text) to authenticated;
 
 -- Toutes les tables exposées sont protégées par RLS.
 alter table public.profiles enable row level security;
@@ -257,6 +282,7 @@ alter table public.messages enable row level security;
 alter table public.message_rate_limits enable row level security;
 alter table public.reports enable row level security;
 alter table public.moderator_accounts enable row level security;
+alter table public.moderation_audit_log enable row level security;
 
 -- Accès minimal par rôle. Les politiques ci-dessous filtrent ensuite chaque ligne.
 grant usage on schema public to anonymous, authenticated;
@@ -276,6 +302,7 @@ grant select on public.conversations to authenticated;
 grant select on public.conversation_members to authenticated;
 grant select on public.messages to authenticated;
 revoke all on public.message_rate_limits from public, anonymous, authenticated;
+revoke all on public.moderation_audit_log from public, anonymous, authenticated;
 revoke insert on public.messages from authenticated;
 grant insert (conversation_id, content) on public.messages to authenticated;
 grant select on public.reports to authenticated;
