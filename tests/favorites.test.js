@@ -20,6 +20,8 @@ test('bascule et refuse un identifiant invalide', () => {
   list = toggleFavorite(list, 1)
   assert.equal(list.length, 0)
   assert.equal(addFavorite([], Number.NaN).length, 0)
+  assert.equal(addFavorite([], 2, 'date invalide').length, 0)
+  assert.equal(addFavorite([], 0).length, 0)
 })
 
 test('restaure uniquement les favoris valides et sans doublons', async () => {
@@ -43,4 +45,6 @@ test('sauvegarde et gère un stockage indisponible', async () => {
   assert.deepEqual(readFavorites(storage), list)
   assert.equal(readFavorites({ getItem: () => '{broken json' }).length, 0)
   assert.equal(writeFavorites({ setItem: () => { throw new Error('blocked') } }, list), false)
+  assert.equal(writeFavorites({}, list), false)
+  assert.equal(writeFavorites(null, list), false)
 })
