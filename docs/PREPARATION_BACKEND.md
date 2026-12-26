@@ -79,3 +79,17 @@ Tant que cette fonction et ses tests ne sont pas présents, la messagerie backen
 - Le tableau de bord calcule un aperçu des candidatures à partir des conversations de la session. Les libellés « À compléter » et « Motivation rédigée · locale » ne signifient jamais « envoyée », « reçue » ou « acceptée ».
 - Le contrôle d'affichage des annonces publiques échoue désormais fermé en l'absence de backend connecté. Cette règle frontend ne remplace pas une autorisation côté serveur.
 - Aucun service backend n'a été créé, aucun secret ajouté et aucune migration SQL exécutée.
+
+
+## Réconciliation avec le brouillon SQL — 26 décembre 2026
+
+La migration statique a évolué depuis certains paragraphes historiques de ce document. Cette section décrit l'état actuel du fichier `database/migrations/0001_nexora_schema_draft.sql` et prévaut sur toute formulation antérieure qui le contredirait :
+
+- Une fonction `public.moderate_opportunity(uuid, text)` en `SECURITY DEFINER` et une table `public.moderator_accounts` existent désormais dans le brouillon. L'exécution est retirée à `PUBLIC` et au rôle anonyme, puis accordée au rôle authentifié ; la fonction contrôle que l'appelant est un modérateur actif et ne traite que les annonces `pending`.
+- Cette procédure exige actuellement une URL commençant par HTTPS pour publier, puis inscrit le compte modérateur et l'horodatage. Elle ne vérifie pas automatiquement l'authenticité de la source : le contrôle humain de l'organisateur, des critères et des dates reste indispensable avant l'appel.
+- Le brouillon possède maintenant les champs `source_url`, `verification_status`, `verified_by` et `verified_at`, ainsi que des privilèges par colonne qui empêchent les utilisateurs ordinaires de modifier les champs d'état et de vérification.
+- La contrainte des signalements impose maintenant exactement une cible (`opportunity_id` ou `message_id`). La politique d'insertion vérifie également que l'annonce est publiée et non expirée, ou que le déclarant appartient à la conversation du message ciblé.
+- Le problème de suppression des cibles signalées reste présent : les clés étrangères `ON DELETE SET NULL` peuvent faire violer la contrainte XOR et bloquer la suppression de la ressource. Une règle de conservation/anonymisation doit être décidée avant exécution.
+- Le blocage d'invitation reste entier : aucune procédure transactionnelle sûre n'ajoute le créateur et le correspondant à `conversation_members`. La messagerie backend ne doit pas être activée.
+
+Ces éléments restent du SQL de conception uniquement. Aucun serveur PostgreSQL/Neon n'a été configuré, aucune migration exécutée et aucune validation réelle des privilèges, de `SECURITY DEFINER`, de RLS ou des claims JWT n'a été effectuée. `BACKEND_CONNECTED` doit rester à `false`.
