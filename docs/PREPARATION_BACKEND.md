@@ -41,18 +41,21 @@ Les écrans existent déjà, mais ils ne doivent pas être confondus avec des fo
 - `src/pages/OrganizationsPage.tsx` gère un annuaire et un profil local. La demande de vérification est seulement préparée dans le navigateur.
 - `BACKEND_CONNECTED` reste volontairement à `false`. Ne pas le passer à `true` avant que tous les services serveur et tests d'accès soient réellement opérationnels.
 
-### Blocage identifié dans le brouillon SQL — conversations
+### État actuel du brouillon SQL — conversations
 
-Le fichier `database/migrations/0001_nexora_schema_draft.sql` ne doit pas être exécuté en l'état. La politique `conversations_creator_insert` autorise la création de la ligne de conversation, mais aucune politique ne permet au créateur d'insérer son propre premier enregistrement dans `conversation_members`. Or la lecture d'une conversation et l'envoi de messages exigent déjà une appartenance. Le commentaire SQL prévoit une procédure d'invitation, mais celle-ci n'est pas encore définie.
+Le fichier `database/migrations/0001_nexora_schema_draft.sql` ne doit toujours pas être exécuté en l'état. Il contient désormais `public.start_conversation(text)`, une fonction `SECURITY DEFINER` qui crée, dans une transaction, la conversation et les deux appartenances (créateur + destinataire). Elle résout donc l'ancien problème technique d'absence d'ajout des membres.
 
-Avant toute migration, il faudra ajouter une fonction serveur transactionnelle et contrôlée qui :
-- vérifie que l'utilisateur authentifié crée la conversation ;
-- crée la conversation et ajoute son créateur comme premier membre dans la même transaction ;
-- ajoute ensuite un correspondant uniquement après vérification du droit d'invitation ;
-- interdit l'ajout arbitraire d'un utilisateur à une conversation existante ;
-- est testée avec deux comptes distincts et un compte non membre.
+Cette correction ne rend pas le parcours sûr : la fonction accepte actuellement tout destinataire possédant un profil, sans demande préalable acceptée, contexte d'annonce vérifié, contrôle de blocage bilatéral, déduplication ni limite de fréquence. Elle permet donc encore les prises de contact non sollicitées et les créations répétées.
 
-Tant que cette fonction et ses tests ne sont pas présents, la messagerie backend reste bloquée et `BACKEND_CONNECTED` doit rester à `false`.
+Avant toute migration, remplacer ou renforcer ce parcours avec une fonction serveur transactionnelle qui :
+- vérifie l'identité authentifiée du demandeur et l'existence d'un contexte autorisé ;
+- crée d'abord une demande de contact en attente, ou n'ouvre une conversation qu'après consentement explicite du destinataire ;
+- refuse tout contact si l'un des comptes a bloqué l'autre ;
+- empêche les demandes/conversations actives en doublon et applique une limite de fréquence côté serveur ;
+- n'ajoute jamais un membre à une conversation arbitraire ;
+- est testée avec deux comptes distincts, un compte bloqué et un compte non membre.
+
+Tant que ces contrôles et leurs tests ne sont pas présents, la messagerie backend reste bloquée et `BACKEND_CONNECTED` doit rester à `false`.
 
 ### Travaux backend nécessaires
 
@@ -90,6 +93,6 @@ La migration statique a évolué depuis certains paragraphes historiques de ce d
 - Le brouillon possède maintenant les champs `source_url`, `verification_status`, `verified_by` et `verified_at`, ainsi que des privilèges par colonne qui empêchent les utilisateurs ordinaires de modifier les champs d'état et de vérification.
 - La contrainte des signalements impose maintenant exactement une cible (`opportunity_id` ou `message_id`). La politique d'insertion vérifie également que l'annonce est publiée et non expirée, ou que le déclarant appartient à la conversation du message ciblé.
 - Le problème de suppression des cibles signalées reste présent : les clés étrangères `ON DELETE SET NULL` peuvent faire violer la contrainte XOR et bloquer la suppression de la ressource. Une règle de conservation/anonymisation doit être décidée avant exécution.
-- Le blocage d'invitation reste entier : aucune procédure transactionnelle sûre n'ajoute le créateur et le correspondant à `conversation_members`. La messagerie backend ne doit pas être activée.
+- La fonction `public.start_conversation(text)` ajoute désormais le créateur et le correspondant à `conversation_members` dans une transaction. En revanche, elle ne vérifie pas le consentement, le contexte autorisé, les blocages, les doublons ni la fréquence des demandes. L'ancien défaut d'ajout des membres est corrigé dans le brouillon, mais le parcours reste trop permissif et la messagerie backend ne doit pas être activée.
 
 Ces éléments restent du SQL de conception uniquement. Aucun serveur PostgreSQL/Neon n'a été configuré, aucune migration exécutée et aucune validation réelle des privilèges, de `SECURITY DEFINER`, de RLS ou des claims JWT n'a été effectuée. `BACKEND_CONNECTED` doit rester à `false`.
