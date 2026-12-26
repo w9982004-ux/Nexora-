@@ -91,3 +91,21 @@ Le modèle `opportunities` ne contient actuellement aucun champ de source docume
 Avant de connecter les annonces réelles, définir une piste d'audit de vérification (URL source, date de contrôle, identité serveur du vérificateur, décision et historique), avec écriture réservée à un service/modérateur autorisé. Les utilisateurs ne doivent jamais pouvoir écrire eux-mêmes les attributs de vérification. Une URL HTTPS ou un champ booléen déclaré par l'auteur ne constitue pas une preuve d'authenticité. Tant que ce mécanisme n'existe pas, conserver la publication réelle bloquée et ne pas présenter les données de démonstration comme des offres confirmées.
 
 **Limite de validation :** les triggers et index sont ajoutés au fichier de migration uniquement. Aucun SQL n'a été exécuté sur PostgreSQL/Neon ; la syntaxe, les privilèges effectifs, les performances et les politiques doivent encore être testés dans une base NEXORA isolée.
+
+## Revue complémentaire — expiration et preuve de vérification
+
+### P0 — La lecture publique ne filtre pas les annonces expirées
+
+La politique `opportunities_published_read` autorise actuellement la lecture dès que `status = 'published'`. Elle ne vérifie pas `deadline`. Une annonce publiée dont la date limite est passée pourrait donc rester lisible par les visiteurs via la Data API, même si l'interface la masque.
+
+Avant tout branchement, la règle publique doit exclure les annonces expirées, avec une convention explicite pour les annonces sans date limite. La date doit être évaluée côté base/serveur, pas seulement par le navigateur. Tester une annonce expirée, une annonce valable aujourd'hui, une annonce future et une annonce sans échéance.
+
+### P0 — Les champs de preuve de vérification manquent au schéma
+
+Le contrôle frontend de confiance attend un marqueur de vérification émis par le serveur, un horodatage et une source HTTPS. La table `opportunities` du brouillon ne contient actuellement ni `source_url`, ni `verification_status`, ni `verified_by`, ni `verified_at`. Le schéma ne peut donc pas représenter la preuve attendue par le parcours de publication publique.
+
+Définir ces champs et leurs transitions côté serveur avant l'intégration. Un utilisateur ordinaire ne doit jamais pouvoir définir ou modifier le statut vérifié, l'identité du vérificateur ou l'horodatage. Une URL HTTPS n'est qu'un indice : la vérification humaine de l'organisateur et de l'offre doit être journalisée. Tester les tentatives de falsification avec deux comptes ordinaires.
+
+### Conséquence
+
+Le brouillon SQL reste une base de discussion et ne doit pas être exécuté ni connecté à l'interface en l'état. Les politiques RLS doivent être retestées sur une base NEXORA jetable après correction, avec accès anonyme et deux comptes distincts.
