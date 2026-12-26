@@ -11,7 +11,7 @@ function isPublicWebAddress(value) {
   try {
     const url = new URL(value)
     const hostname = url.hostname.toLowerCase()
-    const isIpv4 = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(hostname)
+    const isIpv4 = /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)
     const isIpv6 = hostname.includes(':') || hostname.startsWith('[')
     const isLocal = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')
     return url.protocol === 'https:'
