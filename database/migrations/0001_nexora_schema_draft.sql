@@ -157,7 +157,7 @@ BEGIN
     RAISE EXCEPTION ''moderator access required'';
   END IF;
 
-  IF p_decision NOT IN (''publish'', ''reject'') THEN
+  IF p_decision IS NULL OR p_decision NOT IN (''publish'', ''reject'') THEN
     RAISE EXCEPTION ''unsupported moderation decision'';
   END IF;
 
