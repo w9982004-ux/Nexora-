@@ -38,6 +38,8 @@ test('champs obligatoires, type, province et numéros refusés', () => {
   assert.equal(empty.errors.publicInfo, undefined)
   const phone = validateOrganizationProfile({ ...valid, publicInfo: 'Appelez le +243 812 345 678' }, PROVINCE_NAMES)
   assert.match(phone.errors.publicInfo, /numéro/)
+  const cityPhone = validateOrganizationProfile({ ...valid, city: 'Kinshasa 0812345678' }, PROVINCE_NAMES)
+  assert.match(cityPhone.errors.city, /numéro/)
   assert.ok(validateOrganizationProfile({ ...valid, province: 'Paris' }, PROVINCE_NAMES).errors.province)
   assert.ok(validateOrganizationProfile({ ...valid, type: 'admin' }, PROVINCE_NAMES).errors.type)
 })
