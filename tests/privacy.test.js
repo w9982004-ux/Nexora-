@@ -17,7 +17,7 @@ test('masque plusieurs numéros dans un même message', () => {
 })
 
 test('conserve les années, heures et petits nombres', () => {
-  for (const message of ['Année 2026–2027', 'Rendez-vous à 14h30', 'Salle 12, bâtiment 3', 'Promo 2025', 'Année 2026-2027', 'Période 2026/2027']) {
+  for (const message of ['Année 2026–2027', 'Rendez-vous à 14h30', 'Salle 12, bâtiment 3', 'Promo 2025', 'Année 2026-2027', 'Période 2026/2027', 'Publié le 2026-12-18', 'Échéance : 2027-03-31']) {
     assert.deepEqual(maskPhoneNumbers(message), { text: message, masked: false })
     assert.equal(containsPhoneNumber(message), false)
   }
