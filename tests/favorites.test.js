@@ -21,3 +21,26 @@ test('bascule et refuse un identifiant invalide', () => {
   assert.equal(list.length, 0)
   assert.equal(addFavorite([], Number.NaN).length, 0)
 })
+
+test('restaure uniquement les favoris valides et sans doublons', async () => {
+  const { readFavorites } = await import('../src/favorites.js')
+  const storage = { getItem: () => JSON.stringify([
+    { opportunityId: 2, savedAt: '2026-12-25T09:00:00Z' },
+    { opportunityId: 2, savedAt: '2026-12-25T08:00:00Z' },
+    { opportunityId: -1, savedAt: '2026-12-25T10:00:00Z' },
+    { opportunityId: 3, savedAt: 'date invalide' },
+    null,
+  ]) }
+  assert.deepEqual(readFavorites(storage), [{ opportunityId: 2, savedAt: '2026-12-25T09:00:00Z' }])
+})
+
+test('sauvegarde et gère un stockage indisponible', async () => {
+  const { readFavorites, writeFavorites } = await import('../src/favorites.js')
+  let value = null
+  const storage = { getItem: () => value, setItem: (_key, next) => { value = next } }
+  const list = [{ opportunityId: 8, savedAt: '2026-12-26T10:00:00Z' }]
+  assert.equal(writeFavorites(storage, list), true)
+  assert.deepEqual(readFavorites(storage), list)
+  assert.equal(readFavorites({ getItem: () => '{broken json' }).length, 0)
+  assert.equal(writeFavorites({ setItem: () => { throw new Error('blocked') } }, list), false)
+})
