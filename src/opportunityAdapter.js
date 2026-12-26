@@ -32,7 +32,7 @@ export function adaptBackendOpportunity(row) {
     verifiedBy: typeof row.verified_by === 'string' ? row.verified_by : '',
     verifiedAt: typeof row.verified_at === 'string' ? row.verified_at : '',
     deadline: row.deadline ?? null,
-    localDraft: false,
+    localDraft: row.localDraft === true,
   }
 }
 
