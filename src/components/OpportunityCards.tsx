@@ -24,7 +24,7 @@ export function TypeTag({ item }: { item: Opportunity }) {
 export function StatusTags({ item }: { item: Opportunity }) {
   const status = effectiveStatus(item)
   return <>
-    {item.localDraft ? <span className="demo-label own-label">TON ANNONCE · NON ENREGISTRÉE</span> : <span className="demo-label">EXEMPLE FICTIF</span>}
+    {item.localDraft ? <span className="demo-label own-label">TON ANNONCE · NON ENREGISTRÉE</span> : item.verificationStatus === 'verified' ? <span className="demo-label">SOURCE VÉRIFIÉE</span> : <span className="demo-label">EXEMPLE FICTIF</span>}
     {status !== 'publie' && <span className={`status-tag status-${status}`}>{getStatusLabel(status)}</span>}
   </>
 }
