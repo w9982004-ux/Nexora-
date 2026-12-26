@@ -115,3 +115,15 @@ Le brouillon SQL reste une base de discussion et ne doit pas être exécuté ni 
 La politique `reports_owner_insert` vérifie que `reporter_id` correspond à l'utilisateur connecté, mais elle ne vérifie pas que le message signalé appartient à une conversation dont ce déclarant est membre. Un utilisateur pourrait donc tenter de signaler un identifiant de message qu'il n'est pas autorisé à consulter. Le signalement resterait privé, mais la cible ne serait pas validée.
 
 La future procédure serveur doit vérifier l'accès du déclarant à la cible, confirmer que le message ou l'annonce existe et enregistrer une référence cohérente. La file de modération doit rester inaccessible aux utilisateurs ordinaires et être consultable uniquement par un rôle serveur autorisé. Tester les signalements avec un message d'une conversation tierce.
+
+## Correctifs statiques complémentaires — expiration et signalements
+
+La politique publique `opportunities_published_read` filtre maintenant les annonces dont la date limite est dépassée. Une annonce sans date limite reste visible si elle est publiée ; cette convention devra être confirmée avec les règles produit. Le contrôle est effectué côté base avec `current_date`, et non uniquement dans l'interface.
+
+Le brouillon impose désormais qu'un signalement cible exactement une annonce ou exactement un message. Lorsqu'il vise une annonce, celle-ci doit être publiée et non expirée. Lorsqu'il vise un message, le déclarant doit être membre de la conversation correspondante. La lecture des signalements reste privée. La file de traitement des signalements et les droits de modération ne sont toujours pas définis.
+
+**Correction de syntaxe :** le corps de la fonction `set_updated_at()` utilise les délimiteurs dollar PostgreSQL `$$` autour du bloc PL/pgSQL. Cette correction a été faite après relecture du fichier écrit sur la branche.
+
+**Tests à ajouter dans la base isolée :** annonces expirées/valides/sans échéance ; signalement d'une annonce publique ; rejet d'une annonce non publique ; signalement d'un message d'une conversation membre ; rejet d'un message d'une conversation tierce ; rejet d'un signalement contenant deux cibles ou aucune cible.
+
+Ces changements restent des modifications du brouillon. Ils ne sont pas considérés comme validés par PostgreSQL tant qu'une base de test NEXORA isolée n'existe pas et que les tests RLS ne sont pas exécutés.
