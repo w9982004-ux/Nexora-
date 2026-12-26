@@ -45,12 +45,11 @@ export function validateModerationDecision(input = {}) {
  */
 export function requestModerationAction(decision, { backendConnected = false } = {}) {
   if (!decision || !MODERATION_ACTIONS[decision.action]) return { executed: false, message: 'Décision invalide : rien n’a été fait.' }
-  if (!backendConnected) {
-    return { executed: false, message: 'Action non exécutée : la modération nécessite un serveur qui vérifie le rôle modérateur de ton compte. Aucun statut n’a changé.' }
-  }
-  // Avec un backend, l’appel passera par ModerationService (backendContracts.ts) ;
-  // le statut affiché ne changera qu’après la réponse du serveur.
-  return { executed: false, message: 'Décision transmise au serveur : le statut changera après sa confirmation.' }
+  // Ce module ne possède aucun adaptateur serveur : le booléen historique
+  // backendConnected ne peut pas prouver qu'une action a été transmise.
+  // La décision reste donc toujours non exécutée jusqu'à un véritable appel
+  // ModerationService et une confirmation explicite du serveur.
+  return { executed: false, message: 'Action non exécutée : aucun service de modération serveur n’est connecté. Aucun statut n’a changé.' }
 }
 
 /** Entrée d’historique pour une tentative faite dans l’aperçu (jamais exécutée). */
