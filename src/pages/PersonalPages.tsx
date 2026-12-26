@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Bell, Bookmark, CheckCheck, Compass, History, LayoutDashboard, MessageCircle, PenLine, Plus, Trash2, UserRound } from 'lucide-react'
+import { ArrowRight, Bell, Bookmark, CheckCheck, Compass, History, LayoutDashboard, MessageCircle, PenLine, Plus, Trash2, UserRound, ClipboardList } from 'lucide-react'
 import { DemoNotice, EmptyState, PageIntro } from '../components/ui'
 import { NOTIFICATION_TYPES, filterNotifications, type AppNotification } from '../notifications.js'
 import { getStatusLabel } from '../publicationStatus.js'
@@ -7,6 +7,8 @@ import { profileCompleteness, type SimpleProfile } from '../simpleProfile.js'
 import type { LocalPublication } from '../localPublications.js'
 import type { ActivityEntry } from '../activity.js'
 import type { Opportunity } from '../data/demoContent'
+import { getLocalApplications } from '../applications.js'
+import type { ChatConversation } from '../messaging.js'
 
 const typeLabel = (id: string) => NOTIFICATION_TYPES.find((item) => item.id === id)?.label ?? 'Informations'
 
@@ -36,6 +38,7 @@ export function NotificationsPage({ notifications, onOpen, onToggleRead, onMarkA
   const [unreadOnly, setUnreadOnly] = useState(false)
   const visible = filterNotifications(notifications, { type, unreadOnly })
   const unread = notifications.filter((item) => !item.read).length
+  const applications = getLocalApplications(conversations)
   return (
     <PageIntro eyebrow="MON ESPACE" title="Notifications" description="Réponses, messages, activité de tes annonces, changements de statut et alertes importantes." icon={<Bell size={22} />}>
       <div className="notification-filters" role="group" aria-label="Filtrer les notifications">
@@ -55,6 +58,7 @@ export function NotificationsPage({ notifications, onOpen, onToggleRead, onMarkA
 type DashboardProps = {
   profile: SimpleProfile | null
   publications: LocalPublication[]
+  conversations: ChatConversation[]
   favorites: Opportunity[]
   notifications: AppNotification[]
   activity: ActivityEntry[]
@@ -65,7 +69,7 @@ type DashboardProps = {
   onToggleRead: (id: number, read: boolean) => void
 }
 
-export function DashboardPage({ profile, publications, favorites, notifications, activity, goTo, onOpen, onPublish, onOpenNotification, onToggleRead }: DashboardProps) {
+export function DashboardPage({ profile, publications, conversations, favorites, notifications, activity, goTo, onOpen, onPublish, onOpenNotification, onToggleRead }: DashboardProps) {
   const unread = notifications.filter((item) => !item.read).length
   const counts = publications.reduce<Record<string, number>>((acc, item) => ({ ...acc, [item.status]: (acc[item.status] ?? 0) + 1 }), {})
   const completeness = profileCompleteness(profile)
@@ -73,6 +77,7 @@ export function DashboardPage({ profile, publications, favorites, notifications,
     { label: 'Publier une annonce', icon: Plus, action: onPublish },
     { label: 'Découvrir', icon: Compass, action: () => goTo('Découvrir') },
     { label: 'Messages', icon: MessageCircle, action: () => goTo('Messages') },
+    { label: 'Mes candidatures', icon: ClipboardList, action: () => goTo('Messages') },
     { label: 'Mes annonces', icon: PenLine, action: () => goTo('Mes annonces') },
     { label: 'Favoris', icon: Bookmark, action: () => goTo('Favoris') },
     { label: 'Mon profil', icon: UserRound, action: () => goTo('Mon profil') },
@@ -84,8 +89,13 @@ export function DashboardPage({ profile, publications, favorites, notifications,
         <button type="button" onClick={() => goTo('Mes annonces')}><strong>{publications.length}</strong><span>Annonce{publications.length > 1 ? 's' : ''}</span></button>
         <button type="button" onClick={() => goTo('Favoris')}><strong>{favorites.length}</strong><span>Favori{favorites.length > 1 ? 's' : ''}</span></button>
         <button type="button" onClick={() => goTo('Notifications')}><strong>{unread}</strong><span>Non lue{unread > 1 ? 's' : ''}</span></button>
+        <button type="button" onClick={() => goTo('Messages')}><strong>{applications.length}</strong><span>Candidature{applications.length > 1 ? 's' : ''} préparée{applications.length > 1 ? 's' : ''}</span></button>
       </div>
       <section className="dash-section" aria-labelledby="dash-quick"><h3 id="dash-quick">Accès rapides</h3><div className="dash-quick">{quick.map(({ label, icon: Icon, action }) => <button type="button" key={label} onClick={action}><Icon size={18} aria-hidden="true" /><span>{label}</span></button>)}</div></section>
+      <section className="dash-section" aria-labelledby="dash-applications"><div className="dash-head"><h3 id="dash-applications"><ClipboardList size={16} aria-hidden="true" /> Mes candidatures</h3><button type="button" className="inline-link" onClick={() => goTo('Messages')}>Voir les échanges</button></div>
+        {applications.length === 0 ? <EmptyState title="Aucune candidature préparée" description="Ouvre une annonce d’emploi, de stage, de bourse ou de formation pour préparer un échange." action={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Découvrir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} />
+          : <><ul className="dash-list">{applications.slice(0, 5).map((item) => <li key={item.conversationId}><span className={`status-tag ${item.status === 'a_completer' ? 'status-brouillon' : 'status-soumis'}`}>{item.status === 'a_completer' ? 'À compléter' : 'Motivation rédigée · locale'}</span><span>{item.title} · {item.organization}</span></li>)}</ul><p className="dash-meta">Suivi local uniquement : aucune candidature n’est transmise à l’organisation et aucun statut de réception n’est confirmé.</p></>}
+      </section>
       <div className="dash-grid">
         <section className="dash-section" aria-labelledby="dash-profile"><div className="dash-head"><h3 id="dash-profile">Mon profil</h3><button type="button" className="inline-link" onClick={() => goTo('Mon profil')}>{profile ? 'Modifier' : 'Créer'}</button></div>
           {profile ? <div className="dash-profile"><div className="profile-avatar-small" aria-hidden="true">{profile.displayName.charAt(0).toLocaleUpperCase('fr')}</div><div><strong>{profile.displayName}</strong><p>{[profile.situation, profile.study].filter(Boolean).join(' · ')}</p><p>{profile.city}, {profile.province}</p><p className="dash-meta">Visibilité : {profile.visibility === 'public' ? 'Public' : profile.visibility === 'membres' ? 'Membres connectés' : 'Privé'} · Profil rempli à {completeness} %</p></div></div>
