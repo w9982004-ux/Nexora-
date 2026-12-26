@@ -152,3 +152,20 @@ La contrainte `reports_has_target` exige qu'au moins une cible (`opportunity_id`
 Les deux clés étrangères utilisent `ON DELETE SET NULL`, alors que la contrainte exige qu'au moins une cible reste renseignée. La suppression de la dernière ressource ciblée peut donc faire échouer la suppression de cette ressource à cause de la contrainte du signalement. Décider d'une règle de conservation : conserver une référence historique non bloquante (par exemple un identifiant/instantané sans FK), anonymiser le signalement, ou supprimer explicitement le signalement selon une politique documentée. Tester la suppression d'une annonce et d'un message signalés.
 
 **État :** constat statique sur le brouillon uniquement. Aucune contrainte ni donnée n'a été modifiée ou exécutée.
+
+
+## Correctif statique — preuve de vérification et privilèges des annonces (26 décembre 2026)
+
+La table `opportunities` contient maintenant `source_url`, `verification_status`, `verified_by` et `verified_at`. Le statut `verified` exige une source et une trace d'identité/horodatage de vérification.
+
+La lecture publique exige désormais simultanément :
+- `status = 'published'` ;
+- `verification_status = 'verified'` ;
+- une source, un vérificateur et un horodatage non nuls ;
+- une échéance absente ou non dépassée.
+
+Les utilisateurs ordinaires ne disposent plus de privilèges globaux INSERT/UPDATE sur `opportunities`. Des privilèges par colonne les autorisent à soumettre et corriger uniquement les champs éditoriaux, la source déclarée comprise. Ils ne peuvent pas écrire `status`, `created_by`, `verification_status`, `verified_by` ou `verified_at`. Les valeurs d'identité et d'état reposent donc sur les valeurs par défaut de la base et les mécanismes de confiance à venir.
+
+**Blocage volontaire :** aucun rôle modérateur ni processus serveur de vérification/publication n'est encore défini. Il n'existe donc toujours aucun parcours autorisé pour passer une annonce en état vérifié et publié. Ne pas contourner cette barrière en donnant aux utilisateurs ordinaires des droits supplémentaires. Concevoir ensuite une procédure serveur dédiée, journalisée, avec contrôle d'accès explicite et tests d'abus.
+
+**Validation :** modification statique du fichier de migration uniquement. Le SQL n'a pas été exécuté sur PostgreSQL/Neon ; les privilèges par colonne, la politique RLS, les valeurs par défaut et les transitions doivent être testés dans une base NEXORA isolée avant toute connexion de l'application.
