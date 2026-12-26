@@ -84,7 +84,9 @@ export function validateSimpleProfile(input, provinces) {
  * Returns null when the profile is private. Never contains contact details.
  */
 export function publicProfileView(profile, viewer = 'public') {
-  if (!profile || profile.visibility === 'prive') return null
+  // Fail closed: only explicitly supported visibility values may expose a profile.
+  if (!profile || !PROFILE_VISIBILITY.some((item) => item.id === profile.visibility)) return null
+  if (profile.visibility === 'prive') return null
   if (profile.visibility === 'membres' && viewer !== 'membre') return null
   return {
     displayName: profile.displayName,
