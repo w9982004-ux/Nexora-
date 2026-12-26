@@ -88,6 +88,13 @@ create table if not exists public.messages (
   created_at timestamptz not null default now()
 );
 
+-- Compteur privé de limitation d'envoi : aucune lecture/écriture par les rôles applicatifs.
+create table if not exists public.message_rate_limits (
+  user_id text primary key,
+  window_started_at timestamptz not null,
+  message_count integer not null check (message_count between 1 and 10)
+);
+
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
   reporter_id text not null default auth.user_id(),
@@ -130,6 +137,51 @@ create index if not exists conversation_members_user_idx
   on public.conversation_members (user_id);
 create index if not exists reports_reporter_idx
   on public.reports (reporter_id);
+
+-- Limite côté base : maximum 10 messages par compte et par minute.
+-- Le verrouillage de la ligne rend le compteur atomique en cas d'envois simultanés.
+create or replace function public.enforce_message_rate_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as 'DECLARE
+  v_actor text;
+  v_count integer;
+BEGIN
+  v_actor := auth.user_id();
+  IF v_actor IS NULL OR NEW.sender_id <> v_actor THEN
+    RAISE EXCEPTION ''authenticated sender required'';
+  END IF;
+
+  INSERT INTO public.message_rate_limits (user_id, window_started_at, message_count)
+  VALUES (v_actor, pg_catalog.now(), 1)
+  ON CONFLICT (user_id) DO UPDATE
+  SET window_started_at = CASE
+        WHEN public.message_rate_limits.window_started_at <= pg_catalog.now() - interval ''1 minute''
+        THEN pg_catalog.now()
+        ELSE public.message_rate_limits.window_started_at
+      END,
+      message_count = CASE
+        WHEN public.message_rate_limits.window_started_at <= pg_catalog.now() - interval ''1 minute''
+        THEN 1
+        ELSE public.message_rate_limits.message_count + 1
+      END
+  RETURNING message_count INTO v_count;
+
+  IF v_count > 10 THEN
+    RAISE EXCEPTION ''message rate limit exceeded'';
+  END IF;
+  RETURN NEW;
+END;';
+revoke all on function public.enforce_message_rate_limit() from public;
+revoke all on function public.enforce_message_rate_limit() from anonymous;
+revoke all on function public.enforce_message_rate_limit() from authenticated;
+
+drop trigger if exists messages_rate_limit_before_insert on public.messages;
+create trigger messages_rate_limit_before_insert
+before insert on public.messages
+for each row execute function public.enforce_message_rate_limit();
 
 -- Décision de modération : seul un compte explicitement provisionné peut traiter une annonce.
 -- La vérification de la source doit être effectuée humainement avant l'appel.
@@ -202,6 +254,7 @@ alter table public.favorites enable row level security;
 alter table public.conversations enable row level security;
 alter table public.conversation_members enable row level security;
 alter table public.messages enable row level security;
+alter table public.message_rate_limits enable row level security;
 alter table public.reports enable row level security;
 alter table public.moderator_accounts enable row level security;
 
@@ -222,6 +275,7 @@ grant select, insert, delete on public.favorites to authenticated;
 grant select on public.conversations to authenticated;
 grant select on public.conversation_members to authenticated;
 grant select on public.messages to authenticated;
+revoke all on public.message_rate_limits from public, anonymous, authenticated;
 revoke insert on public.messages from authenticated;
 grant insert (conversation_id, content) on public.messages to authenticated;
 grant select on public.reports to authenticated;
