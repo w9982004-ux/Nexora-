@@ -41,6 +41,19 @@ Les écrans existent déjà, mais ils ne doivent pas être confondus avec des fo
 - `src/pages/OrganizationsPage.tsx` gère un annuaire et un profil local. La demande de vérification est seulement préparée dans le navigateur.
 - `BACKEND_CONNECTED` reste volontairement à `false`. Ne pas le passer à `true` avant que tous les services serveur et tests d'accès soient réellement opérationnels.
 
+### Blocage identifié dans le brouillon SQL — conversations
+
+Le fichier `database/migrations/0001_nexora_schema_draft.sql` ne doit pas être exécuté en l'état. La politique `conversations_creator_insert` autorise la création de la ligne de conversation, mais aucune politique ne permet au créateur d'insérer son propre premier enregistrement dans `conversation_members`. Or la lecture d'une conversation et l'envoi de messages exigent déjà une appartenance. Le commentaire SQL prévoit une procédure d'invitation, mais celle-ci n'est pas encore définie.
+
+Avant toute migration, il faudra ajouter une fonction serveur transactionnelle et contrôlée qui :
+- vérifie que l'utilisateur authentifié crée la conversation ;
+- crée la conversation et ajoute son créateur comme premier membre dans la même transaction ;
+- ajoute ensuite un correspondant uniquement après vérification du droit d'invitation ;
+- interdit l'ajout arbitraire d'un utilisateur à une conversation existante ;
+- est testée avec deux comptes distincts et un compte non membre.
+
+Tant que cette fonction et ses tests ne sont pas présents, la messagerie backend reste bloquée et `BACKEND_CONNECTED` doit rester à `false`.
+
 ### Travaux backend nécessaires
 
 1. Créer une table de rôles de modération séparée des profils. Le client ne peut ni s'attribuer un rôle ni modifier les rôles.
