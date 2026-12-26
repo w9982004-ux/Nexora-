@@ -518,6 +518,7 @@ button:disabled{cursor:not-allowed}
 .form-feedback.is-error{color:#b03a2a;background:#fdeeea;border-color:#f6d3cb}
 .back-link.small{font-size:13px;justify-self:start;padding:0}
 .publish-form-modal{max-height:calc(100vh - 32px);overflow-y:auto}
+.publish-form-modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-block:16px}
 .status-legend{background:#fff;border:1px solid var(--nx-border);border-radius:var(--nx-radius);padding:0 16px;margin:14px 0}
 .status-legend summary{padding:13px 0;font-weight:700;font-size:14px;cursor:pointer}
 .status-legend dl{display:grid;gap:8px;margin:0 0 10px}
