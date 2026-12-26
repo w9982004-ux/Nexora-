@@ -8,7 +8,8 @@ export function isFavorite(list, opportunityId) {
 }
 
 export function addFavorite(list, opportunityId, savedAt = new Date().toISOString()) {
-  if (!Number.isSafeInteger(opportunityId) || isFavorite(list, opportunityId)) return list
+  if (!Number.isSafeInteger(opportunityId) || opportunityId <= 0 || isFavorite(list, opportunityId)) return list
+  if (typeof savedAt !== 'string' || !Number.isFinite(Date.parse(savedAt))) return list
   return [{ opportunityId, savedAt }, ...list]
 }
 
@@ -47,8 +48,9 @@ export function readFavorites(storage, key = 'nexora:favorites') {
 /** Persist favorites locally; returns false when browser storage is unavailable. */
 export function writeFavorites(storage, list, key = 'nexora:favorites') {
   try {
-    storage?.setItem(key, JSON.stringify(list))
-    return Boolean(storage)
+    if (typeof storage?.setItem !== 'function') return false
+    storage.setItem(key, JSON.stringify(list))
+    return true
   } catch {
     return false
   }
