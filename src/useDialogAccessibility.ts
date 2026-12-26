@@ -1,8 +1,11 @@
-import { useEffect, type RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 export function useDialogAccessibility(ref: RefObject<HTMLElement>, onClose: () => void) {
+  const closeRef = useRef(onClose)
+  useEffect(() => { closeRef.current = onClose }, [onClose])
+
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
@@ -20,7 +23,7 @@ export function useDialogAccessibility(ref: RefObject<HTMLElement>, onClose: () 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        closeRef.current()
         return
       }
       if (event.key !== 'Tab') return
@@ -48,5 +51,5 @@ export function useDialogAccessibility(ref: RefObject<HTMLElement>, onClose: () 
       document.body.style.overflow = previousOverflow
       if (previousFocus?.isConnected) previousFocus.focus()
     }
-  }, [ref, onClose])
+  }, [ref])
 }
