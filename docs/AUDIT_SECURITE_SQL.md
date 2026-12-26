@@ -169,3 +169,19 @@ Les utilisateurs ordinaires ne disposent plus de privilèges globaux INSERT/UPDA
 **Blocage volontaire :** aucun rôle modérateur ni processus serveur de vérification/publication n'est encore défini. Il n'existe donc toujours aucun parcours autorisé pour passer une annonce en état vérifié et publié. Ne pas contourner cette barrière en donnant aux utilisateurs ordinaires des droits supplémentaires. Concevoir ensuite une procédure serveur dédiée, journalisée, avec contrôle d'accès explicite et tests d'abus.
 
 **Validation :** modification statique du fichier de migration uniquement. Le SQL n'a pas été exécuté sur PostgreSQL/Neon ; les privilèges par colonne, la politique RLS, les valeurs par défaut et les transitions doivent être testés dans une base NEXORA isolée avant toute connexion de l'application.
+
+
+## Correctif statique — procédure de modération des annonces (26 décembre 2026)
+
+Le brouillon comprend maintenant une table privée `moderator_accounts` et une fonction `moderate_opportunity(uuid, text)` en `SECURITY DEFINER`.
+
+Garde-fous écrits dans le brouillon :
+- seuls les comptes explicitement inscrits et actifs dans `moderator_accounts` peuvent traiter une annonce ;
+- aucun droit applicatif direct de lecture/écriture n'est accordé sur cette table ; le provisionnement des modérateurs doit être effectué par l'administrateur de la base ;
+- la fonction accepte uniquement les décisions `publish` et `reject`, refuse une valeur nulle, et ne traite que les annonces encore `pending` ;
+- une publication exige une URL HTTPS déclarée ; la fonction enregistre l'identité authentifiée du modérateur et l'horodatage côté base ;
+- l'exécution est retirée à `PUBLIC` et au rôle anonyme, puis accordée au rôle authentifié ; l'autorisation est revérifiée dans la fonction.
+
+**Limite métier majeure :** la présence d'une URL HTTPS ne prouve pas qu'une bourse ou une offre est authentique. Le modérateur doit ouvrir la source, vérifier l'organisateur, les conditions, les dates et la cohérence de l'annonce avant d'appeler la fonction. La procédure ne fait pas elle-même de vérification externe et ne constitue pas une preuve automatique.
+
+**Validation obligatoire :** fonction `SECURITY DEFINER`, propriétaire effectif, privilèges EXECUTE, RLS et rôle `auth.user_id()` à vérifier sur une base isolée. Tester au minimum : utilisateur ordinaire, modérateur actif, modérateur désactivé, décision nulle/invalide, annonce inexistante, annonce déjà traitée, URL absente/non HTTPS, publication et rejet. Vérifier aussi qu'un appelant ne peut pas usurper le claim d'identité. Aucune exécution PostgreSQL/Neon ni test réel n'a été effectué.
