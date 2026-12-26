@@ -44,7 +44,11 @@ test('une bourse exige un lien HTTPS public, sans prétendre que le lien est dé
   const bourse = { ...base, kind: 'bourse', deadline: '2027-02-01', fields: { level: 'Master', coverage: 'Frais académiques', eligibility: 'Étudiants inscrits en master.', officialSource: 'http://site.example.org/bourse' } }
   assert.match(validatePublication(bourse, { today }).errors['field.officialSource'], /https/i)
   assert.match(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource: 'javascript:alert(1)' } }, { today }).errors['field.officialSource'], /https/i)
-  assert.equal(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource: 'https://site.example.org/bourse' } }, { today }).ok, true)\n  for (const officialSource of ['https://localhost/bourse', 'https://service.local/bourse', 'https://127.0.0.1/bourse', 'https://user:pass@site.example.org/bourse']) {\n    assert.ok(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource } }, { today }).errors['field.officialSource'], officialSource)\n  }\n})
+  assert.equal(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource: 'https://site.example.org/bourse' } }, { today }).ok, true)
+  for (const officialSource of ['https://localhost/bourse', 'https://service.local/bourse', 'https://127.0.0.1/bourse', 'https://user:pass@site.example.org/bourse']) {
+    assert.ok(validatePublication({ ...bourse, fields: { ...bourse.fields, officialSource } }, { today }).errors['field.officialSource'], officialSource)
+  }
+})
 
 test('l’opportunité universitaire exige un établissement', () => {
   const item = { ...base, kind: 'universitaire', fields: { opportunityKind: 'Admission' } }
