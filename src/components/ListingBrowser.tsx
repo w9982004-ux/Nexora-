@@ -29,7 +29,7 @@ export function countActiveFilters(filters: ListingFilters) {
   return [filters.query.trim() !== '', filters.kind !== 'Tout', filters.categoryId !== '', filters.province !== '', filters.city !== '', filters.institution !== '', filters.includeExpired].filter(Boolean).length
 }
 
-export function ListingBrowser({ id, items, kinds, filters, onChange, saved, onOpen, onToggleSaved, placeholder = 'Mot-clé, organisation, établissement, ville…', resultLabel = ['annonce fictive', 'annonces fictives'] }: Props) {
+export function ListingBrowser({ id, items, kinds, filters, onChange, saved, onOpen, onToggleSaved, placeholder = 'Mot-clé, organisation, établissement, ville…', resultLabel = ['annonce vérifiée', 'annonces vérifiées'] }: Props) {
   const [moreOpen, setMoreOpen] = useState(filters.institution !== '' || filters.includeExpired || filters.categoryId !== '')
   const today = todayIso()
   const pageItems = useMemo(() => items.filter((item) => kinds.length === 0 || kinds.includes(item.kind)), [items, kinds])
