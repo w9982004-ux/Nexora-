@@ -1,4 +1,4 @@
-import { containsPhoneNumber } from './privacy.js'
+import { containsPhoneNumber, maskPhoneNumbers } from './privacy.js'
 
 /** Short student profile: no CV, no document, no phone number. */
 export const PROFILE_GOALS = Object.freeze(['Stage', 'Emploi', 'Bourse', 'Formation', 'Autre'])
@@ -88,15 +88,17 @@ export function publicProfileView(profile, viewer = 'public') {
   if (!profile || !PROFILE_VISIBILITY.some((item) => item.id === profile.visibility)) return null
   if (profile.visibility === 'prive') return null
   if (profile.visibility === 'membres' && viewer !== 'membre') return null
+  // Stored/demo data may predate validation; mask phone-like text again at the public boundary.
+  const safe = (value) => maskPhoneNumbers(typeof value === 'string' ? value : '').text
   return {
-    displayName: profile.displayName,
-    location: profile.showCity ? `${profile.city}, ${profile.province}` : profile.province,
-    institution: profile.showInstitution && profile.institution ? profile.institution : '',
-    study: profile.study,
-    situation: profile.situation ?? '',
-    goal: profile.goal,
-    bio: profile.bio ?? '',
-    skills: profile.skills ?? '',
+    displayName: safe(profile.displayName),
+    location: profile.showCity ? `${safe(profile.city)}, ${safe(profile.province)}` : safe(profile.province),
+    institution: profile.showInstitution && profile.institution ? safe(profile.institution) : '',
+    study: safe(profile.study),
+    situation: safe(profile.situation),
+    goal: safe(profile.goal),
+    bio: safe(profile.bio),
+    skills: safe(profile.skills),
   }
 }
 
