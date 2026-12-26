@@ -217,3 +217,16 @@ La fonction `start_conversation` empêche l'ajout arbitraire de membres, mais ne
 Tester dans une base jetable : création avec deux profils ; refus sans profil expéditeur ou destinataire ; refus d'auto-conversation ; impossibilité d'insérer directement un salon ou un membre ; lecture et envoi par les deux membres ; refus pour un tiers ; insertion d'un message avec tentative d'usurpation de `sender_id` ; signalement d'une annonce non vérifiée ; signalement d'un message d'une conversation tierce ; suppression refusée d'une ressource encore ciblée.
 
 **Validation :** ces changements sont uniquement dans le fichier de migration et cette documentation. Aucun SQL n'a été exécuté sur PostgreSQL/Neon, aucun rôle effectif n'a été testé et aucun backend NEXORA n'est connecté. Ne pas activer le backend ni considérer ces contrôles comme validés avant les tests réels.
+
+
+## P1 — Journal d'audit des décisions de modération absent du brouillon SQL courant
+
+La fonction `public.moderate_opportunity(uuid, text)` modifie l'état de l'annonce et renseigne `verified_by` / `verified_at`, mais le schéma SQL courant ne contient pas de table append-only dédiée retraçant les décisions de modération. Il ne conserve donc pas, dans un historique indépendant, la décision, le motif, la cible, l'état précédent et le nouvel état, ni une trace permettant de reconstituer une suite d'actions si le modèle évolue.
+
+Avant d'utiliser cette fonction sur des annonces réelles, ajouter une table de journal de modération accessible en écriture uniquement par les procédures serveur autorisées et en lecture limitée aux personnes habilitées. L'enregistrement du changement d'état et celui de l'événement d'audit doivent être atomiques dans la même transaction. Le journal devrait inclure au minimum l'identifiant de l'annonce, l'acteur authentifié, la décision, un motif, l'horodatage serveur et les états avant/après. Les utilisateurs ordinaires ne doivent pouvoir ni insérer, ni modifier, ni supprimer ces événements.
+
+La fonction actuelle ne reçoit pas de motif et ne produit pas d'événement d'audit indépendant. Les champs `verified_by` et `verified_at` sur l'annonce ne remplacent pas un historique immuable. Ne pas considérer la modération comme prête pour des annonces réelles tant que ce journal et ses tests ne sont pas ajoutés.
+
+**Tests requis dans une base NEXORA isolée :** utilisateur ordinaire refusé ; modérateur actif autorisé ; modérateur désactivé refusé ; motif obligatoire ; échec d'insertion du journal entraînant l'annulation de la modification de l'annonce ; impossibilité pour un compte ordinaire de modifier/supprimer le journal ; cohérence des états avant/après et de l'identité serveur.
+
+**Portée :** constat statique du brouillon uniquement. Aucun SQL exécuté, aucune base connectée et aucune donnée modifiée.
