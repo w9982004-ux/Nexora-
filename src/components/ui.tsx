@@ -1,8 +1,41 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { RefreshCw, Search, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Compass, RefreshCw, Search, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react'
 
 export function PageIntro({ eyebrow, title, description, icon, children }: { eyebrow: string; title: string; description: string; icon: ReactNode; children?: ReactNode }) {
   return <><section className="page-intro"><div className="page-intro-icon" aria-hidden="true">{icon}</div><div><div className="eyebrow muted">{eyebrow}</div><h1>{title}</h1><p>{description}</p></div></section>{children}</>
+}
+
+type StateAction = { label: string; onClick: () => void }
+
+/** Page shown for an unknown address or a listing that no longer exists. */
+export function NotFoundState({ title, description, primary, secondary }: { title: string; description: string; primary: StateAction; secondary?: StateAction }) {
+  return (
+    <section className="status-screen" aria-labelledby="status-title">
+      <div className="status-screen-icon" aria-hidden="true"><Compass size={28} /></div>
+      <p className="eyebrow muted">ERREUR 404</p>
+      <h1 id="status-title">{title}</h1>
+      <p>{description}</p>
+      <div className="status-screen-actions">
+        <button type="button" className="search-submit" onClick={primary.onClick}>{primary.label}</button>
+        {secondary && <button type="button" className="advanced-filter" onClick={secondary.onClick}>{secondary.label}</button>}
+      </div>
+    </section>
+  )
+}
+
+/** Full-screen notice used when the site is built in maintenance mode. */
+export function MaintenanceScreen({ message }: { message: string }) {
+  return (
+    <main className="maintenance-page" id="contenu">
+      <section className="status-screen" aria-labelledby="maintenance-title">
+        <div className="status-screen-icon" aria-hidden="true"><Wrench size={28} /></div>
+        <p className="eyebrow muted">NEXORA</p>
+        <h1 id="maintenance-title">Maintenance en cours</h1>
+        <p>{message}</p>
+        <button type="button" className="search-submit" onClick={() => window.location.reload()}><RefreshCw size={16} aria-hidden="true" /> Réessayer</button>
+      </section>
+    </main>
+  )
 }
 
 export function DemoNotice({ text }: { text: string }) {

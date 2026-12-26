@@ -15,7 +15,7 @@ import { typesForPage } from './publicationTypes.js'
 import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
 import { addNotification, countUnread, markAllNotificationsRead, removeNotification, setNotificationRead, type AppNotification, type NotificationType } from './notifications.js'
 import { opportunities, demoUniversities, demoStudents, demoMessages, provinces, type DemoStudent, type DemoUniversity } from './data/demoContent'
-import { DemoNotice, EmptyState, ErrorBoundary, PageIntro } from './components/ui'
+import { DemoNotice, EmptyState, ErrorBoundary, NotFoundState, PageIntro } from './components/ui'
 import { OpportunityCards, OpportunityDetail } from './components/OpportunityCards'
 import { EMPTY_FILTERS, ListingBrowser, type ListingFilters } from './components/ListingBrowser'
 import { CATEGORY_PAGES, HomePage } from './pages/HomePage'
@@ -56,6 +56,7 @@ const PAGE_ICONS: Record<string, ReactNode> = Object.fromEntries(CATEGORY_PAGES.
 function App() {
   const [activeNav, setActiveNav] = useState(DEFAULT_PAGE)
   const [missingOpportunity, setMissingOpportunity] = useState(false)
+  const [missingPage, setMissingPage] = useState(false)
   const [toast, setToast] = useState('')
   const [notifications, setNotifications] = useState<AppNotification[]>(() => addNotification(addNotification([], { text: 'Bienvenue sur NEXORA ! Tes notifications de démonstration apparaîtront ici.', page: 'Tableau de bord', type: 'systeme' }), { text: 'Rappel de sécurité : une vraie offre ne demande jamais de payer pour postuler. Ne partage pas ton numéro, échange par la messagerie NEXORA.', page: 'Aide et FAQ', type: 'alerte' }))
   const [activity, setActivity] = useState<ActivityEntry[]>([])
@@ -90,10 +91,13 @@ function App() {
       if (target.kind === 'opportunity') {
         setSelectedOpportunityId(target.id)
         setMissingOpportunity(target.id === null)
+        setMissingPage(false)
         return
       }
       setSelectedOpportunityId(null)
       setMissingOpportunity(false)
+    setMissingPage(false)
+      setMissingPage(target.kind === 'unknown')
       setActiveNav(target.kind === 'page' ? target.page : DEFAULT_PAGE)
     }
     syncFromUrl()
@@ -106,9 +110,9 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const title = selectedOpportunityId ? opportunities.find((item) => item.id === selectedOpportunityId)?.title : missingOpportunity ? 'Fiche introuvable' : activeNav
+    const title = selectedOpportunityId ? opportunities.find((item) => item.id === selectedOpportunityId)?.title : missingOpportunity ? 'Fiche introuvable' : missingPage ? 'Page introuvable' : activeNav
     document.title = `${title ?? 'NEXORA'} — NEXORA`
-  }, [activeNav, selectedOpportunityId, missingOpportunity])
+  }, [activeNav, selectedOpportunityId, missingOpportunity, missingPage])
 
   useEffect(() => {
     if (!showPublish && !showAccount) return
@@ -204,6 +208,7 @@ function App() {
     window.history.pushState({ nexoraDetail: true }, '', `${baseUrl()}${opportunityHash(id)}`)
     setSelectedOpportunityId(id)
     setMissingOpportunity(false)
+    setMissingPage(false)
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
   const closeOpportunity = () => {
@@ -211,6 +216,7 @@ function App() {
     window.history.replaceState({}, '', `${baseUrl()}${pageHash(activeNav)}`)
     setSelectedOpportunityId(null)
     setMissingOpportunity(false)
+    setMissingPage(false)
   }
   const goTo = (rawPage: string) => {
     const page = canonicalPage(rawPage)
@@ -218,6 +224,7 @@ function App() {
     if (window.location.hash !== targetHash) window.history.pushState({}, '', `${baseUrl()}${targetHash}`)
     setSelectedOpportunityId(null)
     setMissingOpportunity(false)
+    setMissingPage(false)
     setActiveNav(page)
     setMobileMenu(false)
     setNotificationsOpen(false)
@@ -391,7 +398,8 @@ function App() {
 
   const renderPage = () => {
     if (selectedOpportunity) return <OpportunityDetail item={selectedOpportunity} saved={saved} onToggleSaved={toggleSaved} onContact={contactAbout} onBack={closeOpportunity} onBrowse={goTo} />
-    if (missingOpportunity) return <section className="opportunity-detail"><EmptyState title="Cette fiche n’existe pas ou n’est plus disponible" description="Le lien est peut-être incorrect ou l’annonce a été retirée." action={<button type="button" className="search-submit" onClick={() => goTo('Découvrir')}>Voir les annonces <ArrowRight size={16} aria-hidden="true" /></button>} /></section>
+    if (missingOpportunity) return <NotFoundState title="Cette fiche n’existe pas ou n’est plus disponible" description="Le lien est peut-être incorrect ou l’annonce a été retirée." primary={{ label: 'Voir les annonces', onClick: () => goTo('Découvrir') }} secondary={{ label: 'Retour à l’accueil', onClick: () => goTo('Accueil') }} />
+    if (missingPage) return <NotFoundState title="Cette page n’existe pas" description="L’adresse est peut-être mal saisie ou la page a été déplacée. Tu peux revenir à l’accueil ou parcourir les annonces." primary={{ label: 'Retour à l’accueil', onClick: () => goTo('Accueil') }} secondary={{ label: 'Aide et FAQ', onClick: () => goTo('Aide et FAQ') }} />
     if (activeNav === 'Accueil') return <HomePage items={opportunities} saved={saved} goTo={goTo} onSearch={searchFromHome} onOpen={openOpportunity} onToggleSaved={toggleSaved} onPublish={openPublish} />
     if (activeNav === 'Découvrir') return renderDiscover()
     if (activeNav === 'Universités et formations') return renderUniversities()
@@ -437,7 +445,7 @@ function App() {
     return <HelpPage goTo={goTo} />
   }
 
-  const pageLabel = selectedOpportunity || missingOpportunity ? 'Fiche détaillée' : activeNav
+  const pageLabel = selectedOpportunity || missingOpportunity ? 'Fiche détaillée' : missingPage ? 'Page introuvable' : activeNav
   const navButton = ({ label, icon: Icon }: NavItem) => <button type="button" key={label} aria-current={activeNav === label && !selectedOpportunity ? 'page' : undefined} className={`nav-link ${activeNav === label ? 'active' : ''}`} onClick={() => goTo(label)}><Icon size={18} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>{label === 'Favoris' && saved.length > 0 && <span className="nav-count">{saved.length}</span>}</button>
 
   return (
