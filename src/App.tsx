@@ -137,31 +137,6 @@ function App() {
   }, [activeNav, selectedOpportunityId, missingOpportunity, missingPage, selectedOrganizationId, missingOrganization])
 
   useEffect(() => {
-    if (!showPublish && !showAccount) return
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')
-    const getFocusable = () => dialog?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []
-    ;(getFocusable()[0] ?? dialog)?.focus()
-    document.body.classList.add('no-scroll')
-    const handleDialogKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setShowPublish(false); setShowAccount(false); return }
-      if (event.key !== 'Tab' || !dialog) return
-      const focusable = Array.from(getFocusable())
-      if (focusable.length === 0) { event.preventDefault(); dialog.focus(); return }
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) { event.preventDefault(); last.focus() }
-      else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus() }
-    }
-    window.addEventListener('keydown', handleDialogKeyDown)
-    return () => {
-      window.removeEventListener('keydown', handleDialogKeyDown)
-      document.body.classList.remove('no-scroll')
-      if (!document.querySelector('[role="dialog"]')) previousFocus?.focus()
-    }
-  }, [showPublish, showAccount])
-
-  useEffect(() => {
     if (!mobileMenu) return
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const menu = document.getElementById('main-navigation')
