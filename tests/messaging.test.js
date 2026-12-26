@@ -26,6 +26,19 @@ test('ouvre une conversation une seule fois par clé', () => {
   assert.equal(b.list.length, 3)
 })
 
+test('masque aussi les numéros dans le message automatique de bienvenue', () => {
+  const base = seedConversations(demo, NOW)
+  const result = openConversation(base, {
+    key: 'opportunity:phone-test',
+    name: 'Organisation',
+    initials: 'O',
+    intro: 'Bonjour, contacte-nous au +243 812 345 678 pour la suite.',
+  }, '2026-12-25T12:30:00Z')
+  assert.equal(result.created, true)
+  assert.ok(!result.list[0].messages[0].text.includes('812'))
+  assert.ok(result.list[0].messages[0].text.includes('[numéro masqué]'))
+})
+
 test('ajoute un message local, masque les numéros, refuse vide et trop long', () => {
   const base = seedConversations(demo, NOW)
   const r = addOwnMessage(base, 2, ' Mon numéro : +243 812 345 678 ', '2026-12-25T13:00:00Z')
