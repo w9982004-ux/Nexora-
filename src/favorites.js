@@ -24,3 +24,32 @@ export function toggleFavorite(list, opportunityId, savedAt) {
 export function favoriteIds(list) {
   return [...list].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).map((item) => item.opportunityId)
 }
+
+/** Safely restore local favorites. Invalid or duplicate records are ignored. */
+export function readFavorites(storage, key = 'nexora:favorites') {
+  try {
+    const raw = storage?.getItem(key)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    const records = []
+    for (const item of parsed) {
+      if (!item || !Number.isSafeInteger(item.opportunityId) || item.opportunityId <= 0) continue
+      if (typeof item.savedAt !== 'string' || !Number.isFinite(Date.parse(item.savedAt))) continue
+      if (!isFavorite(records, item.opportunityId)) records.push({ opportunityId: item.opportunityId, savedAt: item.savedAt })
+    }
+    return records.sort((a, b) => b.savedAt.localeCompare(a.savedAt))
+  } catch {
+    return []
+  }
+}
+
+/** Persist favorites locally; returns false when browser storage is unavailable. */
+export function writeFavorites(storage, list, key = 'nexora:favorites') {
+  try {
+    storage?.setItem(key, JSON.stringify(list))
+    return Boolean(storage)
+  } catch {
+    return false
+  }
+}
