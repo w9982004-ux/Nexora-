@@ -29,7 +29,7 @@ export function seedConversations(demo, now = Date.now()) {
     return {
       id: conv.id,
       key: `demo:${conv.id}`,
-      name: conv.name,
+      name: maskPhoneNumbers(conv.name).text,
       initials: conv.initials,
       tone: conv.tone,
       context: null,
@@ -49,7 +49,10 @@ export function openConversation(list, spec, now = new Date().toISOString()) {
   if (existing) return { list, id: existing.id, created: false }
   const id = list.reduce((max, item) => Math.max(max, item.id), 0) + 1
   const messages = spec.intro ? [{ id: 1, author: 'system', text: maskPhoneNumbers(spec.intro).text, at: now }] : []
-  const conversation = { id, key: spec.key, name: spec.name, initials: spec.initials, tone: spec.tone ?? 'lavender', context: spec.context ?? null, blocked: false, report: null, messages }
+  const context = spec.context && typeof spec.context === 'object'
+    ? { ...spec.context, ...(typeof spec.context.title === 'string' ? { title: maskPhoneNumbers(spec.context.title).text } : {}) }
+    : null
+  const conversation = { id, key: spec.key, name: maskPhoneNumbers(typeof spec.name === 'string' ? spec.name : '').text, initials: spec.initials, tone: spec.tone ?? 'lavender', context, blocked: false, report: null, messages }
   return { list: [conversation, ...list], id, created: true }
 }
 
