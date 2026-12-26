@@ -143,3 +143,12 @@ Une comparaison ligne par ligne avec la migration actuelle corrige plusieurs con
 Les points suivants ne sont pas corrigés par cette mise à jour documentaire : procédure sécurisée d'invitation des membres, rôle/procédure serveur de modération, preuve de vérification des annonces, validation de la cible des signalements, tables de candidatures/notifications/rattachements institutionnels et stratégie de migration versionnée.
 
 **Aucune migration n'a été exécutée.** Cette mise à jour ne change ni le schéma SQL ni le comportement de l'application ; elle rend seulement l'audit cohérent avec le contenu actuel du brouillon.
+
+
+### P1 — Cohérence de la cible d'un signalement
+
+La contrainte `reports_has_target` exige qu'au moins une cible (`opportunity_id` ou `message_id`) soit renseignée, mais elle autorise les deux simultanément. Le modèle devrait définir explicitement si un signalement vise exactement une ressource ou peut en viser plusieurs. Si le parcours produit prévoit une seule cible, remplacer la règle par une contrainte XOR (`num_nonnulls(opportunity_id, message_id) = 1`) et valider la cible dans la procédure serveur.
+
+Les deux clés étrangères utilisent `ON DELETE SET NULL`, alors que la contrainte exige qu'au moins une cible reste renseignée. La suppression de la dernière ressource ciblée peut donc faire échouer la suppression de cette ressource à cause de la contrainte du signalement. Décider d'une règle de conservation : conserver une référence historique non bloquante (par exemple un identifiant/instantané sans FK), anonymiser le signalement, ou supprimer explicitement le signalement selon une politique documentée. Tester la suppression d'une annonce et d'un message signalés.
+
+**État :** constat statique sur le brouillon uniquement. Aucune contrainte ni donnée n'a été modifiée ou exécutée.
