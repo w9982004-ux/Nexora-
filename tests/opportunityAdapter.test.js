@@ -35,6 +35,8 @@ test('adapter does not bypass the trusted-backend publication gate', () => {
   const adapted = adaptBackendOpportunity(backendRow)
   assert.equal(isPubliclyVerifiedOpportunity(adapted), false)
   assert.equal(isPubliclyVerifiedOpportunity(adapted, { backendConnected: true }), true)
+  const localDraft = adaptBackendOpportunity({ ...backendRow, localDraft: true })
+  assert.equal(isPubliclyVerifiedOpportunity(localDraft, { backendConnected: true }), false)
 })
 
 test('invalid inputs and invalid collections fail closed', () => {
