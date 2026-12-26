@@ -161,7 +161,7 @@ create policy messages_member_read on public.messages
   for select to authenticated
   using (exists (
     select 1 from public.conversation_members cm
-    where cm.conversation_id = conversation_id and cm.user_id = (select auth.user_id())
+    where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.user_id())
   ));
 create policy messages_member_insert on public.messages
   for insert to authenticated
@@ -169,7 +169,7 @@ create policy messages_member_insert on public.messages
     sender_id = (select auth.user_id())
     and exists (
       select 1 from public.conversation_members cm
-      where cm.conversation_id = conversation_id and cm.user_id = (select auth.user_id())
+      where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.user_id())
     )
   );
 
