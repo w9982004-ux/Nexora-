@@ -4,7 +4,7 @@ Date : 26 décembre 2026 · Dépôt `w9982004-ux/Nexora-` · Branche `build/nexo
 
 ## Verdict
 
-**NEXORA n’est pas prêt pour la production.** Les interfaces principales, y compris Administration et Organisations, sont présentes. En revanche, il n’y a ni authentification réelle, ni base de données connectée, ni envoi de messages, ni modération réelle. Les données restent des démonstrations en mémoire, effacées au rechargement. La version actuelle convient uniquement à une **préversion de démonstration** clairement signalée comme telle.
+**NEXORA n’est pas prêt pour la production.** Les interfaces principales, y compris Administration et Organisations, sont présentes. En revanche, il n’y a ni authentification réelle, ni base de données connectée, ni envoi de messages, ni modération réelle. La plupart des données restent temporaires dans la session ; les favoris sont maintenant conservés uniquement dans le stockage local de l'appareil, sans compte ni synchronisation serveur. La version actuelle convient uniquement à une **préversion de démonstration** clairement signalée comme telle.
 
 ## 1. Les 14 lots examinés
 
@@ -16,10 +16,10 @@ Date : 26 décembre 2026 · Dépôt `w9982004-ux/Nexora-` · Branche `build/nexo
 | 4 | Catégories et statuts | Interface terminée, modération serveur absente |
 | 5 | Recherche et filtres (accents, 26 provinces, villes, établissements, combinaison) | Terminé sur données de démonstration |
 | 6 | Profils | Interface terminée, sauvegarde serveur absente |
-| 7 | Favoris | Interface terminée, sauvegarde serveur absente |
+| 7 | Favoris | Interface terminée, persistance locale sur l'appareil ; sauvegarde et synchronisation serveur absentes |
 | 8 | Notifications | Interface terminée, envoi et stockage réels absents |
 | 9 | Messagerie | Interface terminée, envoi et stockage réels absents |
-| 10 | Parcours utilisateurs (inscription, connexion, mot de passe, candidature) | Interface de démonstration terminée, authentification et candidatures serveur absentes |
+| 10 | Parcours utilisateurs (inscription, connexion, mot de passe, candidature) | Interface de démonstration terminée ; résumé local des candidatures au tableau de bord ; authentification et candidatures serveur absentes |
 | 11 | Interfaces d’administration | **Interface présente** : tableau de bord, files de modération, signalements, utilisateurs, vérifications et historique. Aucune action réelle ; aucun rôle administrateur serveur |
 | 12 | Profils organisationnels | **Interface présente** : annuaire, filtres, fiche, création/modification locale et préparation d’une demande de vérification. Aucun profil ni statut persisté côté serveur |
 | 13 | Affichage et accessibilité | Contrôles d’audit documentés comme réussis ; à revalider sur le commit courant |
@@ -67,7 +67,7 @@ Une nouvelle exécution CI doit confirmer ces résultats sur le dernier commit.
 
 ## 5. Problèmes restants
 
-- Données fictives ou locales ; rien n’est persisté dans une base.
+- Données fictives ou locales ; rien n’est persisté dans une base. Les favoris seuls sont conservés localement dans le navigateur.
 - Aucun fournisseur d’authentification ni SDK backend dans `package.json`.
 - Les pages Conditions et Confidentialité doivent être validées et complétées avec les coordonnées officielles.
 - Le formulaire de contact n’envoie aucun message.
@@ -104,3 +104,12 @@ Le backend envisagé est décrit dans `docs/DECISION_BACKEND.md`, sous réserve 
 10. Choisir un domaine avant de retirer `noindex`, puis ajouter canonique, sitemap et image de partage.
 
 Aucune étape de ce rapport n’autorise une fusion dans `main`, une modification de production, l’activation d’un service payant ou l’exécution du SQL sans validation explicite.
+
+
+## Mise à jour — 26 décembre 2026
+
+- Le tableau de bord présente un résumé local des échanges ouverts avec l'intention candidature, sans les déclarer envoyés ou reçus.
+- Les favoris survivent désormais au rechargement sur le même appareil grâce au stockage local du navigateur ; ils ne sont pas synchronisés entre appareils.
+- Le contrôle frontend des annonces publiques est fermé par défaut tant qu'aucun backend de confiance n'est connecté. Les champs de vérification fournis par un utilisateur ne suffisent pas.
+- CI et prévisualisation réussies sur le commit `9ea62d001b30fe06f68147c46a45f51205a0b9c4` : Verify NEXORA run `51958015987`, Preview GitHub Pages run `51958015983`.
+- La documentation de l'état actuel et de la préparation backend a été actualisée dans les commits suivants ; aucune fonctionnalité backend n'est prétendue opérationnelle.
