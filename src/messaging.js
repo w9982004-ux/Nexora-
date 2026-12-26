@@ -48,7 +48,7 @@ export function openConversation(list, spec, now = new Date().toISOString()) {
   const existing = list.find((item) => item.key === spec.key)
   if (existing) return { list, id: existing.id, created: false }
   const id = list.reduce((max, item) => Math.max(max, item.id), 0) + 1
-  const messages = spec.intro ? [{ id: 1, author: 'system', text: spec.intro, at: now }] : []
+  const messages = spec.intro ? [{ id: 1, author: 'system', text: maskPhoneNumbers(spec.intro).text, at: now }] : []
   const conversation = { id, key: spec.key, name: spec.name, initials: spec.initials, tone: spec.tone ?? 'lavender', context: spec.context ?? null, blocked: false, report: null, messages }
   return { list: [conversation, ...list], id, created: true }
 }
