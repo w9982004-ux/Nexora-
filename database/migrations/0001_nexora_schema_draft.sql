@@ -91,8 +91,8 @@ create table if not exists public.messages (
 create table if not exists public.reports (
   id uuid primary key default gen_random_uuid(),
   reporter_id text not null default auth.user_id(),
-  opportunity_id uuid references public.opportunities(id) on delete set null,
-  message_id uuid references public.messages(id) on delete set null,
+  opportunity_id uuid references public.opportunities(id) on delete restrict,  -- conserver la cible tant qu'un signalement existe
+  message_id uuid references public.messages(id) on delete restrict,  -- conserver la cible tant qu'un signalement existe
   reason text not null check (char_length(reason) between 5 and 1000),
   created_at timestamptz not null default now(),
   constraint reports_exactly_one_target check ((opportunity_id is not null) <> (message_id is not null))
@@ -219,10 +219,14 @@ grant insert (title, organization, kind, province, city, description, source_url
 grant update (title, organization, kind, province, city, description, source_url, deadline)
   on public.opportunities to authenticated;
 grant select, insert, delete on public.favorites to authenticated;
-grant select, insert on public.conversations to authenticated;
+grant select on public.conversations to authenticated;
 grant select on public.conversation_members to authenticated;
-grant select, insert on public.messages to authenticated;
-grant select, insert on public.reports to authenticated;
+grant select on public.messages to authenticated;
+revoke insert on public.messages from authenticated;
+grant insert (conversation_id, content) on public.messages to authenticated;
+grant select on public.reports to authenticated;
+revoke insert on public.reports from authenticated;
+grant insert (opportunity_id, message_id, reason) on public.reports to authenticated;
 
 -- Profils : annuaire public uniquement sur opt-in ; compte privé visible par son propriétaire.
 create policy profiles_public_read on public.profiles
@@ -268,7 +272,45 @@ create policy favorites_owner_all on public.favorites
   using (user_id = (select auth.user_id()))
   with check (user_id = (select auth.user_id()));
 
--- Conversations : seul le créateur peut créer ; chaque membre ne lit que sa propre appartenance.
+-- Création transactionnelle : aucun INSERT direct dans conversations ou conversation_members.
+-- Le destinataire doit déjà posséder un profil ; la fonction ajoute exactement les deux membres.
+create or replace function public.start_conversation(p_recipient_id text)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as 'DECLARE
+  v_actor text;
+  v_conversation_id uuid;
+BEGIN
+  v_actor := auth.user_id();
+  IF v_actor IS NULL THEN
+    RAISE EXCEPTION ''authentication required'';
+  END IF;
+  IF p_recipient_id IS NULL OR pg_catalog.btrim(p_recipient_id) = '''' OR p_recipient_id = v_actor THEN
+    RAISE EXCEPTION ''invalid recipient'';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id = v_actor) THEN
+    RAISE EXCEPTION ''sender profile required'';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id = p_recipient_id) THEN
+    RAISE EXCEPTION ''recipient profile not found'';
+  END IF;
+
+  INSERT INTO public.conversations (created_by)
+  VALUES (v_actor)
+  RETURNING id INTO v_conversation_id;
+
+  INSERT INTO public.conversation_members (conversation_id, user_id)
+  VALUES (v_conversation_id, v_actor), (v_conversation_id, p_recipient_id);
+
+  RETURN v_conversation_id;
+END;';
+revoke all on function public.start_conversation(text) from public;
+revoke all on function public.start_conversation(text) from anonymous;
+grant execute on function public.start_conversation(text) to authenticated;
+
+-- Conversations : seul un membre lit ; la création passe exclusivement par la fonction ci-dessus.
 create policy conversations_member_read on public.conversations
   for select to authenticated
   using (exists (
@@ -316,6 +358,10 @@ create policy reports_owner_insert on public.reports
           select 1 from public.opportunities o
           where o.id = reports.opportunity_id
             and o.status = 'published'
+            and o.verification_status = 'verified'
+            and o.source_url is not null
+            and o.verified_by is not null
+            and o.verified_at is not null
             and (o.deadline is null or o.deadline >= current_date)
         )
       )
