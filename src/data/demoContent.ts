@@ -40,6 +40,11 @@ export type Opportunity = {
   }
   /** Informations propres au type (prix, loyer, date d’événement…). */
   fields?: Record<string, string>
+  /** Preuves obligatoires avant affichage public : statut serveur, source et validation humaine. */
+  verificationStatus?: 'pending' | 'verified' | 'rejected'
+  sourceUrl?: string
+  verifiedAt?: string
+  verifiedBy?: string
   /** Statut de l’annonce ; absent = publiée. */
   status?: PublicationStatusId
   /** Annonce préparée dans cette session par l’utilisateur (non enregistrée). */
