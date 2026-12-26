@@ -98,8 +98,21 @@ export function lastMessage(conversation) {
 
 /** Most recent activity first; conversations without messages keep their place at the top. */
 export function sortConversations(list) {
-  const time = (c) => lastMessage(c)?.at ?? '9999'
-  return [...list].sort((a, b) => time(b).localeCompare(time(a)))
+  const timestamp = (conversation) => {
+    const value = lastMessage(conversation)?.at
+    if (!value) return null
+    const parsed = Date.parse(value)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  return [...list].sort((a, b) => {
+    const aTime = timestamp(a)
+    const bTime = timestamp(b)
+    if (aTime === null || bTime === null) {
+      if (aTime === bTime) return 0
+      return aTime === null ? -1 : 1
+    }
+    return bTime - aTime
+  })
 }
 
 export function filterConversations(list, query) {
@@ -109,20 +122,30 @@ export function filterConversations(list, query) {
 
 const dayKey = (iso) => {
   const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return 'date-inconnue'
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 /** Groups messages by calendar day in chronological order, with French labels. */
 export function groupMessagesByDay(messages, now = new Date()) {
-  const sorted = [...messages].sort((a, b) => a.at.localeCompare(b.at) || a.id - b.id)
+  const sorted = [...messages].sort((a, b) => {
+    const aTime = Date.parse(a.at)
+    const bTime = Date.parse(b.at)
+    const aValid = Number.isFinite(aTime)
+    const bValid = Number.isFinite(bTime)
+    if (aValid !== bValid) return aValid ? -1 : 1
+    if (!aValid) return a.id - b.id
+    return aTime - bTime || a.id - b.id
+  })
   const today = dayKey(now.toISOString())
-  const yesterday = dayKey(new Date(now.getTime() - 24 * 60 * MINUTE).toISOString())
+  const yesterdayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  const yesterday = dayKey(yesterdayDate.toISOString())
   const groups = []
   for (const message of sorted) {
     const key = dayKey(message.at)
     let group = groups[groups.length - 1]
     if (!group || group.key !== key) {
-      const label = key === today ? 'Aujourd’hui' : key === yesterday ? 'Hier' : new Date(message.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+      const label = key === 'date-inconnue' ? 'Date inconnue' : key === today ? 'Aujourd’hui' : key === yesterday ? 'Hier' : new Date(message.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
       group = { key, label, messages: [] }
       groups.push(group)
     }
