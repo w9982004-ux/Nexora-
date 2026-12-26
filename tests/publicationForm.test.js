@@ -64,6 +64,13 @@ test('les numéros de téléphone sont refusés dans tous les textes', () => {
   assert.ok(errors['field.remuneration'])
 })
 
+test('les numéros sont aussi refusés dans la ville et l’établissement', () => {
+  const city = validatePublication({ ...base, city: 'Kinshasa 0812345678' }, { today })
+  assert.ok(city.errors.city)
+  const institution = validatePublication({ ...base, kind: 'universitaire', institution: 'Université 0812345678', fields: { opportunityKind: 'Admission' } }, { today })
+  assert.ok(institution.errors.institution)
+})
+
 
 test('refuse les dates impossibles même si leur format semble correct', () => {
   const bourse = { ...base, kind: 'bourse', fields: { level: 'Master', coverage: 'Frais académiques', eligibility: 'Étudiants inscrits en master.' } }
