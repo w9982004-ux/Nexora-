@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isPubliclyVerifiedOpportunity } from '../src/opportunityTrust.js'
 
-const verified = { verificationStatus: 'verified', sourceUrl: 'https://official.example.org/opportunities/1', verifiedAt: '2026-12-26T10:00:00Z', verifiedBy: 'serveur' }
+const verified = { verificationStatus: 'verified', sourceUrl: 'https://official.example.org/opportunities/1', verifiedAt: '2026-12-26T10:00:00Z', verifiedBy: 'moderator-user-123' }
 
 test('a listing is public only when trusted backend is connected and returns verified audit metadata', () => {
   assert.equal(isPubliclyVerifiedOpportunity(verified), false, 'without backend, all records remain private')
@@ -15,9 +15,11 @@ test('demo, pending and unverified listings stay private', () => {
   assert.equal(isPubliclyVerifiedOpportunity(null, { backendConnected: true }), false)
 })
 
-test('client-claimed moderator metadata is not sufficient', () => {
-  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, verifiedBy: 'moderator-1' }, { backendConnected: true }), false)
-  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, verifiedBy: 'serveur' }), false)
+test('accepts the authenticated moderator identifier returned by the SQL backend', () => {
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, verifiedBy: 'moderator-user-123' }, { backendConnected: true }), true)
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, verifiedBy: '' }, { backendConnected: true }), false)
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, verifiedBy: '   ' }, { backendConnected: true }), false)
+  assert.equal(isPubliclyVerifiedOpportunity(verified), false)
 })
 
 test('HTTPS alone does not make a listing verified', () => {
