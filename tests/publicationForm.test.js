@@ -63,3 +63,14 @@ test('les numéros de téléphone sont refusés dans tous les textes', () => {
   assert.ok(errors.description)
   assert.ok(errors['field.remuneration'])
 })
+
+
+test('refuse les dates impossibles même si leur format semble correct', () => {
+  const bourse = { ...base, kind: 'bourse', fields: { level: 'Master', coverage: 'Frais académiques', eligibility: 'Étudiants inscrits en master.' } }
+  for (const deadline of ['2027-13-01', '2027-02-29', '2027-04-31', '2027-00-10']) {
+    assert.ok(validatePublication({ ...bourse, deadline }, { today }).errors.deadline, deadline)
+  }
+  const event = { ...base, kind: 'evenement', fields: { eventKind: 'Atelier', eventDate: '2027-02-29', venue: 'Salle démo' } }
+  assert.ok(validatePublication(event, { today }).errors['field.eventDate'])
+  assert.equal(validatePublication({ ...event, fields: { ...event.fields, eventDate: '2028-02-29' } }, { today }).ok, true)
+})
