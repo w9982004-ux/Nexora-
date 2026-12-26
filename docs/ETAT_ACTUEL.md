@@ -163,3 +163,14 @@ La correction est enregistrée sur `build/nexora-foundation`. Les workflows de t
 - **État de l’infrastructure** : aucun backend NEXORA n’est connecté. Il est donc impossible de mettre en place honnêtement une authentification, des rôles organisationnels, une modération ou une publication persistante côté serveur dans cette étape. Ne pas simuler ces garanties dans le frontend.
 
 Ces limites doivent rester visibles jusqu’à l’implémentation et aux tests d’un backend dédié. Les protections du projet restent inchangées : branche `build/nexora-foundation` uniquement, pas de modification de `main`, pas de fusion ni de production, pas de service payant, pas de Lovable et aucune réutilisation de NAKAMA.
+
+
+## Audit de visibilité publique — 26 décembre 2026 (favoris et associations)
+
+- Le dernier commit de correction des favoris (`230cf1ae37abbae8bd25fc427b541c46ec428d18`) filtre désormais les identifiants enregistrés avec la même liste `verifiedOpportunities` que les autres pages publiques. Un ancien favori local ne peut donc pas faire réapparaître une annonce non vérifiée.
+- **Verify NEXORA**, run `52008461122` : succès. **Preview GitHub Pages**, run `52008461215` : succès. Les deux workflows portent sur ce même commit.
+- Contrôle croisé : Accueil, Découvrir, rubriques, universités, détail d’annonce, tableau de bord et Favoris reçoivent la liste filtrée `verifiedOpportunities`. La barrière reste fermée car `BACKEND_CONNECTED` vaut `false` ; les exemples fictifs ne sont pas proposés comme opportunités réelles.
+- Les associations annonce-organisation par nom exact restent une commodité de maquette. Les structures de démonstration sont explicitement fictives ; ce rapprochement ne constitue ni une preuve d’identité ni un contrôle d’autorisation. Ne pas convertir ce mécanisme en sécurité réelle sans identifiants stables et contrôle de membres côté serveur.
+- Aucun backend, compte réel, publication persistante ou service de vérification n'a été ajouté. Aucun SQL n'a été exécuté.
+
+Les règles restent inchangées : branche `build/nexora-foundation` uniquement, aucun changement de `main`, aucune fusion ni production, aucun service payant, aucun travail Lovable et aucune réutilisation de NAKAMA.
