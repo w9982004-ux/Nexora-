@@ -156,7 +156,8 @@ create policy institutions_verified_read on public.institutions
 
 -- Opportunités : lecture publique des annonces publiées ; propriétaire voit ses brouillons.
 create policy opportunities_published_read on public.opportunities
-  for select to anonymous, authenticated using (status = 'published');
+  for select to anonymous, authenticated
+  using (status = 'published' and (deadline is null or deadline >= current_date));
 create policy opportunities_owner_read on public.opportunities
   for select to authenticated using (created_by = (select auth.user_id()));
 -- Un utilisateur peut créer et corriger ses annonces en attente, mais pas les publier lui-même.
