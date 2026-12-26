@@ -272,3 +272,10 @@ Les passages antérieurs qui indiquent que la création transactionnelle des con
 - Le déclencheur `messages_rate_limit_before_insert` ajoute un plafond serveur de 10 messages par minute et par compte.
 - Ces protections ne sont **pas validées en exécution** : les tests PostgreSQL/Neon avec comptes distincts et appels concurrents restent obligatoires.
 - Le blocage relatif au journal d'audit indépendant des décisions de modération demeure ouvert. La procédure de publication ne doit pas être considérée prête pour de vraies annonces tant que ce journal et ses tests ne sont pas ajoutés.
+
+
+## Complément — journal d'audit des décisions de modération (26 décembre 2026)
+
+Le brouillon SQL inclut maintenant `moderation_audit_log`, une table réservée au propriétaire de la base, et la procédure `moderate_opportunity(uuid, text, text)` exige un motif de 5 à 1000 caractères. La modification de l'annonce et l'insertion de l'événement d'audit ont lieu dans la même transaction : si l'une échoue, les deux sont annulées. L'événement conserve l'annonce, le modérateur authentifié, la décision, le motif, l'état précédent, le nouvel état et l'horodatage serveur.
+
+Ce correctif statique remplace le constat antérieur indiquant que le journal indépendant était absent du fichier. Il reste à vérifier en base isolée que les rôles applicatifs ne peuvent ni lire ni modifier le journal, que le modérateur peut publier/rejeter avec motif, et qu'une erreur annule également l'événement d'audit. La source HTTPS doit toujours être contrôlée humainement : elle n'est pas une preuve d'authenticité à elle seule.
