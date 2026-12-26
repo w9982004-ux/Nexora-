@@ -141,3 +141,14 @@ Aucun backend NEXORA n'est connecté. Les profils, annonces, organisations, conv
 Les prochaines priorités restent l'audit des formulaires et du parcours de profil, puis la création éventuelle d'un backend NEXORA isolé et gratuit après autorisation explicite. Aucun service externe n'est créé dans cette étape.
 
 Les protections restent inchangées : branche `build/nexora-foundation` uniquement, aucun changement de `main`, aucune fusion, aucune production, aucun service payant, aucun travail Lovable et aucune réutilisation de NAKAMA.
+
+
+## Audit publication — 26 décembre 2026 (statut public explicite)
+
+- L'audit a identifié un défaut de fermeture : une annonce sans champ `status` explicite était interprétée comme « publiée » par le calcul du cycle de vie. Cela contredisait la règle selon laquelle seules les annonces explicitement publiées peuvent entrer dans l'annuaire.
+- Correction dans `src/publicationStatus.js` : un statut absent ou inconnu devient désormais `inconnu` et ne peut pas être rendu public. Seul le statut explicite `publie` peut passer le filtre public ; les annonces expirées restent masquées par défaut.
+- Tests renforcés dans `tests/publicationStatus.test.js` et `tests/opportunityDirectory.test.js`, avec des cas sans statut et avec statut arbitraire. Les fixtures de test positives déclarent maintenant explicitement leur statut publié.
+- Les contrôles de formulaire restent des contrôles de saisie côté navigateur. Un lien HTTPS saisi dans une annonce de bourse n'est pas une preuve d'authenticité : la provenance et l'existence de l'offre devront être contrôlées par un modérateur via le backend avant toute publication.
+- Les publications et profils d'organisation créés dans l'aperçu restent locaux à la session ; aucune annonce utilisateur n'est publiée ni vérifiée réellement.
+
+La correction est enregistrée sur `build/nexora-foundation`. Les workflows de tests et d'aperçu doivent être vérifiés avant de considérer cette étape comme validée.
