@@ -80,7 +80,7 @@ export function validateOrganizationProfile(input, provinces) {
   }
   if (!ORGANIZATION_TYPES.some((item) => item.id === values.type)) errors.type = 'Choisis le type de structure.'
   if (!Array.isArray(provinces) || !provinces.includes(values.province)) errors.province = 'Choisis une province de la RDC.'
-  for (const key of ['name', 'description', 'domain', 'publicInfo']) {
+  for (const key of ['name', 'description', 'city', 'domain', 'publicInfo']) {
     if (!errors[key] && containsPhoneNumber(values[key])) errors[key] = 'Retire le numéro de téléphone : NEXORA n’affiche aucun numéro. Les échanges passent par la messagerie.'
   }
   if (Object.keys(errors).length > 0) return { organization: null, errors }
