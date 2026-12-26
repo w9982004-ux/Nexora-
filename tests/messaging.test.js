@@ -87,3 +87,21 @@ test('recherche de conversation sans accents', () => {
   assert.deepEqual(filterConversations(list, 'equipe').map((c) => c.id), [1])
   assert.equal(filterConversations(list, 'zzz').length, 0)
 })
+
+
+test('trie les horodatages avec fuseaux différents selon leur heure réelle', () => {
+  const conversations = [
+    { id: 1, messages: [{ id: 1, at: '2026-12-25T10:00:00+02:00' }] },
+    { id: 2, messages: [{ id: 1, at: '2026-12-25T09:00:00Z' }] },
+  ]
+  assert.deepEqual(sortConversations(conversations).map((item) => item.id), [2, 1])
+})
+
+test('regroupe les messages dans leur ordre chronologique malgré les fuseaux', () => {
+  const messages = [
+    { id: 1, author: 'them', text: 'plus tôt', at: '2026-12-25T00:30:00+02:00' },
+    { id: 2, author: 'me', text: 'plus tard', at: '2026-12-24T23:00:00Z' },
+  ]
+  const groups = groupMessagesByDay(messages, new Date('2026-12-26T12:00:00Z'))
+  assert.deepEqual(groups.flatMap((group) => group.messages.map((message) => message.id)), [1, 2])
+})
