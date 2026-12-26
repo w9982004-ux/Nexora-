@@ -122,3 +122,22 @@ La suite reste : audit des parcours de profil et de publication, puis backend NE
 - Le contrôle est désormais fermé par défaut : sans backend connecté, aucune annonce ne passe. Avec un backend connecté, le marqueur réservé `verifiedBy: "serveur"`, le statut vérifié, une date d'audit valide et une source HTTPS sont requis.
 - Les tests couvrent explicitement le refus des données fictives, en attente, non vérifiées, des métadonnées de modération auto-déclarées et des URL invalides.
 - Cette barrière frontend complète mais ne remplace pas les contrôles serveur : le futur backend devra écrire lui-même les champs de vérification et interdire leur modification par les comptes ordinaires.
+
+
+## Mise à jour — 26 décembre 2026 (candidatures, favoris et contrôle des annonces)
+
+- HEAD vérifié avant cette mise à jour documentaire : `9ea62d001b30fe06f68147c46a45f51205a0b9c4`.
+- **Candidatures** : le tableau de bord détecte les échanges explicitement ouverts avec l'intention `candidature` et distingue « À compléter » de « Motivation rédigée · locale ». Cela ne transmet aucune candidature et ne confirme aucune réception. Les conversations restent temporaires dans la session.
+- **Favoris** : les favoris sont maintenant conservés dans le stockage local du navigateur et restaurés après actualisation. Ce n'est ni une synchronisation de compte ni une sauvegarde serveur. Les identifiants et dates invalides sont refusés ; un stockage absent ou bloqué ne doit pas faire planter l'application.
+- **Annonces publiques** : la barrière frontend est désormais fermée par défaut. Sans backend connecté, aucune annonce n'est rendue publique. Les métadonnées de vérification auto-déclarées par un utilisateur ne suffisent pas. Le futur serveur devra imposer lui-même la vérification et ses champs d'audit.
+- **Verify NEXORA**, run `51958015987` : succès. Installation, tests automatisés, TypeScript et build réussis.
+- **Preview GitHub Pages**, run `51958015983` : succès. Tests, TypeScript, build, artefact et déploiement réussis sur le même commit.
+- Aperçu mis à jour : https://w9982004-ux.github.io/Nexora/ (préversion de démonstration uniquement).
+
+### Limites inchangées
+
+Aucun backend NEXORA n'est connecté. Les profils, annonces, organisations, conversations, messages, candidatures et notifications ne sont pas persistés côté serveur. Les favoris seuls ont une persistance locale sur l'appareil. Les formulaires de compte ne créent pas de vrais comptes. Aucune migration SQL n'a été exécutée.
+
+Les prochaines priorités restent l'audit des formulaires et du parcours de profil, puis la création éventuelle d'un backend NEXORA isolé et gratuit après autorisation explicite. Aucun service externe n'est créé dans cette étape.
+
+Les protections restent inchangées : branche `build/nexora-foundation` uniquement, aucun changement de `main`, aucune fusion, aucune production, aucun service payant, aucun travail Lovable et aucune réutilisation de NAKAMA.
