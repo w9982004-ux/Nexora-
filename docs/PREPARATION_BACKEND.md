@@ -18,6 +18,13 @@ Aucun backend n’est connecté. Toutes les données ci-dessous vivent en mémoi
 | Notifications | `src/notifications.js` | Création serveur (réponses, messages, statuts, alertes), éventuellement push ou e-mail avec consentement |
 | Activité récente | `src/activity.js` | Journal par utilisateur |
 
+## Publication publique : barrière anti-fausses annonces
+
+- Les données de démonstration restent séparées et ne sont jamais envoyées dans les listes publiques.
+- Une annonce ne peut être affichée publiquement que si `verificationStatus === 'verified'`, si `sourceUrl` est une URL HTTPS valide, et si `verifiedAt` et `verifiedBy` sont renseignés par le processus de vérification habilité.
+- Une URL HTTPS seule ne prouve pas l'authenticité : la personne chargée de vérifier doit confirmer l'organisateur, l'existence de l'offre, les critères, les dates, les avantages et le canal de candidature.
+- Aucun enregistrement de démonstration actuel ne satisfait ces preuves ; les listes publiques restent donc vides plutôt que d'afficher des annonces inventées.
+
 ## Règles de sécurité à conserver
 
 - Les numéros de téléphone restent refusés ou masqués, aussi côté serveur.
