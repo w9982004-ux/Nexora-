@@ -142,9 +142,9 @@ grant select on public.institutions to authenticated;
 -- Les privilèges au niveau colonne remplacent les anciens privilèges globaux INSERT/UPDATE.
 revoke insert, update on public.opportunities from authenticated;
 grant select on public.opportunities to authenticated;
-grant insert (title, organization, kind, province, city, description, deadline)
+grant insert (title, organization, kind, province, city, description, source_url, deadline)
   on public.opportunities to authenticated;
-grant update (title, organization, kind, province, city, description, deadline)
+grant update (title, organization, kind, province, city, description, source_url, deadline)
   on public.opportunities to authenticated;
 grant select, insert, delete on public.favorites to authenticated;
 grant select, insert on public.conversations to authenticated;
