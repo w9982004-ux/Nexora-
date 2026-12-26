@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isPubliclyVerifiedOpportunity } from '../src/opportunityTrust.js'
 
-const verified = { verificationStatus: 'verified', sourceUrl: 'https://official.example.org/opportunities/1', verifiedAt: '2026-12-26T10:00:00Z', verifiedBy: 'moderator-user-123' }
+const verified = { status: 'publie', verificationStatus: 'verified', sourceUrl: 'https://official.example.org/opportunities/1', verifiedAt: '2026-12-26T10:00:00Z', verifiedBy: 'moderator-user-123' }
 
 test('a listing is public only when trusted backend is connected and returns verified audit metadata', () => {
   assert.equal(isPubliclyVerifiedOpportunity(verified), false, 'without backend, all records remain private')
@@ -10,6 +10,9 @@ test('a listing is public only when trusted backend is connected and returns ver
 })
 
 test('demo, pending and unverified listings stay private', () => {
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, status: 'en_attente' }, { backendConnected: true }), false)
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, status: 'refuse' }, { backendConnected: true }), false)
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, status: undefined }, { backendConnected: true }), false)
   assert.equal(isPubliclyVerifiedOpportunity({ ...verified, verificationStatus: 'pending' }, { backendConnected: true }), false)
   assert.equal(isPubliclyVerifiedOpportunity({}, { backendConnected: true }), false)
   assert.equal(isPubliclyVerifiedOpportunity(null, { backendConnected: true }), false)
