@@ -199,3 +199,21 @@ Cette section prévaut sur les constats historiques antérieurs lorsqu'ils décr
 - **Invitation des membres : toujours bloquée.** Le brouillon n'inclut toujours pas de procédure transactionnelle d'invitation qui crée la conversation et ajoute les membres autorisés. Ne pas accorder d'INSERT direct sur `conversation_members` aux utilisateurs ordinaires.
 
 **Portée de validation :** cette réconciliation porte uniquement sur la lecture statique du fichier. Aucun SQL n'a été exécuté ; aucun test PostgreSQL/Neon, test RLS, test de rôle ou test de suppression n'a été réalisé. Ne pas connecter l'application ni passer `BACKEND_CONNECTED` à `true` sur cette seule base.
+
+
+## Correctifs statiques — conversations et signalements (26 décembre 2026)
+
+La migration de brouillon a été renforcée sur quatre points :
+
+- **Création des conversations :** les INSERT directs sur `conversations` ne sont plus accordés aux utilisateurs. La fonction `start_conversation(text)`, en `SECURITY DEFINER` avec `search_path` fixé, vérifie l'identité JWT, refuse un destinataire vide ou identique à l'expéditeur, exige un profil pour les deux personnes, puis crée la conversation et ses deux appartenances dans une seule transaction. L'exécution est retirée à `PUBLIC` et au rôle anonyme et accordée à `authenticated`. Aucun INSERT direct sur `conversation_members` n'est ajouté.
+- **Messages :** l'insertion est désormais accordée uniquement sur les colonnes `conversation_id` et `content`. L'identité de l'expéditeur et l'horodatage proviennent des valeurs par défaut de la base ; la politique RLS continue d'exiger que l'expéditeur soit membre de la conversation.
+- **Signalements :** l'insertion est limitée aux colonnes `opportunity_id`, `message_id` et `reason`. Le déclarant, l'identifiant et la date sont définis par la base. Pour une annonce, la politique exige maintenant aussi les marqueurs de vérification et la source, en plus de l'état publié et de la date valide.
+- **Conservation des cibles signalées :** les deux clés étrangères passent de `ON DELETE SET NULL` à `ON DELETE RESTRICT`. Une annonce ou un message ciblé par un signalement ne peut donc pas être supprimé tant que le signalement existe. Il faudra prévoir une politique d'archivage/anonymisation si la suppression est requise.
+
+### Limites et tests encore nécessaires
+
+La fonction `start_conversation` empêche l'ajout arbitraire de membres, mais ne prévient pas encore la création répétée de conversations entre les mêmes deux comptes ni le spam de demandes. Une règle produit de blocage, de limitation de fréquence et de détection des conversations existantes reste à concevoir côté serveur.
+
+Tester dans une base jetable : création avec deux profils ; refus sans profil expéditeur ou destinataire ; refus d'auto-conversation ; impossibilité d'insérer directement un salon ou un membre ; lecture et envoi par les deux membres ; refus pour un tiers ; insertion d'un message avec tentative d'usurpation de `sender_id` ; signalement d'une annonce non vérifiée ; signalement d'un message d'une conversation tierce ; suppression refusée d'une ressource encore ciblée.
+
+**Validation :** ces changements sont uniquement dans le fichier de migration et cette documentation. Aucun SQL n'a été exécuté sur PostgreSQL/Neon, aucun rôle effectif n'a été testé et aucun backend NEXORA n'est connecté. Ne pas activer le backend ni considérer ces contrôles comme validés avant les tests réels.
