@@ -72,6 +72,19 @@ test('la vue publique ne contient aucune coordonnée', () => {
   assert.ok(!Object.keys(publicProfileView(profile)).some((key) => /phone|tel|email|contact/i.test(key)))
 })
 
+test('la vue publique masque aussi les numéros présents dans d’anciennes données', () => {
+  const legacy = { ...validateSimpleProfile({ ...valid, visibility: 'public', showCity: true }, provinces).profile,
+    displayName: 'Amina 0812345678',
+    city: 'Kinshasa 0998765432',
+    bio: 'Contact 0811223344',
+    skills: 'Excel 0811223344',
+  }
+  const view = publicProfileView(legacy)
+  for (const value of Object.values(view)) assert.doesNotMatch(value, /\\d{8,}/)
+  assert.match(view.displayName, /numéro masqué/)
+  assert.match(view.location, /numéro masqué/)
+})
+
 test('complétude indicative', () => {
   const { profile } = validateSimpleProfile(valid, provinces)
   assert.equal(profileCompleteness(profile), 56)
