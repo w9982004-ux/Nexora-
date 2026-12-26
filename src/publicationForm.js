@@ -81,7 +81,7 @@ export function validatePublication(input = {}, { mode = 'submit', today } = {})
   if (type?.id === 'universitaire' && submit && !value.institution) errors.institution = 'Indique l’université ou l’établissement concerné.'
   if (type?.id === 'evenement' && value.deadline && value.fields.eventDate && value.deadline > value.fields.eventDate) errors.deadline = 'L’échéance d’inscription doit précéder la date de l’événement.'
 
-  const texts = [['title', value.title], ['description', value.description], ['organization', value.organization], ['conditions', value.conditions], ...(type?.fields ?? []).filter((f) => f.kind === 'text' || f.kind === 'textarea').map((f) => [`field.${f.id}`, value.fields[f.id] ?? ''])]
+  const texts = [['title', value.title], ['description', value.description], ['organization', value.organization], ['city', value.city], ['institution', value.institution], ['conditions', value.conditions], ...(type?.fields ?? []).filter((f) => f.kind === 'text' || f.kind === 'textarea').map((f) => [`field.${f.id}`, value.fields[f.id] ?? ''])]
   for (const [key, text] of texts) if (!errors[key] && containsPhoneNumber(text)) errors[key] = 'Retire les numéros de téléphone : les contacts passeront par la messagerie NEXORA.'
 
   return { ok: Object.keys(errors).length === 0, errors, value }
