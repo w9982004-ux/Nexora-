@@ -10,11 +10,11 @@ Aucun backend n’est connecté. Toutes les données ci-dessous vivent en mémoi
 | Profil | `validateSimpleProfile`, `publicProfileView` | Table des profils, règles d’accès par visibilité (public, membres, privé), aucune coordonnée exposée |
 | Publication, modification, suppression | `validatePublication`, `src/localPublications.js` | Table des annonces, propriétaire seul autorisé à modifier ou supprimer, revalidation serveur |
 | Statuts | `src/publicationStatus.js` | Modération réelle (Publié / Refusé), expiration automatique |
-| Candidature, demande de contact, réponse | `openConversation` (contexte d’annonce), `addOwnMessage` | Transmission réelle à l’annonceur, réponses, consentement |
+| Candidature, demande de contact, réponse | `openConversation` (contexte d’annonce), `addOwnMessage`, résumé local au tableau de bord | Transmission réelle à l’annonceur, réponses, consentement, table de candidatures et statuts confirmés par le serveur |
 | Messagerie | `src/messaging.js` | Stockage des messages, temps réel, états envoyé / reçu / lu (non affichés tant qu’ils n’existent pas) |
 | Blocage | `setBlocked` | Blocage appliqué côté serveur dans les deux sens |
 | Signalement | `reportConversation` | File de modération, traitement et suivi |
-| Favoris | `src/favorites.js` | Table utilisateur × annonce avec contrainte d’unicité |
+| Favoris | `src/favorites.js` | Déjà conservés localement dans le navigateur ; table utilisateur × annonce avec contrainte d’unicité et synchronisation de compte à créer |
 | Notifications | `src/notifications.js` | Création serveur (réponses, messages, statuts, alertes), éventuellement push ou e-mail avec consentement |
 | Activité récente | `src/activity.js` | Journal par utilisateur |
 
@@ -58,3 +58,11 @@ Les écrans existent déjà, mais ils ne doivent pas être confondus avec des fo
 - Ne pas utiliser les projets Supabase de NAKAMA.
 - Ne pas activer de service payant.
 - Ne pas activer les actions d'administration ou le badge « Vérifié » en mode démonstration.
+
+
+## Mise à jour frontend — 26 décembre 2026
+
+- Les favoris sont conservés sur l'appareil via le stockage local du navigateur. Ils ne sont pas liés à un compte et ne sont pas sauvegardés sur le serveur.
+- Le tableau de bord calcule un aperçu des candidatures à partir des conversations de la session. Les libellés « À compléter » et « Motivation rédigée · locale » ne signifient jamais « envoyée », « reçue » ou « acceptée ».
+- Le contrôle d'affichage des annonces publiques échoue désormais fermé en l'absence de backend connecté. Cette règle frontend ne remplace pas une autorisation côté serveur.
+- Aucun service backend n'a été créé, aucun secret ajouté et aucune migration SQL exécutée.
