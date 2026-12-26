@@ -10,6 +10,7 @@ test('a listing is public only when trusted backend is connected and returns ver
 })
 
 test('demo, pending and unverified listings stay private', () => {
+  assert.equal(isPubliclyVerifiedOpportunity({ ...verified, localDraft: true }, { backendConnected: true }), false, 'local drafts must never become public');
   assert.equal(isPubliclyVerifiedOpportunity({ ...verified, status: 'en_attente' }, { backendConnected: true }), false)
   assert.equal(isPubliclyVerifiedOpportunity({ ...verified, status: 'refuse' }, { backendConnected: true }), false)
   assert.equal(isPubliclyVerifiedOpportunity({ ...verified, status: undefined }, { backendConnected: true }), false)
