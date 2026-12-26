@@ -8,7 +8,7 @@ Statut : **interfaces préparées, aucune fonction réelle**. `BACKEND_CONNECTED
   mot de passe, pas de stockage local. La page `#administration` est un aperçu visible par tous,
   avec un avertissement « Aperçu sans aucun privilège ».
 - Chaque bouton (approuver, refuser, classer, suspendre, confirmer ou refuser une vérification)
-  ouvre une confirmation, valide le motif, puis **n’exécute rien** : `attemptModeration()`
+  ouvre une confirmation, valide le motif, puis **n’exécute rien** : `requestModerationAction()`
   (`src/moderation.js`) renvoie toujours `executed: false`, même si on lui passe
   `backendConnected: true`. La tentative est seulement notée dans l’historique de la session,
   avec la mention « Tentative non exécutée ».
