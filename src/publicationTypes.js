@@ -23,6 +23,7 @@ export const PUBLICATION_TYPES = Object.freeze([
     t('level', 'Niveau d’études', 'select', true, { options: ['Secondaire', 'Licence', 'Master', 'Doctorat', 'Formation professionnelle', 'Tous niveaux'] }),
     t('coverage', 'Ce que couvre la bourse', 'text', true, { placeholder: 'Ex. frais académiques, logement' }),
     t('eligibility', 'Critères d’éligibilité', 'textarea', true, { placeholder: 'Qui peut candidater ?' }),
+    t('officialSource', 'Lien officiel de la bourse (HTTPS)', 'text', true, { placeholder: 'https://site-officiel.org/bourses' }),
   ] },
   { id: 'formation', label: 'Formation', category: 'etudes', page: 'Universités et formations', tone: 'mint', deadline: 'optional', fields: [
     t('duration', 'Durée', 'text', true, { placeholder: 'Ex. 4 semaines' }),
