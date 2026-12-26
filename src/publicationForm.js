@@ -14,10 +14,10 @@ function isValidCalendarDate(value) {
     && date.getUTCMonth() === month - 1
     && date.getUTCDate() === day
 }
-function isOfficialHttpsUrl(value) {
+function isPublicHttpsUrl(value) {
   try {
     const url = new URL(value)
-    return url.protocol === 'https:' && Boolean(url.hostname.includes('.')) && !url.username && !url.password
+    const hostname = url.hostname.toLowerCase()\n    const isIpAddress = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(hostname) || hostname.includes(':')\n    const isLocalHost = hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local')\n    return url.protocol === 'https:' && hostname.includes('.') && !isIpAddress && !isLocalHost && !url.username && !url.password
   } catch {
     return false
   }
@@ -86,7 +86,7 @@ export function validatePublication(input = {}, { mode = 'submit', today } = {})
     else if (field.kind === 'select' && !field.options.includes(raw)) errors[key] = 'Choisis une option de la liste.'
     else if (field.kind === 'date' && !isValidCalendarDate(raw)) errors[key] = 'Date invalide.'
     else if (field.kind === 'date' && today && raw < today) errors[key] = 'Cette date est déjà passée.'
-    else if (type?.id === 'bourse' && field.id === 'officialSource' && !isOfficialHttpsUrl(raw)) errors[key] = 'Ajoute un lien officiel valide commençant par https://.'
+    else if (type?.id === 'bourse' && field.id === 'officialSource' && !isPublicHttpsUrl(raw)) errors[key] = 'Ajoute une adresse web publique en HTTPS. Son caractère officiel devra être vérifié par NEXORA.'
   }
   if (type?.id === 'universitaire' && submit && !value.institution) errors.institution = 'Indique l’université ou l’établissement concerné.'
   if (type?.id === 'evenement' && value.deadline && value.fields.eventDate && value.deadline > value.fields.eventDate) errors.deadline = 'L’échéance d’inscription doit précéder la date de l’événement.'
