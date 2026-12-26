@@ -45,7 +45,7 @@ export type Opportunity = {
   sourceUrl?: string
   verifiedAt?: string
   verifiedBy?: string
-  /** Statut de l’annonce ; absent = publiée. */
+  /** Statut de l’annonce ; absent ou inconnu = masqué par sécurité. */
   status?: PublicationStatusId
   /** Annonce préparée dans cette session par l’utilisateur (non enregistrée). */
   localDraft?: boolean
