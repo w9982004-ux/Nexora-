@@ -4,7 +4,16 @@ import { containsPhoneNumber } from './privacy.js'
 
 export const PUBLICATION_LIMITS = Object.freeze({ title: [5, 90], description: [30, 1500], organization: [2, 80], conditions: [0, 800], field: [0, 300] })
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const DATE_RE = /^\\d{4}-\\d{2}-\\d{2}$/
+
+function isValidCalendarDate(value) {
+  if (!DATE_RE.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  return date.getUTCFullYear() === year
+    && date.getUTCMonth() === month - 1
+    && date.getUTCDate() === day
+}
 const clean = (value) => (typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '')
 const cleanMultiline = (value) => (typeof value === 'string' ? value.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '')
 
@@ -55,7 +64,7 @@ export function validatePublication(input = {}, { mode = 'submit', today } = {})
   if (value.institution.length > 100) errors.institution = 'Le nom de l’établissement est trop long.'
   if (value.conditions.length > PUBLICATION_LIMITS.conditions[1]) errors.conditions = `Ce texte ne doit pas dépasser ${PUBLICATION_LIMITS.conditions[1]} caractères.`
 
-  if (value.deadline && !DATE_RE.test(value.deadline)) errors.deadline = 'Date invalide.'
+  if (value.deadline && !isValidCalendarDate(value.deadline)) errors.deadline = 'Date invalide.'
   else if (value.deadline && today && value.deadline < today) errors.deadline = 'L’échéance ne peut pas être déjà passée.'
   else if (submit && type?.deadline === 'required' && !value.deadline) errors.deadline = 'Indique la date limite de candidature.'
 
@@ -66,7 +75,7 @@ export function validatePublication(input = {}, { mode = 'submit', today } = {})
     if (!raw) { if (submit && field.required) errors[key] = `Renseigne : ${field.label.toLowerCase()}.`; continue }
     if (raw.length > PUBLICATION_LIMITS.field[1]) errors[key] = `Ce champ ne doit pas dépasser ${PUBLICATION_LIMITS.field[1]} caractères.`
     else if (field.kind === 'select' && !field.options.includes(raw)) errors[key] = 'Choisis une option de la liste.'
-    else if (field.kind === 'date' && !DATE_RE.test(raw)) errors[key] = 'Date invalide.'
+    else if (field.kind === 'date' && !isValidCalendarDate(raw)) errors[key] = 'Date invalide.'
     else if (field.kind === 'date' && today && raw < today) errors[key] = 'Cette date est déjà passée.'
   }
   if (type?.id === 'universitaire' && submit && !value.institution) errors.institution = 'Indique l’université ou l’établissement concerné.'
