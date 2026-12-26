@@ -52,6 +52,14 @@ create table if not exists public.opportunities (
   updated_at timestamptz not null default now()
 );
 
+-- Liste privée des modérateurs : aucune écriture/lecture accordée aux rôles applicatifs.
+-- Les comptes sont provisionnés uniquement par l'administrateur de la base.
+create table if not exists public.moderator_accounts (
+  user_id text primary key,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.favorites (
   user_id text not null default auth.user_id(),
   opportunity_id uuid not null references public.opportunities(id) on delete cascade,
@@ -123,6 +131,69 @@ create index if not exists conversation_members_user_idx
 create index if not exists reports_reporter_idx
   on public.reports (reporter_id);
 
+-- Décision de modération : seul un compte explicitement provisionné peut traiter une annonce.
+-- La vérification de la source doit être effectuée humainement avant l'appel.
+create or replace function public.moderate_opportunity(
+  p_opportunity_id uuid,
+  p_decision text
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as 'DECLARE
+  v_actor text;
+  v_source text;
+BEGIN
+  v_actor := auth.user_id();
+  IF v_actor IS NULL THEN
+    RAISE EXCEPTION ''authentication required'';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.moderator_accounts ma
+    WHERE ma.user_id = v_actor AND ma.is_active = true
+  ) THEN
+    RAISE EXCEPTION ''moderator access required'';
+  END IF;
+
+  IF p_decision NOT IN (''publish'', ''reject'') THEN
+    RAISE EXCEPTION ''unsupported moderation decision'';
+  END IF;
+
+  SELECT o.source_url INTO v_source
+  FROM public.opportunities o
+  WHERE o.id = p_opportunity_id AND o.status = ''pending''
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION ''pending opportunity not found'';
+  END IF;
+
+  IF p_decision = ''publish'' THEN
+    IF v_source IS NULL OR v_source !~* ''^https://'' THEN
+      RAISE EXCEPTION ''a secure source URL is required'';
+    END IF;
+
+    UPDATE public.opportunities
+    SET status = ''published'',
+        verification_status = ''verified'',
+        verified_by = v_actor,
+        verified_at = pg_catalog.now()
+    WHERE id = p_opportunity_id AND status = ''pending'';
+  ELSE
+    UPDATE public.opportunities
+    SET status = ''rejected'',
+        verification_status = ''rejected'',
+        verified_by = v_actor,
+        verified_at = pg_catalog.now()
+    WHERE id = p_opportunity_id AND status = ''pending'';
+  END IF;
+END;';
+revoke all on function public.moderate_opportunity(uuid, text) from public;
+revoke all on function public.moderate_opportunity(uuid, text) from anonymous;
+grant execute on function public.moderate_opportunity(uuid, text) to authenticated;
+
 -- Toutes les tables exposées sont protégées par RLS.
 alter table public.profiles enable row level security;
 alter table public.institutions enable row level security;
@@ -132,6 +203,7 @@ alter table public.conversations enable row level security;
 alter table public.conversation_members enable row level security;
 alter table public.messages enable row level security;
 alter table public.reports enable row level security;
+alter table public.moderator_accounts enable row level security;
 
 -- Accès minimal par rôle. Les politiques ci-dessous filtrent ensuite chaque ligne.
 grant usage on schema public to anonymous, authenticated;
