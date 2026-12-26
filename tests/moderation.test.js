@@ -24,7 +24,10 @@ test('aucune action n’est exécutée par le navigateur, même avec un rôle pr
     assert.equal(result.executed, false, action)
     assert.match(result.message, /non exécutée/)
   }
-  assert.equal(requestModerationAction({ action: 'approuver', targetId: 1 }, { backendConnected: true }).executed, false, 'même connecté, le statut attend la réponse du serveur')
+  const backendFlag = requestModerationAction({ action: 'approuver', targetId: 1 }, { backendConnected: true })
+  assert.equal(backendFlag.executed, false, 'un booléen ne déclenche pas un appel serveur')
+  assert.match(backendFlag.message, /aucun service.*connecté/i)
+  assert.doesNotMatch(backendFlag.message, /transmise? au serveur/i)
   assert.equal(requestModerationAction(null).executed, false)
 })
 
