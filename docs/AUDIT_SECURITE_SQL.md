@@ -109,3 +109,9 @@ Définir ces champs et leurs transitions côté serveur avant l'intégration. Un
 ### Conséquence
 
 Le brouillon SQL reste une base de discussion et ne doit pas être exécuté ni connecté à l'interface en l'état. Les politiques RLS doivent être retestées sur une base NEXORA jetable après correction, avec accès anonyme et deux comptes distincts.
+
+### P1 — Un signalement peut viser une ressource non accessible au déclarant
+
+La politique `reports_owner_insert` vérifie que `reporter_id` correspond à l'utilisateur connecté, mais elle ne vérifie pas que le message signalé appartient à une conversation dont ce déclarant est membre. Un utilisateur pourrait donc tenter de signaler un identifiant de message qu'il n'est pas autorisé à consulter. Le signalement resterait privé, mais la cible ne serait pas validée.
+
+La future procédure serveur doit vérifier l'accès du déclarant à la cible, confirmer que le message ou l'annonce existe et enregistrer une référence cohérente. La file de modération doit rester inaccessible aux utilisateurs ordinaires et être consultable uniquement par un rôle serveur autorisé. Tester les signalements avec un message d'une conversation tierce.
