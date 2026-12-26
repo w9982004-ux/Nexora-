@@ -4,7 +4,7 @@ import { containsPhoneNumber } from './privacy.js'
 
 export const PUBLICATION_LIMITS = Object.freeze({ title: [5, 90], description: [30, 1500], organization: [2, 80], conditions: [0, 800], field: [0, 300] })
 
-const DATE_RE = /^\\d{4}-\\d{2}-\\d{2}$/
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
 function isValidCalendarDate(value) {
   if (!DATE_RE.test(value)) return false
