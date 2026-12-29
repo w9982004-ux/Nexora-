@@ -48,6 +48,18 @@ Pour chaque largeur : vérifier l'absence de défilement horizontal global, les 
 
 Aucune correction visuelle ne doit être déclarée validée sans exécution sur navigateur mobile. Les mécanismes responsive et d'accessibilité listés plus haut sont confirmés dans le code ; les points de recette restent ouverts.
 
+## Vérification navigateur — 29 décembre 2026
+
+Une vérification complémentaire de l'aperçu local a été réalisée avec Chromium/Playwright :
+
+- à 320 px, la largeur du document reste égale à celle de la fenêtre ; aucun débordement horizontal global ;
+- à 1280 px, même résultat ;
+- à 320 px, le menu s'ouvre avec `aria-expanded=true` et bloque le défilement de fond ;
+- la touche Échap ferme le menu, rétablit `aria-expanded=false` et rend le défilement de fond ;
+- aucune erreur ni aucun avertissement dans la console pendant ce parcours.
+
+Cette vérification couvre l'accueil et le menu sur deux largeurs uniquement. Elle ne remplace pas la matrice complète, un essai sur appareil Android/iOS, ni la validation de tous les formulaires et parcours.
+
 ## Garde-fous
 
 - Audit limité à NEXORA et à la branche `build/nexora-foundation`.
