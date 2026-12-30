@@ -26,6 +26,15 @@ Ce format est un exemple documentaire, pas une URL NEXORA fonctionnelle. La vrai
 
 Pour le moment, garder la variable vide : aucun projet Neon NEXORA n'a encore été créé et aucune URL réelle n'est disponible.
 
+## Validation intégrée
+
+- `src/env.js` lit la variable publique sans faire planter l'application si elle est absente.
+- La validation refuse HTTP, les domaines qui ne sont pas Neon, les identifiants intégrés à l'URL, les paramètres de requête et les fragments.
+- En cas de valeur invalide, l'URL n'est pas exposée au reste de l'application.
+- Les tests associés sont dans `tests/env.test.js` et se lancent avec `npm test`.
+
+Cette validation ne crée pas la base, n'authentifie aucun utilisateur et ne prouve pas qu'une URL Neon existe : elle contrôle seulement la forme de la configuration.
+
 ## Sécurité
 
 - Les variables préfixées par `VITE_` sont intégrées au code livré au navigateur. Elles ne doivent donc contenir que des valeurs destinées à être publiques.
@@ -43,6 +52,8 @@ Le fichier `.gitignore` ignore déjà `.env` et les fichiers `.env.*`, tout en a
 - [x] Nom de la variable frontend choisi selon la documentation Neon actuelle.
 - [x] Exemple sans valeur secrète préparé.
 - [x] Règles de non-commit des fichiers locaux vérifiées dans `.gitignore`.
+- [x] Validateur local de l'URL publique ajouté.
+- [x] Tests de validation ajoutés.
 - [ ] Projet Neon NEXORA de test créé.
 - [ ] URL Data API réelle ajoutée à l'environnement local.
 - [ ] Variables d'aperçu configurées après validation.
