@@ -1,100 +1,91 @@
-# NEXORA — décision technique backend (préparation)
+# NEXORA — décision et préparation du backend isolé
 
-Date : 25 décembre 2026  
+Date : 30 décembre 2026  
 Dépôt : `w9982004-ux/Nexora-`  
-Branche autorisée : `build/nexora-foundation`
+Branche cible : `build/nexora-foundation`  
+Statut : architecture choisie et documentée ; aucun service externe créé ou connecté.
 
-## Décision de préparation
+## 1. Décision arrêtée
 
-Neon est retenu comme **candidat technique prioritaire**, sous réserve de validation du compte et des conditions d'utilisation. Aucun projet Neon n'a été créé ou relié à ce dépôt. Cette décision documentaire n'active aucun service.
+Le backend retenu pour NEXORA est **Neon Postgres + Managed Better Auth + Neon Data API**.
 
-Motifs :
-- PostgreSQL séparé des projets NAKAMA déjà présents dans le compte Supabase connecté.
-- Offre Free annoncée à 0 USD, sans carte bancaire requise selon la page tarifaire consultée.
-- Managed Better Auth inclus jusqu'à 60 000 utilisateurs actifs mensuels par projet.
-- Neon Data API utilisable depuis une application React/Vite, avec JWT et Row-Level Security PostgreSQL.
-- Le SDK `@neon/neon-js` réunit l'authentification et l'accès à la Data API.
+Cette architecture correspond au brouillon SQL déjà présent dans `database/migrations/0001_nexora_schema_draft.sql`. Elle évite d'introduire un second fournisseur et surtout de mélanger NEXORA avec les ressources Supabase de NAKAMA.
 
-Sources officielles consultées le 25 décembre 2026 :
-- https://neon.com/docs/introduction/plans
-- https://neon.com/docs/auth/overview
-- https://neon.com/docs/data-api/overview
-- https://neon.com/docs/data-api/access-control
-- https://neon.com/docs/reference/javascript-sdk
+- **Neon Postgres** : base relationnelle des profils, établissements, annonces, favoris, candidatures, demandes de contact, conversations, messages, signalements et journaux.
+- **Managed Better Auth** : inscription, connexion, sessions et identité des comptes.
+- **Neon Data API** : accès HTTPS à PostgreSQL avec JWT.
+- **PostgreSQL RLS** : contrôle des accès aux lignes côté base. Masquer un bouton dans l'interface ne protège pas les données.
 
-## Limites du forfait gratuit à surveiller
+## 2. Isolation obligatoire
 
-- 100 CU-heures par projet et par mois.
-- 1 Go de stockage PostgreSQL par projet (jusqu'à 20 Go cumulés sur le compte).
-- 5 Go de transfert réseau public par projet et par mois.
-- Calcul suspendu après 5 minutes d'inactivité.
-- Jusqu'à 60 000 utilisateurs actifs mensuels pour Managed Better Auth.
-- Le forfait gratuit ne fournit pas de garantie de disponibilité de niveau production.
+Projet à créer manuellement : `nexora-dev`  
+Usage : développement et tests uniquement.
 
-Le dépassement des quotas peut nécessiter une réduction d'usage ou une validation explicite avant tout passage à un forfait payant. Ne jamais activer une option payante automatiquement.
+Règles :
+1. Projet Neon distinct de NAKAMA.
+2. Aucun partage d'identifiants, de base, d'URL, de clés ou d'utilisateurs avec NAKAMA.
+3. Aucune connexion à une base de production.
+4. Aucun secret, mot de passe, jeton privé ou chaîne de connexion PostgreSQL dans GitHub.
+5. Aucun secret d'administration dans le bundle du navigateur ou une variable `VITE_*`.
+6. Les migrations ne seront exécutées qu'après revue, sur la base de test NEXORA.
+7. Aucun paiement, abonnement ou changement de forfait automatique.
 
-## Architecture cible compatible avec le dépôt actuel
+## 3. Coût et limites du plan gratuit
 
-Le dépôt utilise React 18 + TypeScript + Vite et n'a pas de serveur applicatif. Le branchement prévu est donc :
+La documentation officielle Neon consultée le 30 décembre 2026 annonce un plan Free à **0 USD/mois**, sans carte bancaire requise. Les quotas principaux sont :
+- 100 heures-CU de calcul par projet et par mois ;
+- 1 Go de stockage PostgreSQL par projet ;
+- 5 Go de transfert réseau public par projet et par mois ;
+- jusqu'à 10 branches par projet ;
+- calcul suspendu après 5 minutes d'inactivité ;
+- Managed Better Auth jusqu'à 60 000 utilisateurs actifs mensuels par projet.
 
-1. React/Vite utilise `@neon/neon-js` avec une URL HTTPS publique Neon fournie par le projet.
-2. Managed Better Auth gère les inscriptions, connexions, sessions et jetons.
-3. Neon Data API expose les opérations PostgreSQL via HTTPS.
-4. Les permissions PostgreSQL (`GRANT`) et les politiques RLS limitent les données accessibles à chaque rôle.
-5. Aucun mot de passe PostgreSQL, secret serveur ou clé API Neon ne doit être placé dans une variable `VITE_*` ou dans le dépôt.
+Si un quota est atteint, le service concerné peut être suspendu ou les écritures peuvent échouer jusqu'au renouvellement du quota ou à une action de l'utilisateur. Le plan gratuit convient à la préparation et aux tests initiaux ; il ne garantit pas une disponibilité de production. **Aucun passage à une offre payante ne sera effectué sans autorisation explicite.**
 
-La valeur `VITE_NEON_DATABASE_URL` documentée par Neon est une URL HTTPS destinée au client Data API, pas une chaîne de connexion PostgreSQL contenant un mot de passe.
+## 4. Architecture de connexion prévue
 
-## Ordre d'implémentation après disponibilité du projet
+1. Les visiteurs consultent les annonces publiques sans compte.
+2. Les actions personnelles nécessitent une session Managed Better Auth.
+3. L'application récupère le JWT de la session.
+4. Les requêtes Data API transmettent ce JWT.
+5. PostgreSQL utilise le claim JWT `sub` via `auth.user_id()` pour appliquer les politiques RLS.
+6. La modération, les décisions de candidature et la création d'une conversation après consentement passent par des fonctions serveur contrôlées.
 
-### Étape 1 — environnement isolé
-- Créer un projet Neon dédié à NEXORA dans une région AWS disponible et adaptée.
-- Activer Managed Better Auth et la Data API sur la branche de test.
-- Ajouter uniquement l'URL HTTPS publique attendue dans les variables d'environnement de l'aperçu.
-- Garder les secrets d'administration hors du navigateur et hors de GitHub.
+Le navigateur ne doit jamais recevoir de chaîne de connexion PostgreSQL ni de secret privilégié.
 
-### Étape 2 — schéma minimal
-Créer d'abord les tables :
-- `profiles` : profil court, sans CV ni document obligatoire ;
-- `institutions` : établissements et localisation ;
-- `opportunities` : annonces et statuts de modération ;
-- `favorites` : favoris privés ;
-- `conversations`, `conversation_members`, `messages` : messagerie interne ;
-- `reports` : signalements privés.
+## 5. État réel du dépôt
 
-Les candidatures et notifications persistantes seront ajoutées après validation des premiers parcours. Les paiements restent hors périmètre de cette première intégration.
+| Élément | État |
+|---|---|
+| Choix Neon + Managed Better Auth + Data API | Décision prise et documentée |
+| Brouillon de migration PostgreSQL | Présent, non exécuté |
+| Politiques RLS | Présentes dans le brouillon, non testées sur un serveur |
+| Fonctions sensibles (invitation, modération) | Incomplètes |
+| SDK Neon / Better Auth dans `package.json` | Absent |
+| Fichier `.env.example` | Absent |
+| Projet Neon NEXORA | Non créé / non connecté |
+| Authentification réelle | Non active |
+| Données de production | Aucune connexion configurée |
 
-### Étape 3 — sécurité avant données réelles
-- Activer RLS sur chaque table exposée par la Data API.
-- Ne donner aux visiteurs anonymes que la lecture des annonces publiées et des établissements vérifiés.
-- Autoriser chaque membre à lire et modifier uniquement son propre profil.
-- Restreindre favoris et notifications à leur propriétaire.
-- Restreindre messages et conversations aux membres de la conversation.
-- Ne pas laisser les utilisateurs définir eux-mêmes un statut administrateur ou une annonce vérifiée.
-- Tester explicitement les accès anonymes, les accès d'un autre compte et les tentatives de modification non autorisées.
-- Ne jamais exposer de numéro de téléphone privé.
+## 6. Étapes de préparation suivantes
 
-### Étape 4 — migration progressive de l'interface
-- Remplacer d'abord le formulaire de démonstration de connexion/inscription.
-- Charger ensuite les annonces publiques depuis la base.
-- Migrer les profils, puis favoris, puis conversations et messages.
-- Garder un état de chargement, des erreurs compréhensibles et un mode vide.
-- Ne supprimer les données fictives qu'après validation de chaque parcours réel.
+1. L'utilisateur crée manuellement `nexora-dev` dans Neon et vérifie que le plan affiché est bien Free à 0 USD.
+2. Il active Managed Better Auth et la Data API dans ce projet de test.
+3. Les paramètres non secrets sont relevés ; les secrets restent privés.
+4. Un exemple d'environnement sans vraie valeur secrète est préparé.
+5. Le schéma SQL est revu et complété selon les parcours confirmés.
+6. Les migrations sont exécutées uniquement dans la base de test NEXORA.
+7. RLS, rôles, fonctions privilégiées et accès croisés sont testés avec au moins deux comptes.
+8. Le frontend est connecté progressivement, après validation des tests.
 
-## État actuel vérifié
+La création du projet externe nécessite une action dans le compte Neon de l'utilisateur. Ce document ne prétend pas que cette création a déjà été faite.
 
-- Aucun SDK Neon ni Supabase dans `package.json`.
-- Aucun projet NEXORA n'a été identifié dans le compte Supabase connecté.
-- Les deux projets Supabase visibles sont réservés à NAKAMA ; ils ne doivent pas être réutilisés pour NEXORA.
-- Les formulaires de compte dans `src/App.tsx` affichent explicitement qu'ils sont des démonstrations et n'effectuent aucune requête.
-- Les favoris, profils, notifications et messages restent locaux à la page.
-- Aucun identifiant Neon, secret, URL de base ou table NEXORA n'a été créé.
+## 7. Sources officielles
 
-## Garde-fous
+- Plans et quotas : https://neon.com/docs/introduction/plans
+- Démarrage Data API et JWT `sub` : https://neon.com/docs/data-api/get-started
+- Fournisseur d'authentification Data API : https://neon.com/docs/data-api/manage
 
-- Travailler uniquement sur `build/nexora-foundation`.
-- Ne pas modifier ni fusionner `main` sans autorisation explicite.
-- Ne pas modifier NAKAMA ni ses bases Supabase.
-- Ne pas activer de service payant ni ajouter de carte bancaire.
-- Ne pas envoyer de tâche ou de prompt à Lovable jusqu'à nouvel ordre.
-- Ne pas annoncer l'authentification ou la messagerie comme opérationnelles avant des tests réels.
+## Conclusion
+
+Le choix technique est arrêté : **Neon + Managed Better Auth + Neon Data API**, dans un projet NEXORA indépendant. Le projet externe n'est pas encore créé, l'application n'est pas connectée et aucune migration n'a été exécutée. Ces actions restent séparées afin d'éviter tout mélange avec NAKAMA et tout coût non autorisé.
