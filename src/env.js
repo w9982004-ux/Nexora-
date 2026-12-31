@@ -45,7 +45,7 @@ export function readPublicEnvironment(env) {
 
   return {
     neonConfigured: true,
-    neonDatabaseUrl: parsed.toString().replace(/\\/$/, ''),
+    neonDatabaseUrl: parsed.toString().replace(/\/$/, ''),
     error: null,
   }
 }
