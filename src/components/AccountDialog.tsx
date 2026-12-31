@@ -41,7 +41,7 @@ export function AccountDialog({ mode, onModeChange, onClose, onCreateProfile, on
         <div className="modal-symbol" aria-hidden="true"><Icon size={22} /></div>
         <h2 id="account-modal-title">{copy.title}</h2>
         <p>{copy.intro}</p>
-        <form className="account-form" noValidate aria-describedby="account-form-disclaimer" onSubmit={(e) => {
+        <form className="account-form" noValidate aria-describedby="account-form-disclaimer" onSubmit={async (e) => {
           e.preventDefault()
           const data = Object.fromEntries(new FormData(e.currentTarget).entries())
           const result = mode === 'login' ? validateLogin(data) : mode === 'register' ? validateRegister(data) : validateResetRequest(data)
