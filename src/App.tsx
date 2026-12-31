@@ -16,6 +16,7 @@ import { AdminPage } from './pages/AdminPage'
 import { OrganizationsPage, type MyOrganization } from './pages/OrganizationsPage'
 import { demoModerationHistory, demoOrganizations } from './data/demoAdmin'
 import { ACCOUNT_KINDS } from './organizations.js'
+import { getSupabaseClient } from './lib/supabase.js'
 import type { ModerationHistoryEntry } from './moderation.js'
 import { typesForPage } from './publicationTypes.js'
 import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
@@ -94,6 +95,7 @@ function App() {
   const [publications, setPublications] = useState<LocalPublication[]>([])
   const [editingPublicationId, setEditingPublicationId] = useState<number | null>(null)
   const [showAccount, setShowAccount] = useState(false)
+  const [authEmail, setAuthEmail] = useState('')
   const [accountMode, setAccountMode] = useState<'login' | 'register' | 'reset'>('login')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [selectedMessage, setSelectedMessage] = useState<number | null>(null)
@@ -104,6 +106,19 @@ function App() {
   const [studentProvince, setStudentProvince] = useState('')
   const [studentCity, setStudentCity] = useState('')
   const [studentInstitution, setStudentInstitution] = useState('')
+
+  useEffect(() => {
+    const supabase = getSupabaseClient()
+    if (!supabase) return
+    let mounted = true
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setAuthEmail(data.session?.user.email ?? '')
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthEmail(session?.user.email ?? '')
+    })
+    return () => { mounted = false; listener.subscription.unsubscribe() }
+  }, [])
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -479,7 +494,7 @@ function App() {
         <nav className="side-nav-groups" aria-label="Navigation principale">
           {NAV_GROUPS.map((group) => <div className="side-group" key={group.title}><div className="side-label">{group.title}</div><div className="side-nav">{group.items.map(navButton)}</div></div>)}
         </nav>
-        <div className="sidebar-bottom"><button type="button" className="profile-mini profile-mini-button" onClick={() => openAccount('login')}><div className="avatar" aria-hidden="true">{profile ? profile.displayName.charAt(0).toLocaleUpperCase('fr') : '?'}</div><div><strong>{profile ? profile.displayName : 'Mon espace'}</strong><span>Compte non connecté (démo)</span></div><ChevronDown size={16} aria-hidden="true" /></button></div>
+        <div className="sidebar-bottom"><button type="button" className="profile-mini profile-mini-button" onClick={() => authEmail ? getSupabaseClient()?.auth.signOut() : openAccount('login')}><div className="avatar" aria-hidden="true">{profile ? profile.displayName.charAt(0).toLocaleUpperCase('fr') : '?'}</div><div><strong>{authEmail || (profile ? profile.displayName : 'Mon espace')}</strong><span>{authEmail ? 'Compte connecté' : 'Connexion requise'}</span></div><ChevronDown size={16} aria-hidden="true" /></button></div>
       </aside>
       {mobileMenu && <button type="button" className="mobile-backdrop" aria-label="Fermer le menu" onClick={() => setMobileMenu(false)} />}
       <main className="main-area">
@@ -489,7 +504,7 @@ function App() {
           <div className="top-actions">
             <div className="notifications-wrapper"><button type="button" className="icon-btn notification-btn" aria-label={unreadCount > 0 ? `Notifications : ${unreadCount} non lue${unreadCount > 1 ? 's' : ''}` : 'Notifications'} aria-expanded={notificationsOpen} aria-controls="notifications-panel" onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} aria-hidden="true" />{unreadCount > 0 && <span className="notification-count" aria-hidden="true">{unreadCount}</span>}</button>{notificationsOpen && <div id="notifications-panel" className="notifications-panel" role="region" aria-label="Notifications"><div className="notifications-head"><strong>Notifications</strong><button type="button" onClick={() => setNotifications(markAllNotificationsRead)} disabled={unreadCount === 0}><CheckCheck size={14} aria-hidden="true" /> Tout marquer comme lu</button></div>{notifications.length === 0 ? <p className="notifications-empty">Aucune notification pour le moment.</p> : <ul>{notifications.map((item) => <li key={item.id}><button type="button" className={item.read ? 'is-read' : ''} onClick={() => openNotification(item)}>{!item.read && <span className="unread-dot" aria-label="Non lue" />}<span>{item.text}</span></button></li>)}</ul>}<div className="notifications-foot"><p className="notifications-note">Démonstration : aucun envoi par SMS ni e-mail.</p><button type="button" className="inline-link" onClick={() => goTo('Notifications')}>Tout voir</button></div></div>}</div>
             <button type="button" className="icon-btn help-top-btn" aria-label="Ouvrir l’aide et la FAQ" onClick={() => goTo('Aide et FAQ')}><CircleHelp size={19} aria-hidden="true" /></button>
-            <button type="button" className="account-button" onClick={() => openAccount('login')} aria-label="Connexion"><LogIn size={15} aria-hidden="true" /><span>Connexion</span></button>
+            <button type="button" className="account-button" onClick={() => authEmail ? getSupabaseClient()?.auth.signOut() : openAccount('login')} aria-label={authEmail ? 'Déconnexion' : 'Connexion'}><LogIn size={15} aria-hidden="true" /><span>{authEmail ? 'Déconnexion' : 'Connexion'}</span></button>
           </div>
         </header>
         <div className="page-content" id="contenu" tabIndex={-1}>
