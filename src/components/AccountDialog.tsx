@@ -3,6 +3,7 @@ import { ArrowRight, KeyRound, LockKeyhole, UserPlus, X } from 'lucide-react'
 import { validateLogin, validateRegister, validateResetRequest } from '../authForms.js'
 import { ACCOUNT_KINDS } from '../organizations.js'
 import { useDialogAccessibility } from '../useDialogAccessibility.js'
+import { getSupabaseClient } from '../lib/supabase.js'
 
 type Mode = 'login' | 'register' | 'reset'
 type Props = { mode: Mode; onModeChange: (mode: Mode) => void; onClose: () => void; onCreateProfile: () => void; onCreateOrganization: () => void }
@@ -23,9 +24,12 @@ export function AccountDialog({ mode, onModeChange, onClose, onCreateProfile, on
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [done, setDone] = useState(false)
   const [kind, setKind] = useState('personnel')
+  const [busy, setBusy] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const [authError, setAuthError] = useState('')
   const ref = useRef<HTMLDivElement>(null)
   useDialogAccessibility(ref, onClose)
-  useEffect(() => { setErrors({}); setDone(false) }, [mode])
+  useEffect(() => { setErrors({}); setDone(false); setFeedback(''); setAuthError('') }, [mode])
   const copy = COPY[mode]
   const Icon = copy.icon
   const err = (name: string) => errors[name] && <span id={`account-${name}-error`} className="field-error">{errors[name]}</span>
@@ -42,9 +46,36 @@ export function AccountDialog({ mode, onModeChange, onClose, onCreateProfile, on
           const data = Object.fromEntries(new FormData(e.currentTarget).entries())
           const result = mode === 'login' ? validateLogin(data) : mode === 'register' ? validateRegister(data) : validateResetRequest(data)
           setErrors(result.errors as Record<string, string>)
-          setDone(result.ok)
+          setDone(false)
+          setAuthError('')
+          setFeedback('')
           if (result.ok && 'accountKind' in result.value) setKind(String(result.value.accountKind))
-          if (!result.ok) e.currentTarget.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+          if (!result.ok) { e.currentTarget.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); return }
+          const supabase = getSupabaseClient()
+          if (!supabase) { setAuthError('Connexion non configurée : ajoute VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans les variables d’environnement du projet.'); return }
+          setBusy(true)
+          try {
+            const email = String(data.email ?? '').trim()
+            const password = String(data.password ?? '')
+            if (mode === 'login') {
+              const { error } = await supabase.auth.signInWithPassword({ email, password })
+              if (error) throw error
+              setFeedback('Connexion réussie. Ton compte NEXORA est maintenant connecté.')
+              window.setTimeout(onClose, 700)
+            } else if (mode === 'register') {
+              const { data: created, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
+              if (error) throw error
+              setFeedback(created.session ? 'Compte créé et connecté.' : 'Inscription enregistrée. Consulte ta boîte e-mail pour confirmer ton adresse avant de te connecter.')
+              setDone(true)
+            } else {
+              const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin })
+              if (error) throw error
+              setFeedback('Si cette adresse correspond à un compte, un e-mail de réinitialisation vient d’être demandé. Vérifie aussi les courriers indésirables.')
+              setDone(true)
+            }
+          } catch (error) {
+            setAuthError(error instanceof Error ? error.message : 'Une erreur est survenue. Réessaie.')
+          } finally { setBusy(false) }
         }}>
           <label>Adresse e-mail<input type="email" name="email" autoComplete="email" placeholder="exemple@email.com" {...aria('email')} /></label>{err('email')}
           {mode !== 'reset' && <><label>Mot de passe<input type="password" name="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'register' ? '8 caractères, une lettre et un chiffre' : 'Ton mot de passe'} {...aria('password')} /></label>{err('password')}</>}
@@ -53,14 +84,14 @@ export function AccountDialog({ mode, onModeChange, onClose, onCreateProfile, on
             <label className="check-inline"><input type="checkbox" name="acceptTerms" {...aria('acceptTerms')} /> J’accepte les conditions d’utilisation et la politique de confidentialité</label>{err('acceptTerms')}
             <p className="form-hint">C’est tout pour commencer. Ville, province, filière et objectif pourront être ajoutés ensuite. Aucun CV ni document n’est demandé, et ton numéro de téléphone n’est jamais requis.</p></>}
           {mode === 'login' && <button type="button" className="inline-link account-forgot" onClick={() => { onModeChange('reset') }}>Mot de passe oublié ?</button>}
-          <button className="search-submit modal-ok" type="submit">{copy.submit} <ArrowRight size={16} aria-hidden="true" /></button>
-          {done && <p className="form-feedback" role="status">{SUCCESS[mode]}{mode === 'register' && <> <button type="button" className="inline-link" onClick={kind === 'organisation' ? onCreateOrganization : onCreateProfile}>{kind === 'organisation' ? 'Préparer le profil de l’organisation' : 'Essayer le profil simple'}</button></>}</p>}
+          <button className="search-submit modal-ok" type="submit" disabled={busy}>{busy ? "Patiente…" : mode === "login" ? "Se connecter" : mode === "register" ? "Créer mon compte" : "Recevoir le lien"} <ArrowRight size={16} aria-hidden="true" /></button>
+          {authError && <p className="field-error" role="alert">{authError}</p>}{feedback && <p className="form-feedback" role="status">{feedback}{mode === 'register' && done && <> <button type="button" className="inline-link" onClick={kind === 'organisation' ? onCreateOrganization : onCreateProfile}>{kind === 'organisation' ? 'Préparer le profil de l’organisation' : 'Essayer le profil simple'}</button></>}</p>}
         </form>
         <div className="account-switch">
           {mode === 'reset' ? <>Tu te souviens de ton mot de passe ? <button type="button" onClick={() => onModeChange('login')}>Se connecter</button></>
             : <>{mode === 'login' ? 'Pas encore de compte ?' : 'Tu as déjà un compte ?'} <button type="button" onClick={() => onModeChange(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Créer un compte' : 'Se connecter'}</button></>}
         </div>
-        <p id="account-form-disclaimer" className="form-disclaimer">Formulaire de démonstration : les vérifications se font seulement dans ton navigateur. Aucune connexion, inscription ou envoi d’e-mail réel n’a lieu.</p>
+        <p id="account-form-disclaimer" className="form-disclaimer">Authentification sécurisée par Supabase. La confirmation par e-mail dépend des réglages du projet.</p>
       </div>
     </div>
   )
