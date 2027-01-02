@@ -33,6 +33,7 @@ export function adaptBackendOpportunity(row) {
   return {
     id: numericId(row.id),
     backendId: row.id,
+    ownerId: typeof row.owner_id === 'string' ? row.owner_id : '',
     kind,
     category,
     direction: row.direction === 'search' ? 'search' : 'propose',
