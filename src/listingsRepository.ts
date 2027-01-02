@@ -95,11 +95,12 @@ export async function createListing(value, submit = false) {
   if (userError) throw userError
   if (!user) throw new Error('Connecte-toi pour enregistrer une annonce.')
   const { data, error } = await supabase.from('listings')
-    .insert(toDatabase(value, user.id, submit ? 'pending' : 'draft'))
+    .insert(toDatabase(value, user.id, 'draft'))
     .select('*')
     .single()
   if (error) throw error
-  return rowToPublication(data)
+  const saved = rowToPublication(data)
+  return submit ? submitListing(data.id) : saved
 }
 
 export async function updateListing(backendId, value) {
