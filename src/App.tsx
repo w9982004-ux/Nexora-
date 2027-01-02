@@ -169,6 +169,30 @@ function App() {
   }, [authEmail, availableOpportunities])
 
   useEffect(() => {
+    if (!authEmail) return
+    const supabase = getSupabaseClient()
+    if (!supabase) return
+    let active = true
+    const channel = supabase
+      .channel('nexora-messages-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async () => {
+        try {
+          const conversations = await loadRealConversations()
+          if (!active) return
+          setChats(conversations as ChatConversation[])
+          setChatBackendIds(Object.fromEntries((conversations as any[]).map((item) => [item.id, item.backendId])))
+        } catch (error) {
+          if (active) setToast(error instanceof Error ? error.message : 'Impossible d’actualiser les messages.')
+        }
+      })
+      .subscribe()
+    return () => {
+      active = false
+      void supabase.removeChannel(channel)
+    }
+  }, [authEmail])
+
+  useEffect(() => {
     let active = true
     loadPublicListings()
       .then((rows) => {
