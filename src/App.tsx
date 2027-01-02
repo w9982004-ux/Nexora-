@@ -4,7 +4,7 @@ import { filterOpportunityListings } from './opportunityDirectory.js'
 import { isPubliclyVerifiedOpportunity } from './opportunityTrust.js'
 import { OPPORTUNITY_CATEGORIES } from './opportunityTaxonomy.js'
 import { filterUniversityDirectory } from './universityDirectory.js'
-import { addOwnMessage, openConversation, reportConversation, seedConversations, setBlocked, type ChatConversation } from './messaging.js'
+import { reportConversation, seedConversations, setBlocked, type ChatConversation } from './messaging.js'
 import { MessagingPage } from './pages/MessagingPage'
 import { AccountDialog } from './components/AccountDialog'
 import { favoriteIds, isFavorite, readFavorites, toggleFavorite, writeFavorites, type FavoriteRecord } from './favorites.js'
@@ -27,7 +27,7 @@ import type { ModerationHistoryEntry } from './moderation.js'
 import { typesForPage } from './publicationTypes.js'
 import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
 import { addNotification, countUnread, markAllNotificationsRead, removeNotification, setNotificationRead, type AppNotification, type NotificationType } from './notifications.js'
-import { opportunities, demoUniversities, demoStudents, demoMessages, provinces, type DemoStudent, type DemoUniversity } from './data/demoContent'
+import { opportunities, demoMessages, provinces, type DemoStudent, type DemoUniversity } from './data/demoContent'
 import { DemoNotice, EmptyState, ErrorBoundary, NotFoundState, PageIntro } from './components/ui'
 import { OpportunityCards, OpportunityDetail } from './components/OpportunityCards'
 import { ScholarshipSources } from './components/ScholarshipSources'
@@ -417,7 +417,7 @@ function App() {
       setProfileEditing(false)
       setToast(isUpdate ? 'Ton profil a été mis à jour dans la base NEXORA.' : 'Ton profil simple a été enregistré dans la base NEXORA.')
     } catch (error) { setToast(error instanceof Error ? error.message : 'Impossible d’enregistrer ton profil.'); return }
-    notify(isUpdate ? 'Profil mis à jour dans cette session.' : `Profil créé : bienvenue ${validProfile.displayName} !`, 'Mon profil', 'systeme')
+    notify(isUpdate ? 'Profil mis à jour dans ton compte NEXORA.' : 'Profil enregistré dans ton compte NEXORA.', 'Mon profil', 'systeme')
     logActivity(isUpdate ? 'Profil modifié' : 'Profil créé', 'Mon profil')
   }
   const openNotification = (item: AppNotification) => {
@@ -510,7 +510,7 @@ function App() {
   }
 
   const renderUniversities = () => (
-    <PageIntro eyebrow="TON PARCOURS ACADÉMIQUE" title="Universités et formations" description="Établissements, formations et opportunités universitaires, filtrés par lieu." icon={<GraduationCap size={22} />}>
+    <PageIntro eyebrow="TON PARCOURS ACADÉMIQUE" title="Universités et formations" description="Les établissements sont chargés depuis la base NEXORA et classés par province et ville." icon={<GraduationCap size={22} />}>
       <form className="search-panel compact-search" role="search" onSubmit={(e) => { e.preventDefault(); setUniversityQuery(universityQuery.trim()) }}><label className="search-field" htmlFor="university-query"><Search size={19} aria-hidden="true" /><span className="sr-only">Rechercher une université, une formation ou une ville</span><input id="university-query" type="search" value={universityQuery} onChange={(e) => setUniversityQuery(e.target.value)} placeholder="Université, formation, ville…" autoComplete="off" /></label><button className="search-submit" type="submit">Rechercher <ArrowRight size={16} aria-hidden="true" /></button></form>
       <div className="filter-bar" role="group" aria-label="Filtrer par localisation">
         <div className="geo-filter-group">
