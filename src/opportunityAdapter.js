@@ -13,6 +13,17 @@ function numericId(value) {
 
 export function adaptBackendOpportunity(row) {
   if (!row || typeof row !== 'object' || Array.isArray(row)) return null
+  if (!row.publication_type && !row.title) {
+    return {
+      ...row,
+      status: STATUS_MAP[row.status] || 'inconnu',
+      verificationStatus: row.verification_status === 'verified' ? 'verified' : row.verification_status === 'rejected' ? 'rejected' : 'pending',
+      sourceUrl: typeof row.source_url === 'string' ? row.source_url : '',
+      verifiedBy: typeof row.verified_by === 'string' ? row.verified_by : '',
+      verifiedAt: typeof row.verified_at === 'string' ? row.verified_at : '',
+      localDraft: row.localDraft === true,
+    }
+  }
   const kind = row.publication_type || 'emploi'
   const category = row.category || 'autre'
   const verificationStatus = row.verification_status === 'verified' ? 'verified' : row.verification_status === 'rejected' ? 'rejected' : 'pending'
