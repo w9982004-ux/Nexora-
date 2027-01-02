@@ -8,7 +8,7 @@ type Props = {
   conversations: ChatConversation[]
   selectedId: number | null
   onSelect: (id: number | null) => void
-  onSend: (id: number, text: string) => { ok: boolean; error?: string; masked?: boolean }
+  onSend: (id: number, text: string) => Promise<{ ok: boolean; error?: string; masked?: boolean }>
   onBlock: (id: number, blocked: boolean) => void
   onReport: (id: number, input: { reason: string; details: string; block: boolean }) => { ok: boolean; errors: { reason?: string; details?: string } }
   onOpenOpportunity: (id: number) => void
@@ -62,9 +62,9 @@ export function MessagingPage({ conversations, selectedId, onSelect, onSend, onB
   useEffect(() => { setDraft(''); setNotice(''); setConfirmBlock(false) }, [selectedId])
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: 'nearest' }) }, [current?.messages.length, selectedId])
 
-  const send = () => {
+  const send = async () => {
     if (!current) return
-    const result = onSend(current.id, draft)
+    const result = await onSend(current.id, draft)
     if (!result.ok) { setNotice(result.error ?? ''); return }
     setDraft('')
     setNotice(result.masked ? 'Numéro masqué : NEXORA n’affiche jamais les numéros de téléphone dans la messagerie.' : '')
@@ -114,13 +114,13 @@ export function MessagingPage({ conversations, selectedId, onSelect, onSend, onB
             {current.blocked
               ? <p className="chat-blocked" role="status"><Ban size={14} aria-hidden="true" /> Tu as bloqué cette personne. <button type="button" className="inline-link" onClick={() => onBlock(current.id, false)}>Débloquer</button></p>
               : <form className="chat-compose" onSubmit={(e) => { e.preventDefault(); send() }}>
-                  <input value={draft} maxLength={MAX_MESSAGE_LENGTH} onChange={(e) => setDraft(e.target.value)} placeholder="Écris un message de démonstration…" aria-label={`Écrire à ${current.name} (${MAX_MESSAGE_LENGTH} caractères maximum)`} />
+                  <input value={draft} maxLength={MAX_MESSAGE_LENGTH} onChange={(e) => setDraft(e.target.value)} placeholder="Écris un message…" aria-label={`Écrire à ${current.name} (${MAX_MESSAGE_LENGTH} caractères maximum)`} />
                   <button type="submit" aria-label="Ajouter le message à l’aperçu" disabled={!draft.trim()}><Send size={17} aria-hidden="true" /></button>
                 </form>}
           </>}
         </div>
       </div>
-      <DemoNotice text="Messagerie de démonstration : tes messages restent dans cette page et ne sont envoyés à personne. Les états « envoyé », « reçu » et « lu » ne sont pas affichés car aucun serveur ne les fournit encore. Les réponses ne peuvent pas arriver tant que la messagerie n’est pas connectée." />
+      {conversations.some((item) => item.key.startsWith('demo:')) && <DemoNotice text="Aperçu de démonstration : connecte-toi pour accéder à tes conversations réelles." />}
       {current && reporting && <ReportDialog conversation={current} onClose={() => setReporting(false)} onReport={onReport} />}
     </PageIntro>
   )
