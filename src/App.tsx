@@ -40,7 +40,7 @@ import {
   LayoutDashboard, Search, X, Plus, UserRound, LogIn, School, Bell, CheckCheck, PenLine, BriefcaseBusiness, Store, Award, Mail, ShieldCheck,
 } from 'lucide-react'
 
-const demoVerifiedOpportunities = opportunities.filter(isPubliclyVerifiedOpportunity)
+const demoVerifiedOpportunities = opportunities.filter((item) => isPubliclyVerifiedOpportunity(item))
 const organizationIds = demoOrganizations.map((item) => item.id)
 
 type NavItem = { label: string; icon: typeof Compass }
