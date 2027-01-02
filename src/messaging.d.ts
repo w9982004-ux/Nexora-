@@ -1,6 +1,6 @@
-export type ChatMessage = { id: number; author: 'me' | 'them' | 'system'; text: string; at: string; delivery?: 'local' }
+export type ChatMessage = { id: number; author: 'me' | 'them' | 'system'; text: string; at: string; delivery?: 'local'; backendId?: string }
 export type ConversationContext = { opportunityId: number; title: string; intent: 'candidature' | 'contact' } | null
-export type ChatConversation = { id: number; key: string; name: string; initials: string; tone: string; context: ConversationContext; blocked: boolean; report: { reason: string; details: string; at: string } | null; messages: ChatMessage[] }
+export type ChatConversation = { id: number; key: string; name: string; initials: string; tone: string; context: ConversationContext; blocked: boolean; report: { reason: string; details: string; at: string } | null; messages: ChatMessage[]; backendId?: string }
 export const MAX_MESSAGE_LENGTH: number
 export const REPORT_REASONS: readonly string[]
 export function seedConversations(demo: readonly { id: number; name: string; initials: string; tone: string; messages: string[] }[], now?: number): ChatConversation[]
