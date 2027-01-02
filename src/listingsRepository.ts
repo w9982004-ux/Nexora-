@@ -135,3 +135,16 @@ export async function deleteListing(backendId: string): Promise<void> {
   const { error } = await supabase.from('listings').delete().eq('id', backendId)
   if (error) throw error
 }
+
+export async function withdrawListing(backendId: string): Promise<any> {
+  const supabase = getSupabaseClient()
+  if (!supabase) throw new Error('La connexion à la base NEXORA n’est pas configurée.')
+  const { data, error } = await supabase.from('listings')
+    .update({ status: 'draft' })
+    .eq('id', backendId)
+    .eq('status', 'pending')
+    .select('*')
+    .single()
+  if (error) throw error
+  return rowToPublication(data)
+}
