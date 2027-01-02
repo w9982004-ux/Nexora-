@@ -1,21 +1,22 @@
 import { getSupabaseClient } from './lib/supabase.js'
 import { getPublicationType } from './publicationTypes.js'
+import type { PublicationValue } from './publicationForm.js'
 
-const CATEGORY_MAP = {
+const CATEGORY_MAP: Record<string, string> = {
   emploi: 'emploi', stage: 'stage', bourse: 'universite', formation: 'universite',
   universitaire: 'universite', service: 'service', vente: 'service',
   location: 'logement', partenariat: 'autre', projet: 'autre', evenement: 'autre',
 }
-const STATUS_TO_DB = { brouillon: 'draft', en_attente: 'pending', publie: 'published', refuse: 'archived', expire: 'closed' }
-const STATUS_FROM_DB = { draft: 'brouillon', pending: 'en_attente', published: 'publie', archived: 'refuse', closed: 'expire' }
+const STATUS_TO_DB: Record<string, string> = { brouillon: 'draft', en_attente: 'pending', publie: 'published', refuse: 'archived', expire: 'closed' }
+const STATUS_FROM_DB: Record<string, string> = { draft: 'brouillon', pending: 'en_attente', published: 'publie', archived: 'refuse', closed: 'expire' }
 
-function idNumber(id) {
+function idNumber(id: string) {
   let hash = 0
   for (const char of String(id)) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0
   return Math.abs(hash) || 1
 }
 
-function rowToPublication(row) {
+function rowToPublication(row: Record<string, any>): any {
   const kind = row.publication_type || 'emploi'
   const type = getPublicationType(kind)
   const fields = row.fields && typeof row.fields === 'object' ? row.fields : {}
@@ -42,7 +43,7 @@ function rowToPublication(row) {
   }
 }
 
-function toDatabase(value, ownerId, status = 'draft') {
+function toDatabase(value: PublicationValue, ownerId: string | undefined, status = 'draft'): Record<string, any> {
   return {
     owner_id: ownerId,
     category: CATEGORY_MAP[value.kind] || 'autre',
@@ -88,7 +89,7 @@ export async function loadPublicListings() {
   return data || []
 }
 
-export async function createListing(value, submit = false) {
+export async function createListing(value: PublicationValue, submit = false): Promise<any> {
   const supabase = getSupabaseClient()
   if (!supabase) throw new Error('La connexion à la base NEXORA n’est pas configurée.')
   const { data: { user }, error: userError } = await supabase.auth.getUser()
@@ -103,7 +104,7 @@ export async function createListing(value, submit = false) {
   return submit ? submitListing(data.id) : saved
 }
 
-export async function updateListing(backendId, value) {
+export async function updateListing(backendId: string, value: PublicationValue): Promise<any> {
   const supabase = getSupabaseClient()
   if (!supabase) throw new Error('La connexion à la base NEXORA n’est pas configurée.')
   const { data, error } = await supabase.from('listings')
@@ -115,7 +116,7 @@ export async function updateListing(backendId, value) {
   return rowToPublication(data)
 }
 
-export async function submitListing(backendId) {
+export async function submitListing(backendId: string): Promise<any> {
   const supabase = getSupabaseClient()
   if (!supabase) throw new Error('La connexion à la base NEXORA n’est pas configurée.')
   const { data, error } = await supabase.from('listings')
@@ -128,7 +129,7 @@ export async function submitListing(backendId) {
   return rowToPublication(data)
 }
 
-export async function deleteListing(backendId) {
+export async function deleteListing(backendId: string): Promise<void> {
   const supabase = getSupabaseClient()
   if (!supabase) throw new Error('La connexion à la base NEXORA n’est pas configurée.')
   const { error } = await supabase.from('listings').delete().eq('id', backendId)
