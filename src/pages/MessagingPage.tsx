@@ -42,7 +42,7 @@ function ReportDialog({ conversation, onClose, onReport }: { conversation: ChatC
           <div className="form-field"><label htmlFor="report-reason">Motif *</label><select id="report-reason" name="reason" defaultValue="" required aria-invalid={Boolean(errors.reason)} aria-describedby={errors.reason ? 'report-reason-error' : undefined}><option value="">Choisir un motif</option>{REPORT_REASONS.map((r) => <option key={r} value={r}>{r}</option>)}</select>{errors.reason && <span id="report-reason-error" className="field-error">{errors.reason}</span>}</div>
           <div className="form-field"><label htmlFor="report-details">Précisions (facultatif)</label><textarea id="report-details" name="details" rows={3} maxLength={500} placeholder="Décris brièvement le problème, sans numéro de téléphone." aria-invalid={Boolean(errors.details)} aria-describedby={errors.details ? 'report-details-error' : undefined} />{errors.details && <span id="report-details-error" className="field-error">{errors.details}</span>}</div>
           <label className="check-inline"><input type="checkbox" name="block" defaultChecked /> Bloquer aussi cette personne</label>
-          <div className="form-actions"><button type="button" className="advanced-filter" onClick={onClose}>Annuler</button><button type="submit" className="search-submit">Envoyer le signalement (démo)</button></div>
+          <div className="form-actions"><button type="button" className="advanced-filter" onClick={onClose}>Annuler</button><button type="submit" className="search-submit">Envoyer le signalement</button></div>
         </form>
       </div>
     </div>
@@ -89,7 +89,7 @@ export function MessagingPage({ conversations, selectedId, onSelect, onSend, onB
             <div className="chat-header">
               <button type="button" className="icon-btn chat-back" onClick={() => onSelect(null)} aria-label="Retour aux conversations"><ArrowLeft size={18} aria-hidden="true" /></button>
               <div className={`org-avatar ${current.tone}`} aria-hidden="true">{current.initials}</div>
-              <div className="chat-title"><strong>{current.name}</strong><span>Conversation de démonstration · numéros masqués</span></div>
+              <div className="chat-title"><strong>{current.name}</strong><span>Conversation privée · numéros masqués</span></div>
               <div className="chat-tools">
                 <button type="button" className="advanced-filter" onClick={() => (current.blocked ? onBlock(current.id, false) : setConfirmBlock(true))}><Ban size={14} aria-hidden="true" /> {current.blocked ? 'Débloquer' : 'Bloquer'}</button>
                 <button type="button" className="advanced-filter" onClick={() => setReporting(true)} disabled={Boolean(current.report)}><Flag size={14} aria-hidden="true" /> {current.report ? 'Signalée' : 'Signaler'}</button>
@@ -115,7 +115,7 @@ export function MessagingPage({ conversations, selectedId, onSelect, onSend, onB
               ? <p className="chat-blocked" role="status"><Ban size={14} aria-hidden="true" /> Tu as bloqué cette personne. <button type="button" className="inline-link" onClick={() => onBlock(current.id, false)}>Débloquer</button></p>
               : <form className="chat-compose" onSubmit={(e) => { e.preventDefault(); send() }}>
                   <input value={draft} maxLength={MAX_MESSAGE_LENGTH} onChange={(e) => setDraft(e.target.value)} placeholder="Écris un message…" aria-label={`Écrire à ${current.name} (${MAX_MESSAGE_LENGTH} caractères maximum)`} />
-                  <button type="submit" aria-label="Ajouter le message à l’aperçu" disabled={!draft.trim()}><Send size={17} aria-hidden="true" /></button>
+                  <button type="submit" aria-label="Envoyer le message" disabled={!draft.trim()}><Send size={17} aria-hidden="true" /></button>
                 </form>}
           </>}
         </div>
