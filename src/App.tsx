@@ -19,6 +19,10 @@ import { ACCOUNT_KINDS } from './organizations.js'
 import { getSupabaseClient } from './lib/supabase.js'
 import { createListing, deleteListing, loadMyListings, loadPublicListings, submitListing, updateListing, withdrawListing } from './listingsRepository.js'
 import { adaptBackendOpportunities } from './opportunityAdapter.js'
+import { loadMyProfile, saveMyProfile, loadPublicProfiles } from './profileRepository.js'
+import { loadUniversities } from './universitiesRepository.js'
+import { loadFavoriteListingIds, saveFavoriteListing } from './favoritesRepository.js'
+import { loadRealConversations, openRealConversation, sendRealMessage } from './messagingRepository.js'
 import type { ModerationHistoryEntry } from './moderation.js'
 import { typesForPage } from './publicationTypes.js'
 import { PROFILE_GOALS, PROFILE_SITUATIONS, PROFILE_VISIBILITY, publicProfileView, validateSimpleProfile, type SimpleProfile } from './simpleProfile.js'
@@ -79,9 +83,13 @@ function App() {
   const [activity, setActivity] = useState<ActivityEntry[]>([])
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profile, setProfile] = useState<SimpleProfile | null>(null)
+  const [publicStudents, setPublicStudents] = useState<(DemoStudent & { backendId?: string })[]>([])
+  const [databaseUniversities, setDatabaseUniversities] = useState<(DemoUniversity & { backendId?: string; website?: string; verified?: boolean })[]>([])
+  const [universitiesLoading, setUniversitiesLoading] = useState(true)
   const [profileEditing, setProfileEditing] = useState(false)
   const [profileErrors, setProfileErrors] = useState<Partial<Record<keyof SimpleProfile, string>>>({})
   const [chats, setChats] = useState<ChatConversation[]>(() => seedConversations(demoMessages))
+  const [chatBackendIds, setChatBackendIds] = useState<Record<number, string>>({})
   const [filtersByPage, setFiltersByPage] = useState<Record<string, ListingFilters>>({})
   const [favorites, setFavorites] = useState<FavoriteRecord[]>(() => {
     try { return readFavorites(window.localStorage) } catch { return [] }
@@ -123,6 +131,41 @@ function App() {
     })
     return () => { mounted = false; listener.subscription.unsubscribe() }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    loadUniversities().then((rows) => { if (active) setDatabaseUniversities(rows as any) })
+      .catch(() => { if (active) setToast('Impossible de charger les universités depuis la base NEXORA.') })
+      .finally(() => { if (active) setUniversitiesLoading(false) })
+    loadPublicProfiles().then((rows) => {
+      if (active) setPublicStudents(rows.map((row: any) => ({ ...row, id: hashDisplayId(row.backendId) })) as any)
+    }).catch(() => { if (active) setToast('Impossible de charger les profils publics.') })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    if (!authEmail) {
+      setProfile(null)
+      setChats(seedConversations(demoMessages))
+      setChatBackendIds({})
+      return () => { active = false }
+    }
+    Promise.all([loadMyProfile(), loadFavoriteListingIds(), loadRealConversations()])
+      .then(([savedProfile, listingIds, conversations]) => {
+        if (!active) return
+        setProfile(savedProfile)
+        const mapped = listingIds.map((backendId) => {
+          const item: any = availableOpportunities.find((op: any) => op.backendId === backendId)
+          return item ? { opportunityId: item.id, savedAt: new Date().toISOString() } : null
+        }).filter((item): item is FavoriteRecord => Boolean(item))
+        setFavorites(mapped)
+        setChats(conversations as ChatConversation[])
+        setChatBackendIds(Object.fromEntries((conversations as any[]).map((item) => [item.id, item.backendId])))
+      })
+      .catch((error) => { if (active) setToast(error instanceof Error ? error.message : 'Impossible de synchroniser ton espace.') })
+    return () => { active = false }
+  }, [authEmail, availableOpportunities])
 
   useEffect(() => {
     let active = true
@@ -224,15 +267,15 @@ function App() {
     return () => { window.removeEventListener('keydown', closeOnEscape); window.removeEventListener('mousedown', closeOnOutsideClick) }
   }, [notificationsOpen])
 
-  const visibleUniversities = useMemo(() => filterUniversityDirectory(demoUniversities, { query: universityQuery, province: universityProvince, city: universityCity }), [universityQuery, universityProvince, universityCity])
+  const visibleUniversities = useMemo(() => filterUniversityDirectory(databaseUniversities, { query: universityQuery, province: universityProvince, city: universityCity }), [databaseUniversities, universityQuery, universityProvince, universityCity])
   const visibleStudyListings = useMemo(() => filterOpportunityListings(availableOpportunities, { kinds: typesForPage('Universités et formations'), query: universityQuery, province: universityProvince, city: universityCity }), [universityQuery, universityProvince, universityCity])
   const unreadCount = countUnread(notifications)
-  const universityCities = [...new Set(demoUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
-  const studentCities = [...new Set(demoStudents.filter((item) => !studentProvince || item.province === studentProvince).map((item) => item.city))].sort()
-  const studentInstitutions = [...new Set(demoStudents.map((item) => item.institution))].sort((a, b) => a.localeCompare(b, 'fr'))
-  const visibleStudents = useMemo(() => filterStudentProfiles(demoStudents, { query: studentQuery, province: studentProvince, city: studentCity, institution: studentInstitution }), [studentQuery, studentProvince, studentCity, studentInstitution])
+  const universityCities = [...new Set(databaseUniversities.filter((item) => !universityProvince || item.province === universityProvince).map((item) => item.city))].sort()
+  const studentCities = [...new Set(publicStudents.filter((item) => !studentProvince || item.province === studentProvince).map((item) => item.city))].sort()
+  const studentInstitutions = [...new Set(publicStudents.map((item) => item.institution).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'))
+  const visibleStudents = useMemo(() => filterStudentProfiles(publicStudents, { query: studentQuery, province: studentProvince, city: studentCity, institution: studentInstitution }), [publicStudents, studentQuery, studentProvince, studentCity, studentInstitution])
   const universityGroups = useMemo(() => {
-    const grouped = new Map<string, DemoUniversity[]>()
+    const grouped = new Map<string, (DemoUniversity & { backendId?: string; website?: string; verified?: boolean })[]>()
     visibleUniversities.forEach((item) => { const key = `${item.province} · ${item.city}`; grouped.set(key, [...(grouped.get(key) ?? []), item]) })
     return Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b, 'fr'))
   }, [visibleUniversities])
