@@ -105,7 +105,7 @@ export function MessagingPage({ conversations, selectedId, onSelect, onSend, onB
                   <p className="chat-day-label"><span>{group.label}</span></p>
                   {group.messages.map((m) => m.author === 'system'
                     ? <p className="chat-system" key={m.id}>{m.text}</p>
-                    : <div className={`chat-bubble ${m.author === 'me' ? 'sent' : 'received'}`} key={m.id}><span>{m.text}</span><time dateTime={m.at}>{timeOf(m.at)}{m.author === 'me' ? ' · aperçu local, non envoyé' : ''}</time></div>)}
+                    : <div className={`chat-bubble ${m.author === 'me' ? 'sent' : 'received'}`} key={m.id}><span>{m.text}</span><time dateTime={m.at}>{timeOf(m.at)}{m.delivery === 'local' ? ' · aperçu local, non envoyé' : ''}</time></div>)}
                 </div>
               ))}
               <div ref={endRef} />
