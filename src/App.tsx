@@ -186,6 +186,7 @@ function App() {
     const channel = supabase
       .channel('nexora-messages-live')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, refreshConversations)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'conversations' }, refreshConversations)
       .subscribe((status) => {
         if (!active) return
         if (status === 'SUBSCRIBED') {
