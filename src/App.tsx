@@ -45,6 +45,7 @@ import {
 } from 'lucide-react'
 
 const demoVerifiedOpportunities = opportunities.filter((item) => isPubliclyVerifiedOpportunity(item))
+const hashDisplayId = (value: string) => { let hash = 0; for (const char of String(value)) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0; return Math.abs(hash) || 1 }
 const organizationIds = demoOrganizations.map((item) => item.id)
 
 type NavItem = { label: string; icon: typeof Compass }
@@ -282,14 +283,18 @@ function App() {
 
   const notify = (text: string, page: string | null = null, type: NotificationType = 'systeme') => setNotifications((current) => addNotification(current, { text, page, type }))
   const logActivity = (text: string, page: string | null = null) => setActivity((current) => recordActivity(current, text, page))
-  const toggleSaved = (id: number) => {
+  const toggleSaved = async (id: number) => {
+    const opportunity: any = availableOpportunities.find((item) => item.id === id)
+    const backendId = opportunity?.backendId
+    if (!authEmail || !backendId) { setToast('Connecte-toi pour enregistrer un favori réel. Les annonces de démonstration ne sont pas synchronisées.'); return }
     const alreadySaved = isFavorite(favorites, id)
-    setFavorites((current) => toggleFavorite(current, id))
-    const opportunity = availableOpportunities.find((item) => item.id === id)
-    const feedback = alreadySaved ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.` : `« ${opportunity?.title ?? 'Cette annonce'} » a été ajoutée à tes favoris.`
-    setSavedFeedback(feedback)
-    setToast(feedback)
-    logActivity(alreadySaved ? `Favori retiré : ${opportunity?.title ?? 'une annonce'}` : `Favori ajouté : ${opportunity?.title ?? 'une annonce'}`, 'Favoris')
+    try {
+      await saveFavoriteListing(backendId, !alreadySaved)
+      setFavorites((current) => toggleFavorite(current, id))
+      const feedback = alreadySaved ? `« ${opportunity?.title ?? 'Cette annonce'} » a été retirée de tes favoris.` : `« ${opportunity?.title ?? 'Cette annonce'} » a été ajoutée à tes favoris.`
+      setSavedFeedback(feedback); setToast(feedback)
+      logActivity(alreadySaved ? `Favori retiré : ${opportunity?.title ?? 'une annonce'}` : `Favori ajouté : ${opportunity?.title ?? 'une annonce'}`, 'Favoris')
+    } catch (error) { setToast(error instanceof Error ? error.message : 'Impossible de synchroniser ce favori.') }
   }
   const baseUrl = () => `${window.location.pathname}${window.location.search}`
   const openOpportunity = (id: number) => {
@@ -364,14 +369,16 @@ function App() {
     }
     goTo('Messages')
   }
-  const sendChatMessage = (id: number, text: string) => {
-    const result = addOwnMessage(chats, id, text)
-    if (result.ok) {
-      setChats(result.list)
+  const sendChatMessage = async (id: number, text: string) => {
+    const backendId = chatBackendIds[id]
+    if (!backendId) return { ok: false, error: 'Cette conversation de démonstration n’est pas connectée au serveur.' }
+    try {
+      const saved = await sendRealMessage(backendId, text)
+      setChats((current) => current.map((item) => item.id === id ? { ...item, messages: [...item.messages, saved] } : item))
       const conv = chats.find((c) => c.id === id)
-      logActivity(`Message écrit dans « ${conv?.name ?? 'une conversation'} »`, 'Messages')
-    }
-    return result
+      logActivity(`Message envoyé dans « ${conv?.name ?? 'une conversation'} »`, 'Messages')
+      return { ok: true, masked: saved.masked }
+    } catch (error) { return { ok: false, error: error instanceof Error ? error.message : 'Message non envoyé.' } }
   }
   const blockChat = (id: number, blocked: boolean) => {
     const conv = chats.find((c) => c.id === id)
@@ -389,7 +396,7 @@ function App() {
     }
     return result
   }
-  const saveProfile = (form: HTMLFormElement) => {
+  const saveProfile = async (form: HTMLFormElement) => {
     const data = Object.fromEntries(new FormData(form).entries())
     const { profile: validProfile, errors } = validateSimpleProfile(data, provinces)
     setProfileErrors(errors)
@@ -398,10 +405,14 @@ function App() {
       if (firstInvalid) form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus()
       return
     }
+    if (!authEmail) { setToast('Connecte-toi pour enregistrer ton profil dans NEXORA.'); return }
     const isUpdate = profile !== null
-    setProfile(validProfile)
-    setProfileEditing(false)
-    setToast(isUpdate ? 'Ton profil a été mis à jour dans cet aperçu.' : 'Ton profil simple a été créé dans cet aperçu.')
+    try {
+      const savedProfile = await saveMyProfile(validProfile)
+      setProfile(savedProfile)
+      setProfileEditing(false)
+      setToast(isUpdate ? 'Ton profil a été mis à jour dans la base NEXORA.' : 'Ton profil simple a été enregistré dans la base NEXORA.')
+    } catch (error) { setToast(error instanceof Error ? error.message : 'Impossible d’enregistrer ton profil.'); return }
     notify(isUpdate ? 'Profil mis à jour dans cette session.' : `Profil créé : bienvenue ${validProfile.displayName} !`, 'Mon profil', 'systeme')
     logActivity(isUpdate ? 'Profil modifié' : 'Profil créé', 'Mon profil')
   }
