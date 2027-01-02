@@ -568,12 +568,11 @@ function App() {
                 <label><input type="checkbox" name="showCity" defaultChecked={profile?.showCity ?? false} /><span>Afficher ma ville<small>Sinon, seule la province est visible.</small></span></label>
                 <label><input type="checkbox" name="showInstitution" defaultChecked={profile?.showInstitution ?? false} /><span>Afficher mon établissement</span></label>
               </fieldset>{profileErrors.visibility && <span className="field-error">{profileErrors.visibility}</span>}
-              <p className="publish-form-hint">N’indique pas de numéro de téléphone : il serait refusé. <button type="button" className="inline-link" onClick={() => openAccount('register')}>Créer mon compte (démo)</button></p>
-              <div className="profile-form-actions"><button className="search-submit modal-ok" type="submit">{profile ? 'Enregistrer dans l’aperçu' : 'Créer mon profil'} <ArrowRight size={16} aria-hidden="true" /></button>{profile && <button type="button" className="advanced-filter" onClick={() => { setProfileErrors({}); setProfileEditing(false) }}>Annuler</button>}</div>
+              <p className="publish-form-hint">N’indique pas de numéro de téléphone : il serait refusé. <button type="button" className="inline-link" onClick={() => openAccount('register')}>Créer mon compte</button></p>
+              <div className="profile-form-actions"><button className="search-submit modal-ok" type="submit">{profile ? 'Enregistrer les modifications' : 'Créer mon profil'} <ArrowRight size={16} aria-hidden="true" /></button>{profile && <button type="button" className="advanced-filter" onClick={() => { setProfileErrors({}); setProfileEditing(false) }}>Annuler</button>}</div>
             </form>
           </div></div>
         )}
-        <DemoNotice text="Profil de démonstration : il reste dans cette page et disparaît au rechargement. Aucune donnée n’est envoyée à un serveur." />
       </PageIntro>
     )
     if (activeNav === 'Organisations') return <OrganizationsPage key={organizationFormOpen ? 'form' : 'list'} organizations={demoOrganizations} listings={availableOpportunities} provinces={provinces} selectedId={selectedOrganizationId} onSelect={openOrganization} mine={myOrganization} startEditing={organizationFormOpen}
