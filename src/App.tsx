@@ -344,30 +344,34 @@ function App() {
     setFiltersByPage((current) => ({ ...current, Découvrir: { ...EMPTY_FILTERS, query, province } }))
     goTo('Découvrir')
   }
-  const startConversation = (student: DemoStudent) => {
-    const firstName = student.name.split(' — ')[0]
-    const result = openConversation(chats, { key: `student:${student.id}`, name: student.name, initials: student.initials, tone: student.tone, intro: `Conversation de démonstration avec ${firstName}. Échangez ici sans partager vos numéros de téléphone. Rien n’est transmis tant que la messagerie n’est pas connectée.` })
-    setChats(result.list)
-    setSelectedMessage(result.id)
-    if (result.created) logActivity(`Conversation ouverte avec ${firstName}`, 'Messages')
-    goTo('Messages')
+  const startConversation = async (student: DemoStudent & { backendId?: string }) => {
+    if (!authEmail || !student.backendId) { setToast('Connecte-toi pour écrire à un profil public réel.'); return }
+    try {
+      const backendId = await openRealConversation(student.backendId)
+      const rows = await loadRealConversations()
+      const conversation: any = rows.find((item: any) => item.backendId === backendId)
+      if (conversation) {
+        setChats(rows as ChatConversation[])
+        setChatBackendIds((current) => ({ ...current, [conversation.id]: backendId }))
+        setSelectedMessage(conversation.id)
+      }
+      goTo('Messages')
+    } catch (error) { setToast(error instanceof Error ? error.message : 'Impossible d’ouvrir cette conversation.') }
   }
-  const contactAbout = (item: (typeof opportunities)[number]) => {
-    const intent = ['emploi', 'stage', 'bourse', 'formation', 'universitaire'].includes(item.kind) ? 'candidature' as const : 'contact' as const
-    const result = openConversation(chats, {
-      key: `opportunity:${item.id}`, name: item.organization, initials: item.initials, tone: item.tone,
-      context: { opportunityId: item.id, title: item.title, intent },
-      intro: intent === 'candidature'
-        ? `Candidature de démonstration pour « ${item.title} ». Écris ta motivation en quelques lignes : elle restera dans cette page. Aucune candidature n’est réellement transmise et aucune réponse ne peut arriver tant que la messagerie n’est pas connectée.`
-        : `Demande de contact de démonstration à propos de « ${item.title} ». Ton message restera dans cette page : rien n’est transmis à l’annonceur et aucune réponse ne peut arriver tant que la messagerie n’est pas connectée.`,
-    })
-    setChats(result.list)
-    setSelectedMessage(result.id)
-    if (result.created) {
-      logActivity(`${intent === 'candidature' ? 'Candidature préparée' : 'Demande de contact préparée'} : ${item.title}`, 'Messages')
-      notify(`${intent === 'candidature' ? 'Candidature' : 'Demande de contact'} préparée pour « ${item.title} » (démo, non transmise).`, 'Messages', 'message')
-    }
-    goTo('Messages')
+  const contactAbout = async (item: (typeof opportunities)[number]) => {
+    const real: any = item
+    if (!authEmail || !real.backendId || !real.ownerId) { setToast('Connecte-toi et choisis une annonce réelle publiée pour contacter son auteur.'); return }
+    try {
+      const backendId = await openRealConversation(real.ownerId, real.backendId)
+      const rows = await loadRealConversations()
+      const conversation: any = rows.find((entry: any) => entry.backendId === backendId)
+      if (conversation) {
+        setChats(rows as ChatConversation[])
+        setChatBackendIds((current) => ({ ...current, [conversation.id]: backendId }))
+        setSelectedMessage(conversation.id)
+      }
+      goTo('Messages')
+    } catch (error) { setToast(error instanceof Error ? error.message : 'Impossible de contacter cet annonceur.') }
   }
   const sendChatMessage = async (id: number, text: string) => {
     const backendId = chatBackendIds[id]
