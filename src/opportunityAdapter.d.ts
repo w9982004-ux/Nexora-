@@ -1,2 +1,4 @@
-export function adaptBackendOpportunity(row: any): any
-export function adaptBackendOpportunities(rows: any[]): any[]
+import type { Opportunity } from './data/demoContent'
+
+export function adaptBackendOpportunity(row: Record<string, unknown>): Opportunity | null
+export function adaptBackendOpportunities(rows: Record<string, unknown>[]): Opportunity[]
