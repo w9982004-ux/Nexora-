@@ -1,4 +1,4 @@
--- Persist simple profiles and expose only explicitly public profile fields.
+-- Persist simple profile fields; visibility is private unless the member opts in.
 alter table public.profiles
   add column if not exists province text,
   add column if not exists city text,
@@ -19,8 +19,18 @@ grant update (username, full_name, avatar_path, bio, location_id, province, city
   institution, study, goal, situation, skills, visibility, show_city, show_institution)
 on public.profiles to authenticated;
 
-create or replace view public.public_profiles
-with (security_barrier = true)
+drop view if exists public.public_profiles;
+drop policy if exists profiles_public_directory_select on public.profiles;
+create policy profiles_public_directory_select on public.profiles
+for select to anon, authenticated
+using (visibility = 'public');
+
+grant select (id, username, full_name, bio, province, city, institution, study, goal,
+  situation, skills, show_city, show_institution, created_at)
+on public.profiles to anon;
+
+create view public.public_profiles
+with (security_invoker = true, security_barrier = true)
 as
 select id, username, full_name, bio, province, city, institution, study, goal,
   situation, skills, show_city, show_institution, created_at
